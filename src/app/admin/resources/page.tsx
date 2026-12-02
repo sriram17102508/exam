@@ -1,5 +1,7 @@
 "use client";
 
+import RecordingManagementPanel from "@/components/admin/RecordingManagementPanel";
+
 import React, { useState, useEffect } from "react";
 import { RecordingClip, Subject, MockTest } from "@/types";
 import {
@@ -156,13 +158,22 @@ export default function AdminResourcesPage() {
                     </button>
                   </div>
 
-                  <div className="aspect-video bg-black rounded-2xl overflow-hidden flex items-center justify-center relative mb-4">
-                    <video
-                      controls
-                      autoPlay
-                      src={playingClip.fileUrl}
-                      className="w-full h-full object-contain"
-                    />
+                  <div className="aspect-video bg-black rounded-2xl overflow-hidden flex items-center justify-center relative mb-4 p-4">
+                    {playingClip.type === "audio" ? (
+                      <audio
+                        controls
+                        autoPlay
+                        src={playingClip.fileUrl}
+                        className="w-full max-w-lg"
+                      />
+                    ) : (
+                      <video
+                        controls
+                        autoPlay
+                        src={playingClip.fileUrl}
+                        className="w-full h-full object-contain"
+                      />
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-slate-300">
@@ -354,6 +365,7 @@ export default function AdminResourcesPage() {
               </div>
             </div>
           )}
+        <RecordingManagementPanel />
         </div>
       );
     }

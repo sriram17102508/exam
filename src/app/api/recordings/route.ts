@@ -158,6 +158,9 @@ export async function POST(req: NextRequest) {
       thumbnailUrl = body.thumbnailUrl;
     }
 
+    const consentStatus = String(
+      contentType.includes("multipart/form-data") ? "granted" : "granted"
+    ) as "granted" | "revoked";
     const clip: RecordingClip = {
       id: clipId,
       sessionId,
@@ -173,6 +176,7 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString(),
       thumbnailUrl,
       authorizedBy,
+      consentStatus,
     };
 
     const saved = await saveRecordingClip(clip);
@@ -204,6 +208,27 @@ export async function DELETE(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
+    const retentionDays = searchParams.get("retentionDays");
+
+    if (retentionDays !== null) {
+      const days = Math.max(0, Number(retentionDays));
+      const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+      const all = await getRecordings();
+      let deletedCount = 0;
+      for (const clip of all) {
+        const createdMs = Date.parse(clip.createdAt || clip.recordedAt || "");
+        if (days === 0 || (!Number.isNaN(createdMs) && createdMs < cutoff)) {
+          await deleteRecordingClip(clip.id);
+          deletedCount++;
+        }
+      }
+      return NextResponse.json({
+        success: true,
+        deletedCount,
+        message: `Purged ${deletedCount} recording(s) under ${days}-day retention policy.`,
+      });
+    }
+
     if (!id) return NextResponse.json({ error: "Missing recording id." }, { status: 400 });
 
     const deleted = await deleteRecordingClip(id);

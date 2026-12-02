@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getMockTestById, submitTestAttempt } from "@/lib/db";
-import { TestAttemptResult, TestAttemptAnswer } from "@/types";
+import { getMockTestById, evaluateAndSaveTestReport } from "@/lib/db";
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -80,8 +79,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       accuracyPercent: stats.total > 0 ? Math.round((stats.correct / stats.total) * 1000) / 10 : 0,
     }));
 
-    const attemptResult: TestAttemptResult = {
-      id: `att-${Date.now()}`,
+    const { attempt, report } = await evaluateAndSaveTestReport({
       testId: test.id,
       testTitle: test.title,
       userId,
@@ -90,18 +88,15 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       totalMarks: test.totalMarks,
       marksObtained: Math.round(marksObtained * 100) / 100,
       percentage,
-      correctAnswersCount: correctCount,
-      incorrectAnswersCount: incorrectCount,
+      correctCount,
+      incorrectCount,
       unansweredCount,
       markedForReviewCount,
       timeSpentSeconds,
-      completedAt: new Date().toISOString(),
       subjectBreakdown,
       answers: evaluatedAnswers,
-    };
-
-    const saved = await submitTestAttempt(attemptResult);
-    return NextResponse.json({ success: true, result: saved });
+    });
+    return NextResponse.json({ success: true, result: attempt, report });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

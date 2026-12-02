@@ -1,5 +1,7 @@
 "use client";
 
+import ConsentAuditPanel from "@/components/admin/ConsentAuditPanel";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import { useStore } from "@/lib/store";
@@ -140,6 +142,7 @@ export default function PrivacyAndPermissionsPage() {
           )}
         </div>
       </div>
+      <ConsentAuditPanel />
     </div>
   );
 }

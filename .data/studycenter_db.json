@@ -1,22 +1,7 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-02T05:00:48.937Z",
+  "lastUpdated": "2026-12-02T12:12:19.046Z",
   "users": [
-    {
-      "id": "usr-student",
-      "name": "Leo Jenkins",
-      "email": "leo.jenkins@studycenter.safe",
-      "loginId": "leo822",
-      "role": "user",
-      "avatarUrl": "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
-      "phone": "+1 (555) 234-5678",
-      "is2FAEnabled": true,
-      "createdAt": "2026-10-15T08:30:00Z",
-      "lastLogin": "2026-11-25T09:15:00Z",
-      "disclaimerAccepted": true,
-      "disclaimerAcceptedAt": "2026-10-15T08:32:00Z",
-      "disclaimerVersion": "2.4.0"
-    },
     {
       "id": "usr-admin",
       "name": "Dr. Sarah Jenkins",
@@ -33,186 +18,8 @@
       "disclaimerVersion": "2.4.0"
     }
   ],
-  "accounts": [
-    {
-      "id": "acc-01",
-      "userId": "usr-student",
-      "name": "Leo Jenkins",
-      "email": "leo.jenkins@studycenter.safe",
-      "avatarUrl": "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
-      "gradeOrTargetExam": "Civil Services / UPSC CSE 2026",
-      "schoolOrCenter": "StudyCenter Model Learning Institute",
-      "role": "user",
-      "connectionStatus": "online",
-      "lastActive": "Just now",
-      "lastLogin": "2026-11-25T09:15:00Z",
-      "registeredDevices": 1,
-      "completedTopicsCount": 4,
-      "testsAttemptedCount": 3,
-      "averageScorePercentage": 78.5,
-      "cameraStatus": "granted",
-      "micStatus": "granted",
-      "locationStatus": "granted",
-      "liveSessionConsent": "granted",
-      "recordingConsent": "granted",
-      "currentLocation": {
-        "latitude": 37.7749,
-        "longitude": -122.4194,
-        "address": "Oakwood Elementary School - Library Safe Zone",
-        "isGps": true,
-        "lastUpdated": "Just now"
-      }
-    },
-    {
-      "id": "acc-02",
-      "userId": "usr-maya",
-      "name": "Maya Jenkins",
-      "email": "maya.jenkins@studycenter.safe",
-      "avatarUrl": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
-      "gradeOrTargetExam": "State PSC / SSC CGL Combined",
-      "schoolOrCenter": "Lincoln Preparatory Academy",
-      "role": "user",
-      "connectionStatus": "online",
-      "lastActive": "12 mins ago",
-      "lastLogin": "2026-11-24T18:00:00Z",
-      "registeredDevices": 1,
-      "completedTopicsCount": 6,
-      "testsAttemptedCount": 4,
-      "averageScorePercentage": 84,
-      "cameraStatus": "pending",
-      "micStatus": "pending",
-      "locationStatus": "granted",
-      "liveSessionConsent": "granted",
-      "recordingConsent": "pending",
-      "currentLocation": {
-        "latitude": 37.7833,
-        "longitude": -122.4167,
-        "address": "Lincoln Prep Study Hall",
-        "isGps": true,
-        "lastUpdated": "12 mins ago"
-      }
-    },
-    {
-      "id": "acc-03",
-      "userId": "usr-ethan",
-      "name": "Ethan Davis",
-      "email": "ethan.davis@studycenter.safe",
-      "avatarUrl": "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=150&auto=format&fit=crop&q=80",
-      "gradeOrTargetExam": "NDA / CDS Defense Services Exam",
-      "schoolOrCenter": "Oakridge High School",
-      "role": "user",
-      "connectionStatus": "idle",
-      "lastActive": "45 mins ago",
-      "lastLogin": "2026-11-24T14:30:00Z",
-      "registeredDevices": 1,
-      "completedTopicsCount": 2,
-      "testsAttemptedCount": 1,
-      "averageScorePercentage": 62,
-      "cameraStatus": "not_requested",
-      "micStatus": "not_requested",
-      "locationStatus": "granted",
-      "liveSessionConsent": "pending",
-      "recordingConsent": "not_requested",
-      "currentLocation": {
-        "latitude": 37.7691,
-        "longitude": -122.4467,
-        "address": "Community Library, Room 3",
-        "isGps": false,
-        "lastUpdated": "45 mins ago"
-      }
-    },
-    {
-      "id": "acc-04",
-      "userId": "usr-sophia",
-      "name": "Sophia Martinez",
-      "email": "sophia.martinez@studycenter.safe",
-      "avatarUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
-      "gradeOrTargetExam": "Banking / IBPS PO Examination",
-      "schoolOrCenter": "Westside High School",
-      "role": "user",
-      "connectionStatus": "offline",
-      "lastActive": "3 hours ago",
-      "lastLogin": "2026-11-23T16:00:00Z",
-      "registeredDevices": 1,
-      "completedTopicsCount": 5,
-      "testsAttemptedCount": 2,
-      "averageScorePercentage": 71,
-      "cameraStatus": "revoked",
-      "micStatus": "revoked",
-      "locationStatus": "granted",
-      "liveSessionConsent": "revoked",
-      "recordingConsent": "revoked",
-      "currentLocation": {
-        "latitude": 37.7558,
-        "longitude": -122.4449,
-        "address": "Home Study Room, Twin Peaks",
-        "isGps": true,
-        "lastUpdated": "3 hours ago"
-      }
-    }
-  ],
-  "devices": [
-    {
-      "id": "dev-01",
-      "childId": "acc-01",
-      "childName": "Leo Jenkins",
-      "deviceName": "Leo's Learning Tablet",
-      "model": "Apple iPad Pro 11-inch (M2)",
-      "os": "iPadOS 17.5",
-      "browser": "Mobile Safari 17.5",
-      "ipAddress": "192.168.1.104",
-      "status": "connected",
-      "cameraPermission": "granted",
-      "micPermission": "granted",
-      "locationPermission": "granted",
-      "lastSync": "Just now"
-    },
-    {
-      "id": "dev-02",
-      "childId": "acc-02",
-      "childName": "Maya Jenkins",
-      "deviceName": "Maya's Chromebook",
-      "model": "Acer Chromebook Spin 713",
-      "os": "ChromeOS 124.0",
-      "browser": "Chrome 124.0",
-      "ipAddress": "192.168.1.115",
-      "status": "connected",
-      "cameraPermission": "prompt",
-      "micPermission": "prompt",
-      "locationPermission": "granted",
-      "lastSync": "12 mins ago"
-    },
-    {
-      "id": "dev-03",
-      "childId": "acc-03",
-      "childName": "Ethan Davis",
-      "deviceName": "Ethan's Study Tab",
-      "model": "Samsung Galaxy Tab S9",
-      "os": "Android 14",
-      "browser": "Chrome Mobile 124.0",
-      "ipAddress": "192.168.1.140",
-      "status": "connected",
-      "cameraPermission": "prompt",
-      "micPermission": "prompt",
-      "locationPermission": "granted",
-      "lastSync": "45 mins ago"
-    },
-    {
-      "id": "dev-04",
-      "childId": "acc-04",
-      "childName": "Sophia Martinez",
-      "deviceName": "Sophia's Laptop",
-      "model": "Microsoft Surface Laptop Go",
-      "os": "Windows 11 Home",
-      "browser": "Edge 124.0",
-      "ipAddress": "192.168.1.180",
-      "status": "disconnected",
-      "cameraPermission": "denied",
-      "micPermission": "denied",
-      "locationPermission": "granted",
-      "lastSync": "3 hours ago"
-    }
-  ],
+  "accounts": [],
+  "devices": [],
   "subjects": [
     {
       "id": "sub-polity",
@@ -4706,27 +4513,7 @@
       }
     }
   ],
-  "liveSessions": [
-    {
-      "id": "AK-2025",
-      "childId": "acc-01",
-      "childName": "Leo Jenkins",
-      "childAvatar": "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
-      "parentAccountId": "usr-admin",
-      "parentName": "Dr. Sarah Jenkins",
-      "requestedBy": "Dr. Sarah Jenkins (admin)",
-      "cameraStatus": "active",
-      "audioStatus": "active",
-      "locationStatus": "active",
-      "connectionQuality": "excellent",
-      "status": "active",
-      "startTime": "2026-11-25T06:36:44.087Z",
-      "maxDurationMinutes": 15,
-      "elapsedSeconds": 142,
-      "reason": "Scheduled routine examination check-in",
-      "sessionNotes": "Authorized live check-in active with bilateral consent."
-    }
-  ],
+  "liveSessions": [],
   "consentAuditEvents": [
     {
       "id": "aud-1796141698684-994",

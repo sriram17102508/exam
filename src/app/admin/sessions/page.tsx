@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useStore } from "@/lib/store";
-import { LiveSession, SessionState, RecordingClip } from "@/types";
+import { LiveSession, SessionState, RecordingClip, Invitation } from "@/types";
 import {
   Radio,
   Plus,
@@ -52,13 +52,22 @@ export default function LiveSessionsPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
   const [recordings, setRecordings] = useState<RecordingClip[]>([]);
+  const [invitations, setInvitations] = useState<Invitation[]>([]);
+  const [latestInvitation, setLatestInvitation] = useState<Invitation | null>(null);
 
   const fetchRecordings = useCallback(async () => {
     try {
-      const res = await fetch("/api/recordings");
-      if (res.ok) {
-        const data = await res.json();
+      const [recRes, invRes] = await Promise.all([
+        fetch("/api/recordings", { cache: "no-store" }),
+        fetch("/api/invitations", { cache: "no-store" }),
+      ]);
+      if (recRes.ok) {
+        const data = await recRes.json();
         setRecordings(data.recordings || []);
+      }
+      if (invRes.ok) {
+        const invData = await invRes.json();
+        setInvitations(invData.invitations || []);
       }
     } catch {}
   }, []);
@@ -119,7 +128,7 @@ export default function LiveSessionsPage() {
     return matchesFilter && matchesSearch;
   });
 
-  const handleCreateSubmit = (e: React.FormEvent) => {
+  const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const targetName =
       selectedChildId === "guest" || uniqueChildren.length === 0
@@ -131,9 +140,41 @@ export default function LiveSessionsPage() {
       reason,
       targetName
     );
+    try {
+      const res = await fetch("/api/invitations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          invitedName: targetName || "Invited Candidate",
+          purpose: reason,
+          maxDurationMinutes: Number(maxDuration),
+          expiresInHours: 48,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.invitation) {
+          setLatestInvitation(data.invitation);
+        }
+        await fetchRecordings();
+      }
+    } catch {}
     setIsCreateModalOpen(false);
     setInviteUserName("");
     setNewlyCreatedSession(createdSession);
+  };
+
+  const handleRevokeInvitation = async (invitationId: string) => {
+    try {
+      const res = await fetch("/api/invitations", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "revoke", id: invitationId }),
+      });
+      if (res.ok) {
+        await fetchRecordings();
+      }
+    } catch {}
   };
 
   const getStatusBadge = (status: SessionState) => {
@@ -490,6 +531,137 @@ export default function LiveSessionsPage() {
                 <span>Restore 4 Sessions</span>
               </button>
             </div>
+          </div>
+        )}
+      </div>
+
+      {/* Persisted Admin User Invitations Section */}
+      <div className="bg-white rounded-3xl border border-slate-100 shadow-xs p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 className="font-bold text-[#17345C] text-base">
+              Persisted Candidate Invitations ({invitations.length})
+            </h2>
+            <p className="text-xs text-slate-500">
+              Unique token-gated links with expiration tracking and user-account association
+            </p>
+          </div>
+          {latestInvitation && (
+            <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs">
+              <span className="font-bold text-emerald-800">
+                Latest Token: <code className="font-mono">{latestInvitation.token}</code>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const base = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+                  copyToClipboard(
+                    `${base}/session/join?invite=${encodeURIComponent(latestInvitation.token)}`,
+                    "link",
+                    latestInvitation.id
+                  );
+                }}
+                className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700"
+              >
+                {copiedLink === latestInvitation.id ? "Copied!" : "Copy Invite URL"}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {invitations.length === 0 ? (
+          <p className="text-xs text-slate-500">
+            No persistent invitations issued yet. Use &ldquo;Create Session&rdquo; above to generate an invitation token.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                  <th className="py-2 pr-3">Token</th>
+                  <th className="py-2 px-3">Intended / Registered User</th>
+                  <th className="py-2 px-3">Purpose</th>
+                  <th className="py-2 px-3">Status</th>
+                  <th className="py-2 px-3">Expires At</th>
+                  <th className="py-2 pl-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {invitations.map((inv) => {
+                  const joinUrl =
+                    typeof window !== "undefined"
+                      ? `${window.location.origin}/session/join?invite=${encodeURIComponent(inv.token)}`
+                      : `/session/join?invite=${encodeURIComponent(inv.token)}`;
+                  return (
+                    <tr key={inv.id} className="hover:bg-slate-50">
+                      <td className="py-2.5 pr-3 font-mono font-bold text-blue-700">
+                        {inv.token}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <div className="font-bold text-slate-900">
+                          {inv.acceptedByName || inv.invitedName || "Candidate"}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {inv.acceptedByEmail || inv.invitedEmail || "Unclaimed"}
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-600">{inv.purpose}</td>
+                      <td className="py-2.5 px-3">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
+                            inv.status === "accepted"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : inv.status === "pending"
+                              ? "bg-amber-50 text-amber-700 border-amber-200"
+                              : "bg-rose-50 text-rose-700 border-rose-200"
+                          }`}
+                        >
+                          {inv.status}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500">
+                        {new Date(inv.expiresAt).toLocaleString()}
+                      </td>
+                      <td className="py-2.5 pl-3 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => copyToClipboard(joinUrl, "link", inv.id)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px]"
+                          >
+                            {copiedLink === inv.id ? (
+                              <Check className="w-3 h-3" />
+                            ) : (
+                              <Copy className="w-3 h-3" />
+                            )}
+                            <span>{copiedLink === inv.id ? "Copied" : "Copy Link"}</span>
+                          </button>
+                          <Link
+                            href={`/session/join?invite=${encodeURIComponent(inv.token)}`}
+                            target="_blank"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50"
+                            title="Open Invitation Join Link"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </Link>
+                          {inv.status === "pending" && (
+                            <button
+                              type="button"
+                              onClick={() => void handleRevokeInvitation(inv.id)}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px]"
+                              title="Revoke invitation link"
+                            >
+                              <XCircle className="w-3 h-3" />
+                              <span>Revoke</span>
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>

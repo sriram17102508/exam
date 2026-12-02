@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { TNPSC_MOCK_TESTS, MockTestItem, Question, generateTestQuestions } from "@/data/tnpsc-tests";
+import { useStore } from "@/lib/store";
 import {
   Clock,
   CheckCircle2,
@@ -22,12 +23,14 @@ import {
   BookOpen,
   Languages,
   Percent,
+  Sparkles,
 } from "lucide-react";
 
 export default function MockTestRunnerPage() {
   const params = useParams();
   const testId = (params?.id as string) || "";
   const router = useRouter();
+  const { currentUser, isAuthenticated } = useStore();
 
   // Load test from local data or generate fallback test (detecting 50 vs 100 marks)
   const is50M = testId.includes("50") || testId.includes("short");
@@ -65,6 +68,7 @@ export default function MockTestRunnerPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [filterReview, setFilterReview] = useState<"all" | "incorrect" | "correct" | "unanswered">("all");
+  const [sralyaReport, setSralyaReport] = useState<any>(null);
 
   const questions = matchedTest.questions;
   const currentQuestion: Question = questions[currentIndex] || questions[0];
@@ -144,9 +148,39 @@ export default function MockTestRunnerPage() {
 
   const results = calculateScore();
 
-  const handleFinalSubmit = () => {
+  const handleFinalSubmit = async () => {
+    if (isSubmitted) return;
     setShowConfirmModal(false);
     setIsSubmitted(true);
+
+    const timeSpentSeconds = Math.max(1, matchedTest.durationMinutes * 60 - timeLeft);
+
+    // Build subject-wise breakdown for Sralya rule-based evaluation
+    const subStats: Record<string, { total: number; correct: number; incorrect: number; unanswered: number }> = {};
+    questions.forEach((q, idx) => {
+      const subName = q.subject || "General Studies";
+      if (!subStats[subName]) {
+        subStats[subName] = { total: 0, correct: 0, incorrect: 0, unanswered: 0 };
+      }
+      subStats[subName].total += 1;
+      const choice = selectedAnswers[idx];
+      if (choice === undefined) {
+        subStats[subName].unanswered += 1;
+      } else if (choice === q.correctAnswer) {
+        subStats[subName].correct += 1;
+      } else {
+        subStats[subName].incorrect += 1;
+      }
+    });
+
+    const subjectBreakdown = Object.entries(subStats).map(([subject, st]) => ({
+      subject,
+      total: st.total,
+      correct: st.correct,
+      incorrect: st.incorrect,
+      unanswered: st.unanswered,
+      accuracyPercent: st.total > 0 ? Math.round((st.correct / st.total) * 1000) / 10 : 0,
+    }));
 
     // Save attempt to localStorage
     if (typeof window !== "undefined") {
@@ -157,10 +191,45 @@ export default function MockTestRunnerPage() {
         score: results.correct,
         totalQuestions: questions.length,
         percentage: results.percentage,
+        timeSpentSeconds,
       };
       try {
         const existing = JSON.parse(localStorage.getItem("studycenter_mock_results") || "[]");
         localStorage.setItem("studycenter_mock_results", JSON.stringify([record, ...existing]));
+      } catch {}
+    }
+
+    // Persist backend test attempt & generate Sralya AI evaluation report for authenticated user
+    if (isAuthenticated && currentUser?.role === "user" && currentUser?.id) {
+      try {
+        const res = await fetch("/api/sralya", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "evaluate_test",
+            testId: matchedTest.id,
+            testTitle: matchedTest.title,
+            userId: currentUser.id,
+            userName: currentUser.name,
+            totalQuestions: questions.length,
+            totalMarks: matchedTest.totalMarks || questions.length,
+            marksObtained: results.score,
+            percentage: results.percentage,
+            correctCount: results.correct,
+            incorrectCount: results.incorrect,
+            unansweredCount: results.unanswered,
+            markedForReviewCount: markedForReview.length,
+            timeSpentSeconds,
+            subjectBreakdown,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.report) setSralyaReport(data.report);
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("studycenter:sralya-updated", { detail: { report: data.report } }));
+          }
+        }
       } catch {}
     }
   };
@@ -303,6 +372,36 @@ export default function MockTestRunnerPage() {
                 <span className="text-2xl font-black text-indigo-800">{results.percentage}%</span>
               </div>
             </div>
+
+            {sralyaReport && (
+              <div className="mt-6 p-5 rounded-2xl bg-gradient-to-r from-violet-50 via-purple-50 to-indigo-50 border border-purple-200 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-purple-900 font-bold text-sm">
+                    <Sparkles className="w-4 h-4 text-purple-600" />
+                    <span>Sralya AI End-of-Test Evaluation Report Generated</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent("studycenter:sralya-open", { detail: { tab: "reports" } })
+                      )
+                    }
+                    className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-xs font-bold shadow-xs hover:opacity-95"
+                  >
+                    Open in Sralya AI Dashboard &rarr;
+                  </button>
+                </div>
+                <p className="text-xs text-slate-700">{sralyaReport.performanceSummary}</p>
+                {Array.isArray(sralyaReport.improvementSuggestions) && sralyaReport.improvementSuggestions.length > 0 && (
+                  <ul className="list-disc pl-5 text-xs text-purple-900 space-y-0.5">
+                    {sralyaReport.improvementSuggestions.map((s: string, idx: number) => (
+                      <li key={idx}>{s}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Solution & Answer Key Review Header */}

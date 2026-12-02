@@ -60,6 +60,8 @@ export default function LocationModulePage() {
     childrenList,
     sessions,
     activeSession,
+    serverAccounts,
+    serverTelemetry,
     liveLocation,
     locationError,
     requestLocationAccess,
@@ -102,12 +104,18 @@ export default function LocationModulePage() {
     [requestLocationAccess]
   );
 
-  // Automatically fetch accurate browser GPS location on mount if not yet captured
+  const remoteLocEntry =
+    serverTelemetry[selectedChildId]?.location ||
+    serverAccounts.find((a) => a.id === selectedChildId)?.currentLocation ||
+    Object.values(serverTelemetry).find((t: any) => t?.location)?.location ||
+    null;
+
+  // Automatically fetch accurate browser GPS location on mount if not yet captured or received from remote candidate
   useEffect(() => {
-    if (!liveLocation) {
+    if (!liveLocation && !remoteLocEntry) {
       void handleRefreshGPS(activeLiveSession?.childName || uniqueChildren[0]?.name);
     }
-  }, [liveLocation, activeLiveSession?.childName, uniqueChildren, handleRefreshGPS]);
+  }, [liveLocation, remoteLocEntry, activeLiveSession?.childName, uniqueChildren, handleRefreshGPS]);
 
   // Append real GPS coordinate updates to today's verified waypoints log
   useEffect(() => {
@@ -157,20 +165,25 @@ export default function LocationModulePage() {
       }
     : matchedChild || DEFAULT_CANDIDATE;
 
-  // Prefer live relayed/captured GPS telemetry whenever available
-  const currentLat = liveLocation?.latitude ?? baseChild.currentLocation?.latitude ?? 13.0827;
-  const currentLng = liveLocation?.longitude ?? baseChild.currentLocation?.longitude ?? 80.2707;
+  // Prefer selected candidate's remote relayed/captured GPS telemetry whenever available
+  const effectiveLoc = remoteLocEntry || liveLocation;
+  const currentLat = effectiveLoc?.latitude ?? baseChild.currentLocation?.latitude ?? 13.0827;
+  const currentLng = effectiveLoc?.longitude ?? baseChild.currentLocation?.longitude ?? 80.2707;
   const currentAddress =
-    liveLocation?.address ||
+    effectiveLoc?.address ||
     baseChild.currentLocation?.address ||
     `${formatLat(currentLat)}, ${formatLng(currentLng)}`;
   const currentShortAddress =
-    liveLocation?.shortAddress ||
+    effectiveLoc?.shortAddress ||
     currentAddress.split(",").slice(0, 2).join(",").trim() ||
     currentAddress;
-  const currentUpdated = liveLocation?.lastUpdated || baseChild.currentLocation?.lastUpdated || "Just now";
-  const currentAccuracy = liveLocation?.accuracy ?? baseChild.currentLocation?.accuracy;
-  const locationSource = liveLocation?.source || baseChild.currentLocation?.source || "default";
+  const currentUpdated = effectiveLoc?.lastUpdated || baseChild.currentLocation?.lastUpdated || "Just now";
+  const currentAccuracy = effectiveLoc?.accuracy ?? baseChild.currentLocation?.accuracy;
+  const locationSource =
+    effectiveLoc?.source ||
+    (effectiveLoc?.isGps ? "gps" : undefined) ||
+    baseChild.currentLocation?.source ||
+    "default";
 
   // Build Google Maps Embed URL (supports optional API key if provided, otherwise standard interactive embed)
   const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;

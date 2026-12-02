@@ -19,6 +19,7 @@ import {
   Shield,
   Activity,
   Layers,
+  Sparkles,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 
@@ -54,6 +55,7 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
     { label: "Location", href: "/admin/location", icon: MapPin },
     { label: "Privacy & Permissions", href: "/admin/permissions", icon: ShieldCheck },
     { label: "Resources", href: "/admin/resources", icon: FolderArchive },
+    { label: "Sralya AI Monitoring", href: "/admin/sralya", icon: Sparkles },
   ];
 
   const handleLogout = () => {

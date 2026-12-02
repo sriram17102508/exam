@@ -49,6 +49,8 @@ export default function AudioModulePage() {
     childrenList,
     sessions,
     activeSession,
+    serverAccounts,
+    serverTelemetry,
     startSession,
     endSession,
     micActive,
@@ -109,23 +111,37 @@ export default function AudioModulePage() {
     }
     : (matchedChild || DEFAULT_CANDIDATE);
 
-  // Sound wave bar heights
+  const remoteAudioEntry =
+    serverTelemetry[selectedChildId] ||
+    Object.values(serverTelemetry).find((t: any) => t?.micActive || t?.micStatus === "granted") ||
+    null;
+  const matchedServerAccount =
+    serverAccounts.find((a) => a.id === selectedChildId) || serverAccounts[0] || null;
+  const isStreamActive =
+    currentSession?.status === "active" ||
+    Boolean(remoteAudioEntry?.micActive) ||
+    micActive;
+  const remoteMicStatus =
+    remoteAudioEntry?.micStatus || matchedServerAccount?.micStatus || (isStreamActive ? "granted" : "not_requested");
+
+  // Sound wave bar heights driven by real live candidate mic level when streaming
   const [waveBars, setWaveBars] = useState<number[]>([
     25, 45, 60, 80, 50, 70, 95, 60, 40, 75, 90, 55, 30, 65, 85, 70, 45, 80, 60, 35,
   ]);
 
   useEffect(() => {
-    if (currentSession?.status === "active" && !isMuted) {
+    if (isStreamActive && !isMuted) {
+      const baseLevel = typeof remoteAudioEntry?.audioLevel === "number" ? Math.max(15, remoteAudioEntry.audioLevel) : 45;
       const interval = setInterval(() => {
         setWaveBars(
-          Array.from({ length: 24 }, () => Math.floor(20 + Math.random() * 75))
+          Array.from({ length: 24 }, () => Math.min(100, Math.floor(baseLevel * (0.55 + Math.random() * 0.9))))
         );
       }, 150);
       return () => clearInterval(interval);
     } else {
       setWaveBars(Array.from({ length: 24 }, () => 10));
     }
-  }, [currentSession?.status, isMuted]);
+  }, [isStreamActive, isMuted, remoteAudioEntry?.audioLevel]);
 
   const handleStart = async () => {
     if (!selectedChild) return;
@@ -142,8 +158,6 @@ export default function AudioModulePage() {
       endSession(currentSession.id, "Ended by guardian from Audio Module");
     }
   };
-
-  const isStreamActive = currentSession?.status === "active";
 
   if (!selectedChild && !activeLiveSession && uniqueChildren.length === 0) {
     return (
@@ -355,8 +369,8 @@ export default function AudioModulePage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">Microphone Status:</span>
-                <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                  {isStreamActive ? (isMuted ? "Muted" : "Active Stream") : "Standby"}
+                <span className={`font-bold px-2 py-0.5 rounded ${isStreamActive ? "text-emerald-700 bg-emerald-50" : remoteMicStatus === "denied" ? "text-rose-700 bg-rose-50" : "text-slate-700 bg-slate-100"}`}>
+                  {isStreamActive ? (isMuted ? "Muted" : "Active Stream (Granted)") : remoteMicStatus === "denied" ? "Denied" : remoteMicStatus === "granted" ? "Granted (Ready)" : "Standby"}
                 </span>
               </div>
               <div className="flex items-center justify-between">

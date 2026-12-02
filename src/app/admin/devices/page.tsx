@@ -1,5 +1,7 @@
 "use client";
 
+import DeviceSessionsPanel from "@/components/admin/DeviceSessionsPanel";
+
 import React, { useState } from "react";
 import { useStore } from "@/lib/store";
 import {
@@ -180,6 +182,8 @@ export default function DeviceStatusPage() {
         })}
       </div>
       )}
+
+      <DeviceSessionsPanel />
     </div>
   );
 }

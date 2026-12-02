@@ -18,6 +18,13 @@ import {
   SupportConversation,
   StudentPerformanceAnalytics,
   AIChatMessage,
+  Invitation,
+  DeviceSession,
+  SralyaStudySession,
+  SralyaStudyActivity,
+  SralyaStudyReport,
+  SralyaLoginRecord,
+  SralyaUserSettings,
 } from "@/types";
 
 import { SEED_SUBJECTS } from "./initial-seed";
@@ -37,34 +44,34 @@ export interface DatabaseSchema {
   gkCategories: GKCategory[];
   currentAffairs: CurrentAffairItem[];
   liveSessions: LiveSession[];
+  invitations: Invitation[];
+  deviceSessions: DeviceSession[];
   consentAuditEvents: ConsentAuditEvent[];
   recordings: RecordingClip[];
   supportConversations: SupportConversation[];
   aiChatHistory: { [userId: string]: AIChatMessage[] };
   webrtcSignals: { [sessionId: string]: { type: string; payload: any; timestamp: string }[] };
+  studySessions: SralyaStudySession[];
+  studyActivity: SralyaStudyActivity[];
+  studyReports: SralyaStudyReport[];
+  loginHistory: SralyaLoginRecord[];
+  sralyaSettings: Record<string, SralyaUserSettings>;
 }
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "studycenter_db.json");
 
-// Helper to construct initial database payload
+// Helper to identify legacy demo profiles that should never appear as real users
+export const isLegacyAccount = (name?: string, email?: string): boolean => {
+  const n = (name || "").trim().toLowerCase();
+  const e = (email || "").trim().toLowerCase();
+  const blocked = ["leo jenkins", "maya jenkins", "ethan davis", "sophia martinez", "dr. sarah jenkins", "leo822"];
+  return blocked.some((term) => n.includes(term) || e.includes(term));
+};
+
+// Helper to construct initial database payload (0 dummy candidate accounts by default)
 const getInitialDatabase = (): DatabaseSchema => {
   const users: User[] = [
-    {
-      id: "usr-student",
-      name: "Karthik Raja",
-      email: "karthik.tnpsc@studycenter.org",
-      loginId: "leo822",
-      role: "user",
-      avatarUrl: "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
-      phone: "+1 (555) 234-5678",
-      is2FAEnabled: true,
-      createdAt: "2026-10-15T08:30:00Z",
-      lastLogin: "2026-11-25T09:15:00Z",
-      disclaimerAccepted: true,
-      disclaimerAcceptedAt: "2026-10-15T08:32:00Z",
-      disclaimerVersion: "2.4.0",
-    },
     {
       id: "usr-admin",
       name: "Chief Exam Controller",
@@ -72,7 +79,7 @@ const getInitialDatabase = (): DatabaseSchema => {
       loginId: "82208",
       role: "admin",
       avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
-      phone: "+1 (555) 890-1234",
+      phone: "+91 94440 88200",
       is2FAEnabled: true,
       createdAt: "2026-09-01T10:00:00Z",
       lastLogin: "2026-11-25T10:30:00Z",
@@ -82,209 +89,11 @@ const getInitialDatabase = (): DatabaseSchema => {
     },
   ];
 
-  const accounts: AccountProfile[] = [
-    {
-      id: "acc-01",
-      userId: "usr-student",
-      name: "Karthik Raja",
-      email: "karthik.tnpsc@studycenter.org",
-      avatarUrl: "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
-      gradeOrTargetExam: "Civil Services / UPSC CSE 2026",
-      schoolOrCenter: "StudyCenter Model Learning Institute",
-      role: "user",
-      connectionStatus: "online",
-      lastActive: "Just now",
-      lastLogin: "2026-11-25T09:15:00Z",
-      registeredDevices: 1,
-      completedTopicsCount: 4,
-      testsAttemptedCount: 3,
-      averageScorePercentage: 78.5,
-      cameraStatus: "granted",
-      micStatus: "granted",
-      locationStatus: "granted",
-      liveSessionConsent: "granted",
-      recordingConsent: "granted",
-      currentLocation: {
-        latitude: 37.7749,
-        longitude: -122.4194,
-        address: "Oakwood Elementary School - Library Safe Zone",
-        isGps: true,
-        lastUpdated: "Just now",
-      },
-    },
-    {
-      id: "acc-02",
-      userId: "usr-maya",
-      name: "Ananya Krishnan",
-      email: "ananya.tnpsc@studycenter.org",
-      avatarUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
-      gradeOrTargetExam: "State PSC / SSC CGL Combined",
-      schoolOrCenter: "Lincoln Preparatory Academy",
-      role: "user",
-      connectionStatus: "online",
-      lastActive: "12 mins ago",
-      lastLogin: "2026-11-24T18:00:00Z",
-      registeredDevices: 1,
-      completedTopicsCount: 6,
-      testsAttemptedCount: 4,
-      averageScorePercentage: 84.0,
-      cameraStatus: "pending",
-      micStatus: "pending",
-      locationStatus: "granted",
-      liveSessionConsent: "granted",
-      recordingConsent: "pending",
-      currentLocation: {
-        latitude: 37.7833,
-        longitude: -122.4167,
-        address: "Lincoln Prep Study Hall",
-        isGps: true,
-        lastUpdated: "12 mins ago",
-      },
-    },
-    {
-      id: "acc-03",
-      userId: "usr-ethan",
-      name: "Praveen Kumar",
-      email: "praveen.tnpsc@studycenter.org",
-      avatarUrl: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=150&auto=format&fit=crop&q=80",
-      gradeOrTargetExam: "NDA / CDS Defense Services Exam",
-      schoolOrCenter: "Oakridge High School",
-      role: "user",
-      connectionStatus: "idle",
-      lastActive: "45 mins ago",
-      lastLogin: "2026-11-24T14:30:00Z",
-      registeredDevices: 1,
-      completedTopicsCount: 2,
-      testsAttemptedCount: 1,
-      averageScorePercentage: 62.0,
-      cameraStatus: "not_requested",
-      micStatus: "not_requested",
-      locationStatus: "granted",
-      liveSessionConsent: "pending",
-      recordingConsent: "not_requested",
-      currentLocation: {
-        latitude: 37.7691,
-        longitude: -122.4467,
-        address: "Community Library, Room 3",
-        isGps: false,
-        lastUpdated: "45 mins ago",
-      },
-    },
-    {
-      id: "acc-04",
-      userId: "usr-sophia",
-      name: "Divya Sundaram",
-      email: "divya.tnpsc@studycenter.org",
-      avatarUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
-      gradeOrTargetExam: "Banking / IBPS PO Examination",
-      schoolOrCenter: "Westside High School",
-      role: "user",
-      connectionStatus: "offline",
-      lastActive: "3 hours ago",
-      lastLogin: "2026-11-23T16:00:00Z",
-      registeredDevices: 1,
-      completedTopicsCount: 5,
-      testsAttemptedCount: 2,
-      averageScorePercentage: 71.0,
-      cameraStatus: "revoked",
-      micStatus: "revoked",
-      locationStatus: "granted",
-      liveSessionConsent: "revoked",
-      recordingConsent: "revoked",
-      currentLocation: {
-        latitude: 37.7558,
-        longitude: -122.4449,
-        address: "Home Study Room, Twin Peaks",
-        isGps: true,
-        lastUpdated: "3 hours ago",
-      },
-    },
-  ];
+  const accounts: AccountProfile[] = [];
 
-  const devices: Device[] = [
-    {
-      id: "dev-01",
-      childId: "acc-01",
-      childName: "Karthik Raja",
-      deviceName: "Leo's Learning Tablet",
-      model: "Apple iPad Pro 11-inch (M2)",
-      os: "iPadOS 17.5",
-      browser: "Mobile Safari 17.5",
-      ipAddress: "192.168.1.104",
-      status: "connected",
-      cameraPermission: "granted",
-      micPermission: "granted",
-      locationPermission: "granted",
-      lastSync: "Just now",
-    },
-    {
-      id: "dev-02",
-      childId: "acc-02",
-      childName: "Ananya Krishnan",
-      deviceName: "Candidate Terminal 02",
-      model: "Acer Chromebook Spin 713",
-      os: "ChromeOS 124.0",
-      browser: "Chrome 124.0",
-      ipAddress: "192.168.1.115",
-      status: "connected",
-      cameraPermission: "prompt",
-      micPermission: "prompt",
-      locationPermission: "granted",
-      lastSync: "12 mins ago",
-    },
-    {
-      id: "dev-03",
-      childId: "acc-03",
-      childName: "Praveen Kumar",
-      deviceName: "Candidate Terminal 03",
-      model: "Samsung Galaxy Tab S9",
-      os: "Android 14",
-      browser: "Chrome Mobile 124.0",
-      ipAddress: "192.168.1.140",
-      status: "connected",
-      cameraPermission: "prompt",
-      micPermission: "prompt",
-      locationPermission: "granted",
-      lastSync: "45 mins ago",
-    },
-    {
-      id: "dev-04",
-      childId: "acc-04",
-      childName: "Divya Sundaram",
-      deviceName: "Candidate Terminal 04",
-      model: "Microsoft Surface Laptop Go",
-      os: "Windows 11 Home",
-      browser: "Edge 124.0",
-      ipAddress: "192.168.1.180",
-      status: "disconnected",
-      cameraPermission: "denied",
-      micPermission: "denied",
-      locationPermission: "granted",
-      lastSync: "3 hours ago",
-    },
-  ];
+  const devices: Device[] = [];
 
-  const liveSessions: LiveSession[] = [
-    {
-      id: "ak-2025",
-      childId: "acc-01",
-      childName: "Karthik Raja",
-      childAvatar: "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
-      parentAccountId: "usr-admin",
-      parentName: "Chief Exam Controller",
-      requestedBy: "Chief Exam Controller (admin)",
-      cameraStatus: "inactive",
-      audioStatus: "inactive",
-      locationStatus: "active",
-      connectionQuality: "excellent",
-      status: "completed",
-      startTime: new Date().toISOString(),
-      maxDurationMinutes: 15,
-      elapsedSeconds: 142,
-      reason: "Scheduled routine examination check-in",
-      sessionNotes: "Archived live session.",
-    },
-  ];
+  const liveSessions: LiveSession[] = [];
 
   const consentAuditEvents: ConsentAuditEvent[] = [
     {
@@ -476,6 +285,8 @@ const getInitialDatabase = (): DatabaseSchema => {
     gkCategories: SEED_GK_CATEGORIES,
     currentAffairs: SEED_CURRENT_AFFAIRS,
     liveSessions,
+    invitations: [],
+    deviceSessions: [],
     consentAuditEvents,
     recordings,
     supportConversations,
@@ -495,6 +306,11 @@ const getInitialDatabase = (): DatabaseSchema => {
       ],
     },
     webrtcSignals: {},
+    studySessions: [],
+    studyActivity: [],
+    studyReports: [],
+    loginHistory: [],
+    sralyaSettings: {},
   };
 };
 
@@ -519,6 +335,13 @@ export const getDb = async (): Promise<DatabaseSchema> => {
   try {
     const raw = fs.readFileSync(DB_FILE, "utf-8");
     cache = JSON.parse(raw);
+    if (!Array.isArray(cache!.invitations)) cache!.invitations = [];
+    if (!Array.isArray(cache!.deviceSessions)) cache!.deviceSessions = [];
+    if (!Array.isArray(cache!.studySessions)) cache!.studySessions = [];
+    if (!Array.isArray(cache!.studyActivity)) cache!.studyActivity = [];
+    if (!Array.isArray(cache!.studyReports)) cache!.studyReports = [];
+    if (!Array.isArray(cache!.loginHistory)) cache!.loginHistory = [];
+    if (!cache!.sralyaSettings || typeof cache!.sralyaSettings !== "object") cache!.sralyaSettings = {};
     return cache!;
   } catch (err) {
     console.error("Error reading database file, re-initializing:", err);
@@ -626,7 +449,7 @@ export const submitTestAttempt = async (attempt: TestAttemptResult): Promise<Tes
 
 export const getTestAttemptsByUser = async (userId: string): Promise<TestAttemptResult[]> => {
   const db = await getDb();
-  return db.testAttempts.filter((a) => a.userId === userId || a.userId === "usr-student");
+  return db.testAttempts.filter((a) => a.userId === userId);
 };
 
 // -------------------------------------------------------------
@@ -935,3 +758,898 @@ export const addSupportMessage = async (
   await saveDb(db);
   return conv;
 };
+
+// -------------------------------------------------------------
+// REAL-TIME ACCOUNTS & CANDIDATE TELEMETRY HELPERS
+// -------------------------------------------------------------
+export const getRealAccounts = async (): Promise<AccountProfile[]> => {
+  const db = await getDb();
+  return db.accounts
+    .filter((a) => !isLegacyAccount(a.name, a.email))
+    .sort((a, b) => (b.lastLogin || "").localeCompare(a.lastLogin || ""));
+};
+
+export interface UpsertAccountInput {
+  userId?: string;
+  name?: string;
+  email?: string;
+  gradeOrTargetExam?: string;
+  schoolOrCenter?: string;
+  invitationId?: string;
+  invitationToken?: string;
+  invitationStatus?: AccountProfile["invitationStatus"];
+  invitedByAdminId?: string;
+  connectionStatus?: "online" | "offline" | "idle";
+  cameraStatus?: AccountProfile["cameraStatus"];
+  micStatus?: AccountProfile["micStatus"];
+  locationStatus?: AccountProfile["locationStatus"];
+  liveSessionConsent?: AccountProfile["liveSessionConsent"];
+  recordingConsent?: AccountProfile["recordingConsent"];
+  currentLocation?: AccountProfile["currentLocation"];
+}
+
+export const upsertCandidateAccount = async (
+  input: UpsertAccountInput,
+  persistToDisk: boolean = true
+): Promise<AccountProfile | null> => {
+  const cleanEmail = (input.email || "").trim().toLowerCase();
+  const cleanName = (input.name || "").trim();
+  if (!cleanEmail && !cleanName && !input.userId) return null;
+  if (isLegacyAccount(cleanName, cleanEmail)) return null;
+
+  const db = await getDb();
+  const nowIso = new Date().toISOString();
+
+  let account = db.accounts.find((a) => {
+    if (isLegacyAccount(a.name, a.email)) return false;
+    if (cleanEmail) {
+      return a.email.toLowerCase() === cleanEmail || (input.userId ? a.userId === input.userId || a.id === input.userId : false);
+    }
+    if (input.userId && (a.userId === input.userId || a.id === input.userId)) return true;
+    return Boolean(cleanName && a.name.trim().toLowerCase() === cleanName.toLowerCase());
+  });
+
+  let changed = false;
+
+  if (!account) {
+    const displayName =
+      cleanName ||
+      (cleanEmail.includes("@") ? cleanEmail.split("@")[0].replace(/[._-]+/g, " ") : cleanEmail) ||
+      "Registered Candidate";
+    account = {
+      id: `acc-${Date.now().toString(36)}`,
+      userId: input.userId || `usr-${Date.now().toString(36)}`,
+      name: displayName,
+      email: cleanEmail || `${displayName.toLowerCase().replace(/\s+/g, ".")}@studycenter.org`,
+      avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      gradeOrTargetExam: input.gradeOrTargetExam || "TNPSC Combined Civil Services",
+      schoolOrCenter: input.schoolOrCenter || "StudyCenter Online Candidate",
+      role: "user",
+      connectionStatus: input.connectionStatus || "online",
+      lastActive: "Just now",
+      lastLogin: nowIso,
+      createdAt: nowIso,
+      invitationId: input.invitationId,
+      invitationToken: input.invitationToken,
+      invitationStatus: input.invitationStatus || "none",
+      invitedByAdminId: input.invitedByAdminId,
+      registeredDevices: 1,
+      completedTopicsCount: 0,
+      testsAttemptedCount: 0,
+      averageScorePercentage: 0,
+      cameraStatus: input.cameraStatus || "not_requested",
+      micStatus: input.micStatus || "not_requested",
+      locationStatus: input.locationStatus || "not_requested",
+      liveSessionConsent: input.liveSessionConsent || "pending",
+      recordingConsent: input.recordingConsent || "not_requested",
+      currentLocation: input.currentLocation,
+    };
+    db.accounts.unshift(account);
+    changed = true;
+  } else {
+    if (cleanName && account.name !== cleanName) {
+      account.name = cleanName;
+      changed = true;
+    }
+    if (input.connectionStatus && account.connectionStatus !== input.connectionStatus) {
+      account.connectionStatus = input.connectionStatus;
+      changed = true;
+    }
+    account.lastActive = input.connectionStatus === "offline" ? account.lastActive : "Just now";
+    account.lastLogin = nowIso;
+    if (!account.createdAt) account.createdAt = nowIso;
+    if (input.invitationId) account.invitationId = input.invitationId;
+    if (input.invitationToken) account.invitationToken = input.invitationToken;
+    if (input.invitationStatus) account.invitationStatus = input.invitationStatus;
+    if (input.invitedByAdminId) account.invitedByAdminId = input.invitedByAdminId;
+    if (input.gradeOrTargetExam && account.gradeOrTargetExam !== input.gradeOrTargetExam) {
+      account.gradeOrTargetExam = input.gradeOrTargetExam;
+      changed = true;
+    }
+    if (input.schoolOrCenter && account.schoolOrCenter !== input.schoolOrCenter) {
+      account.schoolOrCenter = input.schoolOrCenter;
+      changed = true;
+    }
+    if (input.cameraStatus && account.cameraStatus !== input.cameraStatus) {
+      account.cameraStatus = input.cameraStatus;
+      changed = true;
+    }
+    if (input.micStatus && account.micStatus !== input.micStatus) {
+      account.micStatus = input.micStatus;
+      changed = true;
+    }
+    if (input.locationStatus && account.locationStatus !== input.locationStatus) {
+      account.locationStatus = input.locationStatus;
+      changed = true;
+    }
+    if (input.liveSessionConsent && account.liveSessionConsent !== input.liveSessionConsent) {
+      account.liveSessionConsent = input.liveSessionConsent;
+      changed = true;
+    }
+    if (input.recordingConsent && account.recordingConsent !== input.recordingConsent) {
+      account.recordingConsent = input.recordingConsent;
+      changed = true;
+    }
+    if (input.currentLocation) {
+      const prevLoc = account.currentLocation;
+      if (
+        !prevLoc ||
+        Math.abs(prevLoc.latitude - input.currentLocation.latitude) > 0.0001 ||
+        Math.abs(prevLoc.longitude - input.currentLocation.longitude) > 0.0001 ||
+        prevLoc.address !== input.currentLocation.address
+      ) {
+        account.currentLocation = input.currentLocation;
+        changed = true;
+      }
+    }
+  }
+
+  if (persistToDisk && changed) {
+    await saveDb(db);
+  }
+  return account;
+};
+
+// -------------------------------------------------------------
+// INVITATION FLOW HELPERS (Unique ID, Expiration, Access Status)
+// -------------------------------------------------------------
+const normalizeInvitationStatus = (inv: Invitation): Invitation => {
+  if (inv.status === "pending" && Date.now() > Date.parse(inv.expiresAt)) {
+    return { ...inv, status: "expired" };
+  }
+  return inv;
+};
+
+export const getInvitations = async (): Promise<Invitation[]> => {
+  const db = await getDb();
+  let updated = false;
+  db.invitations = (db.invitations || []).map((inv) => {
+    const next = normalizeInvitationStatus(inv);
+    if (next.status !== inv.status) updated = true;
+    return next;
+  });
+  if (updated) await saveDb(db);
+  return db.invitations;
+};
+
+export const getInvitationByToken = async (tokenOrId: string): Promise<Invitation | null> => {
+  const clean = tokenOrId.trim();
+  if (!clean) return null;
+  const list = await getInvitations();
+  return (
+    list.find(
+      (i) =>
+        i.token.toLowerCase() === clean.toLowerCase() ||
+        i.id.toLowerCase() === clean.toLowerCase()
+    ) || null
+  );
+};
+
+export const createInvitation = async (input: {
+  invitedName?: string;
+  invitedEmail?: string;
+  purpose?: string;
+  maxDurationMinutes?: number;
+  expiresInHours?: number;
+  adminId?: string;
+  adminName?: string;
+}): Promise<Invitation> => {
+  const db = await getDb();
+  const now = new Date();
+  const hours = Math.max(1, Number(input.expiresInHours || 24));
+  const expiresAt = new Date(now.getTime() + hours * 3600 * 1000).toISOString();
+  const token = `inv-${Math.random().toString(36).slice(2, 6)}-${Date.now().toString(36).slice(-4)}`;
+
+  const inv: Invitation = {
+    id: `inv-${Date.now().toString(36)}`,
+    token,
+    createdByAdminId: input.adminId || "82208",
+    createdByAdminName: input.adminName || "Chief Exam Controller (82208)",
+    invitedName: input.invitedName?.trim() || undefined,
+    invitedEmail: input.invitedEmail?.trim().toLowerCase() || undefined,
+    purpose: input.purpose?.trim() || "Authorized StudyCenter Monitoring & Verification",
+    maxDurationMinutes: Number(input.maxDurationMinutes || 30),
+    status: "pending",
+    createdAt: now.toISOString(),
+    expiresAt,
+  };
+
+  if (!Array.isArray(db.invitations)) db.invitations = [];
+  db.invitations.unshift(inv);
+  await saveDb(db);
+  return inv;
+};
+
+export const acceptInvitation = async (
+  tokenOrId: string,
+  user: { userId: string; name: string; email: string }
+): Promise<{ invitation: Invitation | null; error?: string }> => {
+  const db = await getDb();
+  const clean = tokenOrId.trim().toLowerCase();
+  const idx = (db.invitations || []).findIndex(
+    (i) => i.token.toLowerCase() === clean || i.id.toLowerCase() === clean
+  );
+  if (idx < 0) return { invitation: null, error: "Invitation not found." };
+
+  const current = normalizeInvitationStatus(db.invitations[idx]);
+  db.invitations[idx] = current;
+
+  if (current.status === "revoked") {
+    await saveDb(db);
+    return { invitation: current, error: "This invitation has been revoked by the Administrator." };
+  }
+  if (current.status === "expired") {
+    await saveDb(db);
+    return { invitation: current, error: "This invitation link has expired." };
+  }
+
+  const accepted: Invitation = {
+    ...current,
+    status: "accepted",
+    acceptedByUserId: user.userId,
+    acceptedByName: user.name,
+    acceptedByEmail: user.email,
+    acceptedAt: current.acceptedAt || new Date().toISOString(),
+  };
+  db.invitations[idx] = accepted;
+
+  await upsertCandidateAccount(
+    {
+      userId: user.userId,
+      name: user.name,
+      email: user.email,
+      invitationId: accepted.id,
+      invitationToken: accepted.token,
+      invitationStatus: "accepted",
+      invitedByAdminId: accepted.createdByAdminId,
+      connectionStatus: "online",
+    },
+    false
+  );
+
+  await saveDb(db);
+  return { invitation: accepted };
+};
+
+export const revokeInvitation = async (idOrToken: string): Promise<Invitation | null> => {
+  const db = await getDb();
+  const clean = idOrToken.trim().toLowerCase();
+  const idx = (db.invitations || []).findIndex(
+    (i) => i.id.toLowerCase() === clean || i.token.toLowerCase() === clean
+  );
+  if (idx < 0) return null;
+  db.invitations[idx] = { ...db.invitations[idx], status: "revoked" };
+  await saveDb(db);
+  return db.invitations[idx];
+};
+
+// -------------------------------------------------------------
+// MULTI-DEVICE SESSION HELPERS (Independent Permissions per Device)
+// -------------------------------------------------------------
+export const getDeviceSessions = async (userOrAccountId?: string): Promise<DeviceSession[]> => {
+  const db = await getDb();
+  const list = (db.deviceSessions || []).filter((ds) => !isLegacyAccount(ds.userName, ds.userEmail));
+  if (!userOrAccountId) return list;
+  return list.filter((ds) => ds.userId === userOrAccountId || ds.accountId === userOrAccountId);
+};
+
+export const upsertDeviceSession = async (input: {
+  id: string;
+  userId: string;
+  accountId: string;
+  userName: string;
+  userEmail: string;
+  deviceName?: string;
+  browser?: string;
+  os?: string;
+  userAgent?: string;
+}): Promise<DeviceSession> => {
+  const db = await getDb();
+  if (!Array.isArray(db.deviceSessions)) db.deviceSessions = [];
+  const nowIso = new Date().toISOString();
+
+  const idx = db.deviceSessions.findIndex((ds) => ds.id === input.id);
+  if (idx >= 0) {
+    const existing = db.deviceSessions[idx];
+    const updated: DeviceSession = {
+      ...existing,
+      userId: input.userId,
+      accountId: input.accountId,
+      userName: input.userName,
+      userEmail: input.userEmail,
+      lastActive: nowIso,
+      status: existing.status === "revoked" ? "revoked" : "active",
+    };
+    db.deviceSessions[idx] = updated;
+    await saveDb(db);
+    return updated;
+  }
+
+  // Brand-new device/browser login ALWAYS starts with independent 'prompt' permissions
+  const created: DeviceSession = {
+    id: input.id,
+    userId: input.userId,
+    accountId: input.accountId,
+    userName: input.userName,
+    userEmail: input.userEmail,
+    deviceName: input.deviceName || "Web Browser Device",
+    browser: input.browser || "Modern Browser",
+    os: input.os || "Desktop / Mobile OS",
+    userAgent: input.userAgent || "",
+    status: "active",
+    cameraPermission: "prompt",
+    micPermission: "prompt",
+    locationPermission: "prompt",
+    recordingConsent: "prompt",
+    createdAt: nowIso,
+    lastActive: nowIso,
+  };
+  db.deviceSessions.unshift(created);
+
+  const acc = db.accounts.find((a) => a.id === input.accountId || a.userId === input.userId);
+  if (acc) {
+    acc.registeredDevices = db.deviceSessions.filter(
+      (ds) => (ds.accountId === acc.id || ds.userId === acc.userId) && ds.status !== "revoked"
+    ).length;
+  }
+
+  await saveDb(db);
+  return created;
+};
+
+export const updateDeviceSessionPermissions = async (
+  deviceSessionId: string,
+  updates: Partial<Pick<DeviceSession, "cameraPermission" | "micPermission" | "locationPermission" | "recordingConsent" | "status">>
+): Promise<DeviceSession | null> => {
+  const db = await getDb();
+  const idx = (db.deviceSessions || []).findIndex((ds) => ds.id === deviceSessionId);
+  if (idx < 0) return null;
+  db.deviceSessions[idx] = {
+    ...db.deviceSessions[idx],
+    ...updates,
+    lastActive: new Date().toISOString(),
+  };
+  await saveDb(db);
+  return db.deviceSessions[idx];
+};
+
+export const revokeDeviceSession = async (
+  deviceSessionId: string,
+  revokedBy: string = "User / Admin"
+): Promise<DeviceSession | null> => {
+  const db = await getDb();
+  const idx = (db.deviceSessions || []).findIndex((ds) => ds.id === deviceSessionId);
+  if (idx < 0) return null;
+  const nowIso = new Date().toISOString();
+  db.deviceSessions[idx] = {
+    ...db.deviceSessions[idx],
+    status: "revoked",
+    cameraPermission: "revoked",
+    micPermission: "revoked",
+    locationPermission: "revoked",
+    recordingConsent: "revoked",
+    revokedAt: nowIso,
+    revokedBy,
+    lastActive: nowIso,
+  };
+
+  // Mark associated Sralya login record & study session ended on device revocation
+  (db.loginHistory || []).forEach((lr) => {
+    if (lr.deviceSessionId === deviceSessionId && lr.status === "active") {
+      lr.status = "revoked";
+      lr.logoutAt = nowIso;
+      lr.durationSeconds = Math.max(
+        0,
+        Math.round((new Date(nowIso).getTime() - new Date(lr.loginAt).getTime()) / 1000)
+      );
+    }
+  });
+  (db.studySessions || []).forEach((ss) => {
+    if (ss.deviceSessionId === deviceSessionId && ss.status === "active") {
+      ss.status = "ended";
+      ss.endedAt = nowIso;
+    }
+  });
+
+  await saveDb(db);
+  return db.deviceSessions[idx];
+};
+
+// -------------------------------------------------------------
+// SRALYA AI - STUDY MONITORING, REPORTS & LOGIN ACTIVITY
+// -------------------------------------------------------------
+export const getSralyaUserSettings = async (userId: string): Promise<SralyaUserSettings> => {
+  const db = await getDb();
+  const existing = db.sralyaSettings?.[userId];
+  if (existing) return existing;
+  return {
+    userId,
+    studyMonitoringConsent: true,
+    performanceTrackingConsent: true,
+    consentUpdatedAt: new Date().toISOString(),
+    consentPolicyVersion: "v2026.1",
+  };
+};
+
+export const updateSralyaUserSettings = async (input: {
+  userId: string;
+  accountId?: string;
+  userName?: string;
+  studyMonitoringConsent?: boolean;
+  performanceTrackingConsent?: boolean;
+}): Promise<SralyaUserSettings> => {
+  const db = await getDb();
+  if (!db.sralyaSettings) db.sralyaSettings = {};
+  const prev = await getSralyaUserSettings(input.userId);
+  const nowIso = new Date().toISOString();
+  const nextStudy =
+    typeof input.studyMonitoringConsent === "boolean"
+      ? input.studyMonitoringConsent
+      : prev.studyMonitoringConsent;
+  const nextPerf =
+    typeof input.performanceTrackingConsent === "boolean"
+      ? input.performanceTrackingConsent
+      : prev.performanceTrackingConsent;
+
+  const updated: SralyaUserSettings = {
+    userId: input.userId,
+    accountId: input.accountId || prev.accountId,
+    studyMonitoringConsent: nextStudy,
+    performanceTrackingConsent: nextPerf,
+    consentUpdatedAt: nowIso,
+    consentRevokedAt: !nextStudy || !nextPerf ? nowIso : undefined,
+    consentPolicyVersion: "v2026.1",
+  };
+  db.sralyaSettings[input.userId] = updated;
+
+  if (!nextStudy) {
+    (db.studySessions || []).forEach((ss) => {
+      if (ss.userId === input.userId && ss.status === "active") {
+        ss.status = "ended";
+        ss.endedAt = nowIso;
+      }
+    });
+  }
+
+  await saveDb(db);
+
+  await logConsentAuditEvent({
+    accountId: input.accountId || input.userId,
+    accountName: input.userName || "Candidate User",
+    permissionType: "sralya_study_monitoring",
+    action: nextStudy ? "SRALYA_MONITORING_ENABLED" : "SRALYA_MONITORING_REVOKED",
+    previousStatus: prev.studyMonitoringConsent ? "granted" : "revoked",
+    newStatus: nextStudy ? "granted" : "revoked",
+    consentVersion: "v2026.1",
+    requestSource: "Sralya AI Controls",
+    ipAddress: "127.0.0.1",
+    details: nextStudy
+      ? "User enabled transparent Sralya AI foreground study & test performance monitoring."
+      : "User paused/revoked Sralya AI foreground study monitoring.",
+    actorRole: "user",
+    actorName: input.userName || "Candidate User",
+    revocationTimestamp: !nextStudy ? nowIso : undefined,
+  });
+
+  return updated;
+};
+
+export const recordSralyaLogin = async (input: {
+  userId: string;
+  accountId: string;
+  userName: string;
+  userEmail: string;
+  deviceSessionId?: string;
+  deviceName?: string;
+  browser?: string;
+  os?: string;
+}): Promise<SralyaLoginRecord> => {
+  const db = await getDb();
+  if (!Array.isArray(db.loginHistory)) db.loginHistory = [];
+  const nowIso = new Date().toISOString();
+
+  // Deduplicate if same deviceSessionId was already recorded
+  if (input.deviceSessionId) {
+    const existing = db.loginHistory.find((r) => r.deviceSessionId === input.deviceSessionId);
+    if (existing) return existing;
+  }
+
+  const record: SralyaLoginRecord = {
+    id: `login-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    userId: input.userId,
+    accountId: input.accountId,
+    userName: input.userName,
+    userEmail: input.userEmail,
+    deviceSessionId: input.deviceSessionId,
+    loginAt: nowIso,
+    deviceName: input.deviceName || "Web Browser Device",
+    browser: input.browser || "Browser",
+    os: input.os || "Desktop / Mobile",
+    status: "active",
+  };
+  db.loginHistory.unshift(record);
+  await saveDb(db);
+  return record;
+};
+
+export const recordSralyaLogout = async (
+  userId: string,
+  deviceSessionId?: string
+): Promise<SralyaLoginRecord | null> => {
+  const db = await getDb();
+  if (!Array.isArray(db.loginHistory)) return null;
+  const nowIso = new Date().toISOString();
+
+  let target: SralyaLoginRecord | undefined;
+  if (deviceSessionId) {
+    target = db.loginHistory.find(
+      (r) => r.deviceSessionId === deviceSessionId && r.status === "active"
+    );
+  }
+  if (!target && userId) {
+    target = db.loginHistory.find((r) => r.userId === userId && r.status === "active");
+  }
+
+  // Close open study sessions for this user/device cleanly on logout
+  (db.studySessions || []).forEach((ss) => {
+    if (
+      ss.status === "active" &&
+      ((deviceSessionId && ss.deviceSessionId === deviceSessionId) || ss.userId === userId)
+    ) {
+      ss.status = "ended";
+      ss.endedAt = nowIso;
+    }
+  });
+
+  if (target) {
+    target.status = "logged_out";
+    target.logoutAt = nowIso;
+    target.durationSeconds = Math.max(
+      0,
+      Math.round((new Date(nowIso).getTime() - new Date(target.loginAt).getTime()) / 1000)
+    );
+  }
+  await saveDb(db);
+  return target || null;
+};
+
+export const startSralyaStudySession = async (input: {
+  userId: string;
+  accountId: string;
+  userName: string;
+  userEmail: string;
+  deviceSessionId?: string;
+  pageRoute?: string;
+}): Promise<{ blocked?: boolean; reason?: string; session?: SralyaStudySession }> => {
+  const db = await getDb();
+  const settings = await getSralyaUserSettings(input.userId);
+  if (!settings.studyMonitoringConsent) {
+    return { blocked: true, reason: "Study monitoring paused or revoked by user." };
+  }
+  if (input.deviceSessionId) {
+    const dev = (db.deviceSessions || []).find((ds) => ds.id === input.deviceSessionId);
+    if (dev?.status === "revoked") {
+      return { blocked: true, reason: "Device session revoked." };
+    }
+  }
+
+  const nowIso = new Date().toISOString();
+  if (!Array.isArray(db.studySessions)) db.studySessions = [];
+
+  // Reuse active session from this device if heartbeat was within the last 5 minutes
+  const existing = db.studySessions.find(
+    (s) =>
+      s.status === "active" &&
+      s.userId === input.userId &&
+      (!input.deviceSessionId || s.deviceSessionId === input.deviceSessionId) &&
+      Date.now() - new Date(s.lastActiveAt).getTime() < 5 * 60 * 1000
+  );
+  if (existing) {
+    existing.lastActiveAt = nowIso;
+    if (input.pageRoute) existing.pageRoute = input.pageRoute;
+    await saveDb(db);
+    return { session: existing };
+  }
+
+  const created: SralyaStudySession = {
+    id: `ssess-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    userId: input.userId,
+    accountId: input.accountId,
+    userName: input.userName,
+    userEmail: input.userEmail,
+    deviceSessionId: input.deviceSessionId,
+    startedAt: nowIso,
+    lastActiveAt: nowIso,
+    activeDurationSeconds: 0,
+    status: "active",
+    pageRoute: input.pageRoute || "/",
+  };
+  db.studySessions.unshift(created);
+  await saveDb(db);
+  return { session: created };
+};
+
+export const heartbeatSralyaStudySession = async (input: {
+  studySessionId?: string;
+  userId: string;
+  accountId: string;
+  userName: string;
+  userEmail: string;
+  deviceSessionId?: string;
+  deltaSeconds: number;
+  pageRoute?: string;
+  dateKey?: string;
+}): Promise<{ blocked?: boolean; reason?: string; session?: SralyaStudySession }> => {
+  const db = await getDb();
+  const settings = await getSralyaUserSettings(input.userId);
+  if (!settings.studyMonitoringConsent) {
+    return { blocked: true, reason: "Study monitoring paused or revoked by user." };
+  }
+  if (input.deviceSessionId) {
+    const dev = (db.deviceSessions || []).find((ds) => ds.id === input.deviceSessionId);
+    if (dev?.status === "revoked") {
+      return { blocked: true, reason: "Device session revoked." };
+    }
+  }
+
+  if (!Array.isArray(db.studySessions)) db.studySessions = [];
+  if (!Array.isArray(db.studyActivity)) db.studyActivity = [];
+
+  // Strictly cap per-heartbeat active increment (0..30s) so background/sleep gaps never inflate study time
+  const safeDelta = Math.max(0, Math.min(30, Math.round(input.deltaSeconds || 0)));
+  const nowIso = new Date().toISOString();
+  const dateKey = input.dateKey || nowIso.slice(0, 10);
+
+  let session = input.studySessionId
+    ? db.studySessions.find((s) => s.id === input.studySessionId && s.userId === input.userId)
+    : undefined;
+
+  if (!session || session.status !== "active") {
+    const res = await startSralyaStudySession({
+      userId: input.userId,
+      accountId: input.accountId,
+      userName: input.userName,
+      userEmail: input.userEmail,
+      deviceSessionId: input.deviceSessionId,
+      pageRoute: input.pageRoute,
+    });
+    if (res.blocked || !res.session) return res;
+    session = res.session;
+  }
+
+  session.activeDurationSeconds += safeDelta;
+  session.lastActiveAt = nowIso;
+  if (input.pageRoute) session.pageRoute = input.pageRoute;
+
+  if (safeDelta > 0) {
+    db.studyActivity.unshift({
+      id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      userId: input.userId,
+      accountId: input.accountId,
+      studySessionId: session.id,
+      activityType: "study_heartbeat",
+      route: input.pageRoute || "/",
+      details: `Active study time on ${input.pageRoute || "/"}`,
+      durationDeltaSeconds: safeDelta,
+      timestamp: nowIso,
+      dateKey,
+    });
+    // Keep activity log bounded per user/DB size
+    if (db.studyActivity.length > 2000) {
+      db.studyActivity = db.studyActivity.slice(0, 2000);
+    }
+  }
+
+  await saveDb(db);
+  return { session };
+};
+
+export const endSralyaStudySession = async (input: {
+  studySessionId?: string;
+  userId: string;
+  deviceSessionId?: string;
+}): Promise<SralyaStudySession | null> => {
+  const db = await getDb();
+  const nowIso = new Date().toISOString();
+  let ended: SralyaStudySession | null = null;
+  (db.studySessions || []).forEach((s) => {
+    if (
+      s.status === "active" &&
+      ((input.studySessionId && s.id === input.studySessionId) ||
+        (!input.studySessionId &&
+          s.userId === input.userId &&
+          (!input.deviceSessionId || s.deviceSessionId === input.deviceSessionId)))
+    ) {
+      s.status = "ended";
+      s.endedAt = nowIso;
+      ended = s;
+    }
+  });
+  if (ended) await saveDb(db);
+  return ended;
+};
+
+/** Generates a deterministic rule-based performance evaluation report for a completed test. */
+export const evaluateAndSaveTestReport = async (input: {
+  testId: string;
+  testTitle: string;
+  userId: string;
+  accountId?: string;
+  userName: string;
+  totalQuestions: number;
+  totalMarks: number;
+  marksObtained: number;
+  percentage: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  markedForReviewCount?: number;
+  timeSpentSeconds: number;
+  subjectBreakdown?: Array<{
+    subject: string;
+    total: number;
+    correct: number;
+    incorrect: number;
+    unanswered: number;
+    accuracyPercent: number;
+  }>;
+  answers?: TestAttemptResult["answers"];
+}): Promise<{ attempt: TestAttemptResult; report: SralyaStudyReport }> => {
+  const db = await getDb();
+  if (!Array.isArray(db.testAttempts)) db.testAttempts = [];
+  if (!Array.isArray(db.studyReports)) db.studyReports = [];
+  if (!Array.isArray(db.studyActivity)) db.studyActivity = [];
+
+  const nowIso = new Date().toISOString();
+  const pct = Math.max(0, Math.min(100, Math.round(input.percentage * 10) / 10));
+  const breakdown = Array.isArray(input.subjectBreakdown) ? input.subjectBreakdown : [];
+
+  const attempt: TestAttemptResult = {
+    id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+    testId: input.testId,
+    testTitle: input.testTitle,
+    userId: input.userId,
+    userName: input.userName,
+    totalQuestions: input.totalQuestions,
+    totalMarks: input.totalMarks,
+    marksObtained: input.marksObtained,
+    percentage: pct,
+    correctAnswersCount: input.correctCount,
+    correctCount: input.correctCount,
+    incorrectAnswersCount: input.incorrectCount,
+    incorrectCount: input.incorrectCount,
+    unansweredCount: input.unansweredCount,
+    markedForReviewCount: input.markedForReviewCount || 0,
+    timeSpentSeconds: Math.max(1, Math.round(input.timeSpentSeconds)),
+    completedAt: nowIso,
+    subjectBreakdown: breakdown,
+    answers: input.answers || [],
+  };
+
+  db.testAttempts.unshift(attempt);
+
+  // Rule-based deterministic performance summary
+  let performanceSummary = "";
+  if (pct >= 80) {
+    performanceSummary = `Strong performance (${pct}%): high accuracy across ${input.correctCount}/${input.totalQuestions} questions in ${Math.round(attempt.timeSpentSeconds)}s.`;
+  } else if (pct >= 60) {
+    performanceSummary = `Solid baseline (${pct}%): ${input.correctCount} correct and ${input.incorrectCount} incorrect responses; targeted topic revision can raise accuracy above 80%.`;
+  } else if (pct >= 40) {
+    performanceSummary = `Developing proficiency (${pct}%): ${input.incorrectCount} incorrect and ${input.unansweredCount} skipped questions highlight core concepts needing reinforcement.`;
+  } else {
+    performanceSummary = `Foundational review needed (${pct}%): scored ${input.marksObtained}/${input.totalMarks} with ${input.unansweredCount} unanswered and ${input.incorrectCount} incorrect items.`;
+  }
+
+  // Rule-based improvement suggestions
+  const suggestions: string[] = [];
+  const weakSubjects = breakdown.filter((b) => b.total > 0 && b.accuracyPercent < 65);
+  if (weakSubjects.length > 0) {
+    weakSubjects.slice(0, 3).forEach((ws) => {
+      suggestions.push(
+        `Revise ${ws.subject} (current accuracy: ${ws.accuracyPercent}%, ${ws.correct}/${ws.total} correct).`
+      );
+    });
+  }
+  if (input.unansweredCount > Math.ceil(input.totalQuestions * 0.2)) {
+    suggestions.push(
+      `${input.unansweredCount} questions were left unanswered — practice timed speed drills to improve pacing.`
+    );
+  }
+  if (input.incorrectCount > input.correctCount) {
+    suggestions.push(
+      `High error rate (${input.incorrectCount} incorrect) — focus on eliminating close distractors and reviewing explanations carefully.`
+    );
+  }
+  if (suggestions.length === 0) {
+    suggestions.push(
+      "Maintain consistency by attempting timed full-length mock tests and reviewing flagged questions."
+    );
+  }
+
+  const report: SralyaStudyReport = {
+    id: `rep-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+    userId: input.userId,
+    accountId: input.accountId || input.userId,
+    userName: input.userName,
+    testAttemptId: attempt.id,
+    testId: input.testId,
+    testTitle: input.testTitle,
+    completedAt: nowIso,
+    totalQuestions: input.totalQuestions,
+    correctAnswers: input.correctCount,
+    incorrectAnswers: input.incorrectCount,
+    unansweredCount: input.unansweredCount,
+    scoreObtained: input.marksObtained,
+    totalMarks: input.totalMarks,
+    percentage: pct,
+    timeTakenSeconds: attempt.timeSpentSeconds,
+    performanceSummary,
+    improvementSuggestions: suggestions,
+    subjectBreakdown: breakdown,
+    evaluationMode: "rule_based",
+  };
+
+  db.studyReports.unshift(report);
+
+  // Sync account summary stats
+  const matchedAccount = db.accounts.find(
+    (a) => a.userId === input.userId || a.id === input.accountId || a.id === input.userId
+  );
+  if (matchedAccount) {
+    const userAttempts = db.testAttempts.filter((a) => a.userId === input.userId);
+    matchedAccount.testsAttemptedCount = userAttempts.length;
+    matchedAccount.averageScorePercentage =
+      userAttempts.length > 0
+        ? Math.round(
+            (userAttempts.reduce((sum, cur) => sum + cur.percentage, 0) / userAttempts.length) * 10
+          ) / 10
+        : 0;
+  }
+
+  db.studyActivity.unshift({
+    id: `act-test-${Date.now()}`,
+    userId: input.userId,
+    accountId: input.accountId || input.userId,
+    activityType: "test_completed",
+    route: `/mock-tests/${input.testId}`,
+    details: `Completed "${input.testTitle}" — ${pct}% (${input.correctCount}/${input.totalQuestions})`,
+    durationDeltaSeconds: 0,
+    timestamp: nowIso,
+    dateKey: nowIso.slice(0, 10),
+  });
+
+  await saveDb(db);
+  return { attempt, report };
+};
+
+export const clearNonAdminSralyaData = async (): Promise<void> => {
+  const db = await getDb();
+  db.studySessions = [];
+  db.studyActivity = [];
+  db.studyReports = [];
+  db.loginHistory = [];
+  db.sralyaSettings = {};
+  db.testAttempts = (db.testAttempts || []).filter((a) => a.userId === "usr-admin");
+  await saveDb(db);
+};
+

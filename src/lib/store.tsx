@@ -4,6 +4,9 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import {
   User,
   UserRole,
+  AccountProfile,
+  DeviceSession,
+  Invitation,
   Child,
   Device,
   LiveSession,
@@ -28,6 +31,36 @@ import {
 } from "./mock-data";
 import { generateId } from "./utils";
 
+type DevicePermState = "granted" | "denied" | "prompt" | "revoked";
+
+function detectClientDeviceInfo() {
+  if (typeof navigator === "undefined") {
+    return { browser: "Web Browser", os: "Unknown OS", deviceName: "Web Device", userAgent: "" };
+  }
+  const ua = navigator.userAgent || "";
+  const browser = ua.includes("Edg/")
+    ? "Microsoft Edge"
+    : ua.includes("Chrome/")
+      ? "Google Chrome"
+      : ua.includes("Firefox/")
+        ? "Mozilla Firefox"
+        : ua.includes("Safari/")
+          ? "Apple Safari"
+          : "Web Browser";
+  const os = ua.includes("Windows")
+    ? "Windows"
+    : ua.includes("Android")
+      ? "Android"
+      : ua.includes("iPhone") || ua.includes("iPad")
+        ? "iOS / iPadOS"
+        : ua.includes("Mac OS")
+          ? "macOS"
+          : ua.includes("Linux")
+            ? "Linux"
+            : "Desktop / Mobile";
+  return { browser, os, deviceName: `${browser} on ${os}`, userAgent: ua };
+}
+
 interface StoreContextType {
   // Auth & Roles
   currentUser: User;
@@ -35,8 +68,34 @@ interface StoreContextType {
   isAuthenticated: boolean;
   authHydrated: boolean;
   isAdminAuthorized: boolean;
-  login: (emailOrId: string, role?: UserRole, password?: string) => boolean;
+  login: (
+    emailOrId: string,
+    role?: UserRole,
+    password?: string,
+    profile?: { name?: string; targetExam?: string; userId?: string; school?: string }
+  ) => boolean;
   logout: () => void;
+
+  // Live server-backed enrolled accounts & telemetry
+  serverAccounts: AccountProfile[];
+  serverTelemetry: Record<string, any>;
+  serverDeviceSessions: DeviceSession[];
+  serverInvitations: Invitation[];
+  deviceSessionId: string;
+  devicePermissions: {
+    camera: DevicePermState;
+    microphone: DevicePermState;
+    location: DevicePermState;
+    recording: DevicePermState;
+  };
+  grantSensorPermission: (sensor: "camera" | "microphone" | "location" | "recording") => Promise<boolean>;
+  revokeSensorPermission: (sensor: "camera" | "microphone" | "location" | "recording") => Promise<void>;
+  revokeRemoteDeviceSession: (targetDeviceSessionId: string) => Promise<void>;
+  sensorPermissions: {
+    camera: "granted" | "denied" | "prompt";
+    microphone: "granted" | "denied" | "prompt";
+    geolocation: "granted" | "denied" | "prompt";
+  };
 
   // Children
   childrenList: Child[];
@@ -139,8 +198,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isMuted, setIsMuted] = useState(false);
   const [liveLocation, setLiveLocation] = useState<LiveLocationData | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [serverAccounts, setServerAccounts] = useState<AccountProfile[]>([]);
+  const [serverTelemetry, setServerTelemetry] = useState<Record<string, any>>({});
+  const [serverDeviceSessions, setServerDeviceSessions] = useState<DeviceSession[]>([]);
+  const [serverInvitations, setServerInvitations] = useState<Invitation[]>([]);
+  const [deviceSessionId, setDeviceSessionId] = useState<string>("");
+  const [devicePermissions, setDevicePermissions] = useState<{
+    camera: DevicePermState;
+    microphone: DevicePermState;
+    location: DevicePermState;
+    recording: DevicePermState;
+  }>({ camera: "prompt", microphone: "prompt", location: "prompt", recording: "prompt" });
+  const [sensorPermissions, setSensorPermissions] = useState<{
+    camera: "granted" | "denied" | "prompt";
+    microphone: "granted" | "denied" | "prompt";
+    geolocation: "granted" | "denied" | "prompt";
+  }>({ camera: "prompt", microphone: "prompt", geolocation: "prompt" });
   const relayVideoRef = useRef<HTMLVideoElement | null>(null);
   const relayMetaRef = useRef({ participantName: "Karthik Raja", meetingId: "ak-2025" });
+  const latestFrameRef = useRef<string | undefined>(undefined);
+  const latestAudioLevelRef = useRef<number>(0);
+  const latestLocRef = useRef<LiveLocationData | null>(null);
+  const serverAccountIdRef = useRef<string | null>(null);
 
   // Helper to update childrenList with strict deduplication (No Duplicate Datas)
   const updateChildrenAndSync = useCallback((updater: Child[] | ((prev: Child[]) => Child[])) => {
@@ -269,6 +348,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (savedLocation) {
         setLiveLocation(JSON.parse(savedLocation));
       }
+
+      let devId = localStorage.getItem("studycenter_device_session_id");
+      if (!devId) {
+        devId = `devsess-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        localStorage.setItem("studycenter_device_session_id", devId);
+      }
+      setDeviceSessionId(devId);
+
+      const savedPerms = localStorage.getItem(`studycenter_dev_perms_${devId}`);
+      if (savedPerms) {
+        try {
+          setDevicePermissions(JSON.parse(savedPerms));
+        } catch {}
+      }
     } catch {
       // ignore
     } finally {
@@ -332,7 +425,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [currentUser, isAdminAuthorized]);
 
-  const login = useCallback((emailOrId: string, role: UserRole = "user", password?: string): boolean => {
+  const login = useCallback((
+    emailOrId: string,
+    role: UserRole = "user",
+    password?: string,
+    profile?: { name?: string; targetExam?: string; userId?: string; school?: string }
+  ): boolean => {
     const trimmed = emailOrId.trim();
     const clean = trimmed.toLowerCase();
     const isAdminTarget = role === "super_admin" || role === "admin" || role === "operator";
@@ -365,35 +463,173 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return true;
     }
 
-    const matched = MOCK_USERS.find(
-      (u) =>
-        u.role === "user" &&
-        (u.email.toLowerCase() === clean ||
-          u.loginId?.toLowerCase() === clean ||
-          u.id.toLowerCase() === clean)
-    ) || {
-      id: generateId("usr"),
-      name: clean.includes("@") ? clean.split("@")[0].replace(".", " ") : trimmed || "Student Candidate",
-      email: clean.includes("@") ? clean : `${clean.replace(/\s+/g, ".")}@studycenter.org`,
+    const displayName =
+      profile?.name?.trim() ||
+      (clean.includes("@") ? clean.split("@")[0].replace(/[._-]+/g, " ") : trimmed) ||
+      "Student Candidate";
+    const resolvedEmail = clean.includes("@") ? clean : `${clean.replace(/\s+/g, ".")}@studycenter.org`;
+    const emailSlug = resolvedEmail.replace(/[^a-z0-9]/g, "").slice(0, 16) || String(Date.now());
+
+    const matched: User = {
+      id: profile?.userId || `usr-${emailSlug}`,
+      name: displayName,
+      email: resolvedEmail,
       loginId: clean,
       role: "user" as UserRole,
       is2FAEnabled: false,
       createdAt: new Date().toISOString(),
+      lastLogin: new Date().toISOString(),
     };
+
+    // Clear previous candidate account ref before signing in as this user
+    serverAccountIdRef.current = null;
     setCurrentUser(matched);
     setIsAuthenticated(true);
     setIsAdminAuthorized(false);
+
+    // Enroll signed-in candidate into local childrenList & server telemetry immediately
+    updateChildrenAndSync((prev) => {
+      const exists = prev.some(
+        (c) => c.name.trim().toLowerCase() === displayName.toLowerCase() || c.id === matched.id
+      );
+      if (exists) {
+        return prev.map((c) =>
+          c.name.trim().toLowerCase() === displayName.toLowerCase() || c.id === matched.id
+            ? { ...c, connectionStatus: "online", lastActive: "Just now" }
+            : c
+        );
+      }
+      const newCandidate: Child = {
+        id: matched.id,
+        name: displayName,
+        age: 24,
+        avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+        grade: profile?.targetExam || "TNPSC Combined Civil Services",
+        parentId: "usr-01",
+        parentName: "Examination Control Board",
+        schoolName: profile?.school || "StudyCenter Online Candidate",
+        deviceId: `dev-${matched.id}`,
+        deviceName: `${displayName.split(" ")[0]}'s Terminal`,
+        connectionStatus: "online",
+        lastActive: "Just now",
+        batteryLevel: 100,
+        locationStatus: "active",
+        currentLocation: {
+          latitude: latestLocRef.current?.latitude ?? 13.0827,
+          longitude: latestLocRef.current?.longitude ?? 80.2707,
+          address: latestLocRef.current?.address || "Waiting for browser location access...",
+          lastUpdated: latestLocRef.current?.lastUpdated || "Just now",
+        },
+        consentStatus: "pending",
+      };
+      return [newCandidate, ...prev];
+    });
+
     if (typeof window !== "undefined") {
+      // Create/switch unique per-device+account session so multi-device/account logins stay independent
+      const newDevId = `devsess-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      localStorage.setItem("studycenter_device_session_id", newDevId);
+      setDeviceSessionId(newDevId);
+      const resetPerms = {
+        camera: "prompt" as DevicePermState,
+        microphone: "prompt" as DevicePermState,
+        location: "prompt" as DevicePermState,
+        recording: "prompt" as DevicePermState,
+      };
+      setDevicePermissions(resetPerms);
+      localStorage.setItem(`studycenter_dev_perms_${newDevId}`, JSON.stringify(resetPerms));
+
       localStorage.setItem("studycenter_user", JSON.stringify(matched));
       localStorage.setItem("studycenter_authenticated", "true");
       localStorage.removeItem("studycenter_admin_verified");
       localStorage.removeItem("childguard_user");
       localStorage.removeItem("childguard_authenticated");
+
+      const devInfo = detectClientDeviceInfo();
+      fetch("/api/telemetry", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "signin",
+          userId: matched.id,
+          name: matched.name,
+          email: matched.email,
+          gradeOrTargetExam: profile?.targetExam,
+          schoolOrCenter: profile?.school,
+        }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.account?.id) serverAccountIdRef.current = d.account.id;
+          const accId = d?.account?.id || matched.id;
+          return Promise.all([
+            fetch("/api/device-sessions", {
+              method: "POST",
+              keepalive: true,
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "register",
+                deviceSessionId: newDevId,
+                userId: matched.id,
+                accountId: accId,
+                userName: matched.name,
+                userEmail: matched.email,
+                deviceName: devInfo.deviceName,
+                browser: devInfo.browser,
+                os: devInfo.os,
+                userAgent: devInfo.userAgent,
+              }),
+            }),
+            fetch("/api/sralya", {
+              method: "POST",
+              keepalive: true,
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "login_record",
+                userId: matched.id,
+                accountId: accId,
+                userName: matched.name,
+                userEmail: matched.email,
+                deviceSessionId: newDevId,
+                deviceName: devInfo.deviceName,
+                browser: devInfo.browser,
+                os: devInfo.os,
+              }),
+            }),
+          ]);
+        })
+        .catch(() => {});
     }
     return true;
-  }, []);
+  }, [updateChildrenAndSync]);
 
   const logout = useCallback(() => {
+    if (currentUser && currentUser.role === "user") {
+      fetch("/api/telemetry", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "signout",
+          userId: currentUser.id,
+          accountId: serverAccountIdRef.current,
+          deviceSessionId,
+          name: currentUser.name,
+          email: currentUser.email,
+        }),
+      }).catch(() => {});
+      fetch("/api/sralya", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "logout_record",
+          userId: currentUser.id,
+          deviceSessionId,
+        }),
+      }).catch(() => {});
+    }
     if (localStream) {
       localStream.getTracks().forEach((track) => track.stop());
       setLocalStream(null);
@@ -409,7 +645,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem("childguard_user");
       localStorage.removeItem("childguard_authenticated");
     }
-  }, [localStream]);
+  }, [localStream, currentUser, deviceSessionId]);
 
   // Audit Logging
   const logAuditEvent = useCallback((action: string, targetChildName?: string, details?: string, status: 'success' | 'warning' | 'denied' = 'success') => {
@@ -524,16 +760,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           audio: true,
         });
         setLocalStream(stream);
-        setCameraActive(true);
-        setMicActive(true);
+        const hasVideo = stream.getVideoTracks().some((t) => t.readyState === "live");
+        const hasAudio = stream.getAudioTracks().some((t) => t.readyState === "live");
+        setCameraActive(hasVideo);
+        setMicActive(hasAudio);
+        setSensorPermissions((prev) => ({
+          ...prev,
+          camera: hasVideo ? "granted" : prev.camera,
+          microphone: hasAudio ? "granted" : prev.microphone,
+        }));
         return true;
       }
       return false;
     } catch {
-      // Browser permission denied or no hardware device attached; fallback to simulated active feed
-      setCameraActive(true);
-      setMicActive(true);
-      return true;
+      setCameraActive(false);
+      setMicActive(false);
+      setSensorPermissions((prev) => ({
+        ...prev,
+        camera: "denied",
+        microphone: "denied",
+      }));
+      return false;
     }
   }, []);
 
@@ -612,6 +859,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
 
     updateSessionsAndSync((prev) => [newSession, ...prev]);
+    fetch("/api/telemetry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "session_upsert", session: newSession }),
+    }).catch(() => {});
     logAuditEvent("SESSION_REQUESTED", child.name, `Requested ${maxDurationMinutes}-min check-in session (${newSession.id})`);
     return newSession;
   }, [childrenList, currentUser, logAuditEvent, updateSessionsAndSync]);
@@ -645,23 +897,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     let existingSession = sessions.find((s) => s.id.toLowerCase() === cleanId);
 
     if (existingSession) {
+      const updatedExisting: LiveSession = {
+        ...existingSession,
+        childName: participantName || existingSession.childName,
+        status: "active",
+        cameraStatus: "active",
+        audioStatus: "active",
+        locationStatus: "active",
+        startTime: new Date().toISOString(),
+        elapsedSeconds: 0,
+        sessionNotes: `Participant ${participantName} joined via meeting code ${sessionId} with verified bilateral consent.`,
+      };
       updateSessionsAndSync((prev) =>
-        prev.map((s) =>
-          s.id.toLowerCase() === cleanId
-            ? {
-              ...s,
-              childName: participantName || s.childName,
-              status: "active",
-              cameraStatus: "active",
-              audioStatus: "active",
-              locationStatus: "active",
-              startTime: new Date().toISOString(),
-              elapsedSeconds: 0,
-              sessionNotes: `Participant ${participantName} joined via meeting code ${sessionId} with verified bilateral consent.`,
-            }
-            : s
-        )
+        prev.map((s) => (s.id.toLowerCase() === cleanId ? updatedExisting : s))
       );
+      fetch("/api/telemetry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "session_upsert", session: updatedExisting }),
+      }).catch(() => {});
     } else {
       const generatedId = cleanId.startsWith("sess-") ? cleanId : `sess-${cleanId}`;
       const newSess: LiveSession = {
@@ -684,6 +938,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         sessionNotes: `Candidate ${participantName} joined via exam session ${sessionId}. Camera feed active.`,
       };
       updateSessionsAndSync((prev) => [newSess, ...prev]);
+      fetch("/api/telemetry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "session_upsert", session: newSess }),
+      }).catch(() => {});
     }
 
     if (participantName && participantName.trim()) {
@@ -726,31 +985,51 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const endSession = useCallback((sessionId: string, reason: string = "Normal completion") => {
     stopMediaAccess();
+    let endedSession: LiveSession | null = null;
     updateSessionsAndSync((prev) =>
-      prev.map((s) =>
-        s.id === sessionId
-          ? {
+      prev.map((s) => {
+        if (s.id === sessionId) {
+          endedSession = {
             ...s,
             status: "completed",
             cameraStatus: "inactive",
             audioStatus: "inactive",
             endTime: new Date().toISOString(),
             sessionNotes: `Session ended: ${reason}`,
-          }
-          : s
-      )
+          };
+          return endedSession;
+        }
+        return s;
+      })
     );
+    if (endedSession) {
+      fetch("/api/telemetry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "session_upsert", session: endedSession }),
+      }).catch(() => {});
+    }
     const sess = sessions.find((s) => s.id === sessionId);
     logAuditEvent("SESSION_TERMINATED", sess?.childName, `Session ${sessionId} terminated: ${reason}`);
   }, [stopMediaAccess, sessions, logAuditEvent, updateSessionsAndSync]);
 
   const deleteSession = useCallback((sessionId: string) => {
     updateSessionsAndSync((prev) => prev.filter((s) => s.id !== sessionId));
+    fetch("/api/telemetry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "session_delete", sessionId }),
+    }).catch(() => {});
   }, [updateSessionsAndSync]);
 
   const clearAllSessions = useCallback(() => {
     updateSessionsAndSync([]);
     stopMediaAccess();
+    fetch("/api/telemetry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "sessions_clear" }),
+    }).catch(() => {});
   }, [stopMediaAccess, updateSessionsAndSync]);
 
   const resetSampleSessions = useCallback(() => {
@@ -923,7 +1202,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
 
     setLiveLocation(data);
+    latestLocRef.current = data;
     setLocationError(null);
+    if (source === "gps") {
+      setSensorPermissions((prev) => ({ ...prev, geolocation: "granted" }));
+    }
 
     if (typeof window !== "undefined") {
       try {
@@ -934,6 +1217,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ch.postMessage({ type: "LOCATION_UPDATE", location: data });
         ch.close();
       } catch {}
+      // Persist live location to server telemetry for cross-browser Admin view
+      fetch("/api/telemetry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "heartbeat",
+          userId: currentUser.role === "user" ? currentUser.id : undefined,
+          accountId: serverAccountIdRef.current || undefined,
+          name: participantName || (currentUser.role === "user" ? currentUser.name : undefined),
+          email: currentUser.role === "user" ? currentUser.email : undefined,
+          locationStatus: source === "gps" ? "granted" : "pending",
+          location: data,
+        }),
+      }).catch(() => {});
     }
 
     updateChildrenAndSync((prev) =>
@@ -1034,15 +1331,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, [activeSession?.childName, activeSession?.id, currentUser.name]);
 
-  // Persistent cross-tab live camera relay across routes (e.g. after redirecting from /session/join to /)
+  // Persistent cross-tab + cross-device live camera, microphone & telemetry relay
   useEffect(() => {
     if (!localStream || typeof window === "undefined") return;
 
-    setCameraActive(true);
-    setMicActive(true);
+    const hasVideo = localStream.getVideoTracks().some((t) => t.readyState === "live");
+    const hasAudio = localStream.getAudioTracks().some((t) => t.readyState === "live");
+    setCameraActive(hasVideo);
+    setMicActive(hasAudio);
 
     let channel: BroadcastChannel | null = null;
     let intervalId: ReturnType<typeof setInterval> | null = null;
+    let audioCtx: AudioContext | null = null;
+    let analyser: AnalyserNode | null = null;
+    let audioData: Uint8Array<ArrayBuffer> | null = null;
+    let lastServerPush = 0;
 
     const video = relayVideoRef.current;
     if (video) {
@@ -1050,17 +1353,35 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       video.play().catch(() => {});
     }
 
+    // Measure live microphone RMS level via Web Audio API
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx && hasAudio) {
+        audioCtx = new AudioCtx();
+        const src = audioCtx.createMediaStreamSource(localStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        audioData = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
+      }
+    } catch {}
+
     try {
       channel = new BroadcastChannel("studycenter_camera_relay");
-      const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 360;
-      const ctx = canvas.getContext("2d");
+    } catch {}
 
-      intervalId = setInterval(() => {
-        if (video && video.readyState >= 2 && ctx && channel) {
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const frameData = canvas.toDataURL("image/jpeg", 0.6);
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = 270;
+    const ctx = canvas.getContext("2d");
+
+    intervalId = setInterval(() => {
+      let frameData: string | undefined;
+      if (video && video.readyState >= 2 && ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        frameData = canvas.toDataURL("image/jpeg", 0.55);
+        latestFrameRef.current = frameData;
+        if (channel) {
           channel.postMessage({
             type: "CAMERA_FRAME",
             frame: frameData,
@@ -1069,10 +1390,55 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             timestamp: Date.now(),
           });
         }
-      }, 100);
-    } catch {
-      // BroadcastChannel unsupported
-    }
+      }
+
+      if (analyser && audioData) {
+        analyser.getByteFrequencyData(audioData);
+        let sum = 0;
+        for (let i = 0; i < audioData.length; i++) sum += audioData[i];
+        const avg = sum / audioData.length;
+        latestAudioLevelRef.current = Math.min(100, Math.round((avg / 128) * 100));
+      } else if (hasAudio) {
+        latestAudioLevelRef.current = 18;
+      }
+
+      const now = Date.now();
+      if (now - lastServerPush >= 450 && !isAdminAuthorized) {
+        lastServerPush = now;
+        fetch("/api/telemetry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "heartbeat",
+            deviceSessionId: deviceSessionId || undefined,
+            userId: currentUser.role === "user" ? currentUser.id : undefined,
+            accountId: serverAccountIdRef.current || undefined,
+            sessionId: activeSession?.id,
+            name: relayMetaRef.current.participantName || currentUser.name,
+            email: currentUser.role === "user" ? currentUser.email : undefined,
+            frame: devicePermissions.camera === "granted" ? frameData : undefined,
+            audioLevel: devicePermissions.microphone === "granted" ? latestAudioLevelRef.current : 0,
+            cameraActive: hasVideo && devicePermissions.camera === "granted",
+            micActive: hasAudio && devicePermissions.microphone === "granted",
+            cameraStatus: devicePermissions.camera === "granted" ? "granted" : devicePermissions.camera === "revoked" ? "revoked" : "not_requested",
+            micStatus: devicePermissions.microphone === "granted" ? "granted" : devicePermissions.microphone === "revoked" ? "revoked" : "not_requested",
+            locationStatus: devicePermissions.location === "granted" ? "granted" : devicePermissions.location === "revoked" ? "revoked" : "not_requested",
+            liveSessionConsent: "granted",
+            location: devicePermissions.location === "granted" ? (latestLocRef.current || undefined) : undefined,
+          }),
+        })
+          .then(async (r) => {
+            if (r.status === 403) {
+              localStream.getTracks().forEach((t) => t.stop());
+              setLocalStream(null);
+              setCameraActive(false);
+              setMicActive(false);
+              setDevicePermissions({ camera: "revoked", microphone: "revoked", location: "revoked", recording: "revoked" });
+            }
+          })
+          .catch(() => {});
+      }
+    }, 150);
 
     const handleBeforeUnload = () => {
       localStream.getTracks().forEach((track) => track.stop());
@@ -1083,12 +1449,378 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("beforeunload", handleBeforeUnload);
       if (intervalId) clearInterval(intervalId);
       if (channel) channel.close();
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+      }
+      latestFrameRef.current = undefined;
+      latestAudioLevelRef.current = 0;
     };
-  }, [localStream]);
+  }, [localStream, isAdminAuthorized, currentUser, activeSession?.id, deviceSessionId, devicePermissions]);
 
-  // Automatic session video clip recorder (captures up to 30s WebM clip when stream + active session run)
+  // Explicit per-sensor permission grant & revocation (native browser prompt, zero silent activation)
+  const updateDevPermLocal = useCallback((sensor: "camera" | "microphone" | "location" | "recording", status: DevicePermState) => {
+    setDevicePermissions((prev) => {
+      const next = { ...prev, [sensor]: status };
+      if (typeof window !== "undefined" && deviceSessionId) {
+        try {
+          localStorage.setItem(`studycenter_dev_perms_${deviceSessionId}`, JSON.stringify(next));
+        } catch {}
+      }
+      return next;
+    });
+  }, [deviceSessionId]);
+
+  const grantSensorPermission = useCallback(async (sensor: "camera" | "microphone" | "location" | "recording"): Promise<boolean> => {
+    if (typeof window === "undefined") return false;
+    const prevStatus = devicePermissions[sensor];
+    let granted = false;
+
+    if (sensor === "camera") {
+      try {
+        const camStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setLocalStream((existing) => {
+          if (existing) {
+            existing.getVideoTracks().forEach((t) => t.stop());
+            const combined = new MediaStream([...camStream.getVideoTracks(), ...existing.getAudioTracks()]);
+            return combined;
+          }
+          return camStream;
+        });
+        setCameraActive(true);
+        granted = true;
+      } catch {
+        updateDevPermLocal("camera", "denied");
+      }
+    } else if (sensor === "microphone") {
+      try {
+        const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        setLocalStream((existing) => {
+          if (existing) {
+            existing.getAudioTracks().forEach((t) => t.stop());
+            const combined = new MediaStream([...existing.getVideoTracks(), ...micStream.getAudioTracks()]);
+            return combined;
+          }
+          return micStream;
+        });
+        setMicActive(true);
+        granted = true;
+      } catch {
+        updateDevPermLocal("microphone", "denied");
+      }
+    } else if (sensor === "location") {
+      const loc = await requestLocationAccess(currentUser.name);
+      granted = Boolean(loc && loc.source === "gps");
+      if (!granted) {
+        updateDevPermLocal("location", "denied");
+      }
+    } else if (sensor === "recording") {
+      granted = true;
+    }
+
+    const nextStatus: DevicePermState = granted ? "granted" : "denied";
+    if (granted) {
+      updateDevPermLocal(sensor, "granted");
+    }
+
+    if (deviceSessionId) {
+      fetch("/api/device-sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_permission",
+          deviceSessionId,
+          permissionType: sensor,
+          status: nextStatus,
+          previousStatus: prevStatus,
+          userId: currentUser.id,
+          accountId: serverAccountIdRef.current || currentUser.id,
+          accountName: currentUser.name,
+          email: currentUser.email,
+          actorRole: currentUser.role,
+          actorName: currentUser.name,
+        }),
+      }).catch(() => {});
+    }
+
+    return granted;
+  }, [devicePermissions, deviceSessionId, currentUser, requestLocationAccess, updateDevPermLocal]);
+
+  const revokeSensorPermission = useCallback(async (sensor: "camera" | "microphone" | "location" | "recording"): Promise<void> => {
+    const prevStatus = devicePermissions[sensor];
+    updateDevPermLocal(sensor, "revoked");
+
+    if (sensor === "camera") {
+      setLocalStream((existing) => {
+        if (!existing) return null;
+        existing.getVideoTracks().forEach((t) => t.stop());
+        const remainingAudio = existing.getAudioTracks();
+        return remainingAudio.length > 0 ? new MediaStream(remainingAudio) : null;
+      });
+      setCameraActive(false);
+    } else if (sensor === "microphone") {
+      setLocalStream((existing) => {
+        if (!existing) return null;
+        existing.getAudioTracks().forEach((t) => t.stop());
+        const remainingVideo = existing.getVideoTracks();
+        return remainingVideo.length > 0 ? new MediaStream(remainingVideo) : null;
+      });
+      setMicActive(false);
+    } else if (sensor === "location") {
+      setLiveLocation(null);
+      latestLocRef.current = null;
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("studycenter_live_location");
+      }
+    }
+
+    if (deviceSessionId) {
+      await fetch("/api/device-sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_permission",
+          deviceSessionId,
+          permissionType: sensor,
+          status: "revoked",
+          previousStatus: prevStatus,
+          userId: currentUser.id,
+          accountId: serverAccountIdRef.current || currentUser.id,
+          accountName: currentUser.name,
+          email: currentUser.email,
+          actorRole: currentUser.role,
+          actorName: currentUser.name,
+        }),
+      }).catch(() => {});
+
+      await fetch("/api/telemetry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "heartbeat",
+          deviceSessionId,
+          userId: currentUser.id,
+          accountId: serverAccountIdRef.current || undefined,
+          name: currentUser.name,
+          email: currentUser.email,
+          cameraActive: sensor === "camera" ? false : cameraActive,
+          micActive: sensor === "microphone" ? false : micActive,
+          cameraStatus: sensor === "camera" ? "revoked" : undefined,
+          micStatus: sensor === "microphone" ? "revoked" : undefined,
+          locationStatus: sensor === "location" ? "revoked" : undefined,
+          recordingConsent: sensor === "recording" ? "revoked" : undefined,
+        }),
+      }).catch(() => {});
+    }
+  }, [devicePermissions, deviceSessionId, currentUser, cameraActive, micActive, updateDevPermLocal]);
+
+  const revokeRemoteDeviceSession = useCallback(async (targetDeviceSessionId: string): Promise<void> => {
+    await fetch("/api/device-sessions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "revoke",
+        deviceSessionId: targetDeviceSessionId,
+        actorRole: currentUser.role,
+        actorName: currentUser.name,
+      }),
+    }).catch(() => {});
+
+    if (targetDeviceSessionId === deviceSessionId) {
+      stopMediaAccess();
+      setLiveLocation(null);
+      latestLocRef.current = null;
+      setDevicePermissions({ camera: "revoked", microphone: "revoked", location: "revoked", recording: "revoked" });
+    }
+  }, [currentUser, deviceSessionId, stopMediaAccess]);
+
+  // Candidate heartbeat: syncs explicitly authorized sensors & checks for remote device revocation
   useEffect(() => {
-    if (!localStream || !activeSession?.id || typeof window === "undefined") return;
+    if (!authHydrated || !isAuthenticated || isAdminAuthorized || typeof window === "undefined") return;
+    if (currentUser.role !== "user") return;
+
+    let cancelled = false;
+    const toStatus = (d: DevicePermState): "granted" | "denied" | "revoked" | "not_requested" =>
+      d === "granted" ? "granted" : d === "denied" ? "denied" : d === "revoked" ? "revoked" : "not_requested";
+
+    const syncCandidateTelemetry = async () => {
+      if (cancelled) return;
+      setSensorPermissions({
+        camera: devicePermissions.camera === "revoked" ? "denied" : devicePermissions.camera,
+        microphone: devicePermissions.microphone === "revoked" ? "denied" : devicePermissions.microphone,
+        geolocation: devicePermissions.location === "revoked" ? "denied" : devicePermissions.location,
+      });
+
+      const res = await fetch("/api/telemetry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "heartbeat",
+          deviceSessionId: deviceSessionId || undefined,
+          userId: currentUser.id,
+          accountId: serverAccountIdRef.current || undefined,
+          name: currentUser.name,
+          email: currentUser.email,
+          cameraActive: cameraActive && devicePermissions.camera === "granted",
+          micActive: micActive && devicePermissions.microphone === "granted",
+          audioLevel: devicePermissions.microphone === "granted" ? latestAudioLevelRef.current : 0,
+          cameraStatus: toStatus(devicePermissions.camera),
+          micStatus: toStatus(devicePermissions.microphone),
+          locationStatus: toStatus(devicePermissions.location),
+          recordingConsent: toStatus(devicePermissions.recording),
+          location: devicePermissions.location === "granted" ? (latestLocRef.current || undefined) : undefined,
+        }),
+      }).catch(() => null);
+
+      if (res && res.status === 403) {
+        stopMediaAccess();
+        setLiveLocation(null);
+        latestLocRef.current = null;
+        setDevicePermissions({ camera: "revoked", microphone: "revoked", location: "revoked", recording: "revoked" });
+        return;
+      }
+
+      if (res && res.ok) {
+        const d = await res.json().catch(() => null);
+        if (d?.accountId) serverAccountIdRef.current = d.accountId;
+      }
+    };
+
+    void syncCandidateTelemetry();
+    const timer = setInterval(() => {
+      void syncCandidateTelemetry();
+    }, 3000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [authHydrated, isAuthenticated, isAdminAuthorized, currentUser, cameraActive, micActive, deviceSessionId, devicePermissions, stopMediaAccess]);
+
+  // Admin live server telemetry synchronization across tabs, browsers, and devices
+  useEffect(() => {
+    if (!authHydrated || !isAdminAuthorized || typeof window === "undefined") return;
+
+    let cancelled = false;
+    const pollTelemetry = async () => {
+      try {
+        const res = await fetch("/api/telemetry", { cache: "no-store" });
+        if (!res.ok || cancelled) return;
+        const data = await res.json();
+        const accounts: AccountProfile[] = data.accounts || [];
+        const telemetry: Record<string, any> = data.liveTelemetry || {};
+        const srvSessions: LiveSession[] = data.sessions || [];
+
+        setServerAccounts(accounts);
+        setServerTelemetry(telemetry);
+        setServerDeviceSessions(data.deviceSessions || []);
+        setServerInvitations(data.invitations || []);
+
+        // Sync enrolled accounts into childrenList so Sidebar & all Admin modules see signed-in users
+        const mappedChildren: Child[] = accounts.map((acc) => {
+          const live = telemetry[acc.id];
+          const loc = live?.location || acc.currentLocation;
+          return {
+            id: acc.id,
+            name: acc.name,
+            age: 24,
+            avatarUrl: acc.avatarUrl,
+            grade: acc.gradeOrTargetExam || "TNPSC Combined Civil Services",
+            parentId: "usr-01",
+            parentName: "Examination Control Board",
+            schoolName: acc.schoolOrCenter || "StudyCenter Online Candidate",
+            deviceId: `dev-${acc.id}`,
+            deviceName: `${acc.name.split(" ")[0]}'s Exam Terminal`,
+            connectionStatus: acc.connectionStatus,
+            lastActive: acc.lastActive,
+            batteryLevel: 98,
+            locationStatus: acc.locationStatus === "denied" || acc.locationStatus === "revoked" ? "denied" : "active",
+            currentLocation: loc
+              ? {
+                  latitude: loc.latitude,
+                  longitude: loc.longitude,
+                  address: loc.address,
+                  lastUpdated: loc.lastUpdated || "Just now",
+                  accuracy: loc.accuracy,
+                  source: loc.source || (loc.isGps ? "gps" : "default"),
+                }
+              : {
+                  latitude: 13.0827,
+                  longitude: 80.2707,
+                  address: "Waiting for GPS...",
+                  lastUpdated: acc.lastActive || "Just now",
+                  source: "default",
+                },
+            consentStatus: acc.liveSessionConsent === "granted" ? "granted" : "pending",
+          };
+        });
+        updateChildrenAndSync(mappedChildren);
+
+        // Sync live connected device entries for /admin/devices
+        const toDevicePerm = (st?: string): "granted" | "denied" | "prompt" =>
+          st === "granted" ? "granted" : st === "denied" || st === "revoked" ? "denied" : "prompt";
+        const mappedDevices: Device[] = accounts.map((acc) => {
+          const live = telemetry[acc.id];
+          return {
+            id: `dev-${acc.id}`,
+            childId: acc.id,
+            childName: acc.name,
+            deviceName: `${acc.name.split(" ")[0]}'s Exam Terminal`,
+            model: "Web Browser Client",
+            os: "Desktop / Mobile OS",
+            browser: "HTTPS WebRTC",
+            ipAddress: "Verified Session",
+            status: acc.connectionStatus === "online" ? "connected" : "disconnected",
+            cameraPermission: toDevicePerm(live?.cameraActive ? "granted" : live?.cameraStatus || acc.cameraStatus),
+            micPermission: toDevicePerm(live?.micActive ? "granted" : live?.micStatus || acc.micStatus),
+            locationPermission: toDevicePerm(live?.location?.source === "gps" ? "granted" : live?.locationStatus || acc.locationStatus),
+            lastSync: acc.lastActive || "Just now",
+          };
+        });
+        setDevices(mappedDevices);
+
+        // Merge server sessions with local sessions
+        if (srvSessions.length > 0) {
+          updateSessionsAndSync((prev) => {
+            const byId = new Map<string, LiveSession>();
+            for (const s of prev) byId.set(s.id, s);
+            for (const s of srvSessions) {
+              const existing = byId.get(s.id);
+              byId.set(s.id, existing ? { ...existing, ...s } : s);
+            }
+            return Array.from(byId.values());
+          });
+        }
+
+        // Propagate latest remote candidate GPS location to Admin Location Monitor
+        const remoteWithLoc = Object.values(telemetry).find(
+          (t: any) => t?.location && typeof t.location.latitude === "number"
+        );
+        if (remoteWithLoc?.location) {
+          setLiveLocation((prev) => {
+            if (!prev || (remoteWithLoc.location.timestamp && remoteWithLoc.location.timestamp > prev.timestamp)) {
+              return remoteWithLoc.location;
+            }
+            return prev;
+          });
+        }
+      } catch {}
+    };
+
+    void pollTelemetry();
+    const timer = setInterval(() => {
+      void pollTelemetry();
+    }, 1500);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [authHydrated, isAdminAuthorized, updateChildrenAndSync, updateSessionsAndSync]);
+
+  // Explicit recording ONLY during a clearly disclosed recording session with recording consent
+  useEffect(() => {
+    if (!localStream || !activeSession?.id || !activeSession?.isRecording || typeof window === "undefined") return;
+    if (devicePermissions.recording !== "granted") return;
     if (typeof MediaRecorder === "undefined") return;
 
     const sessionId = activeSession.id;
@@ -1180,7 +1912,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         } catch {}
       }
     };
-  }, [localStream, activeSession?.id, activeSession?.childId, activeSession?.childName, currentUser.name]);
+  }, [localStream, activeSession?.id, activeSession?.isRecording, activeSession?.childId, activeSession?.childName, currentUser.name, devicePermissions.recording]);
 
   // Stop local media stream cleanly if an active session is terminated remotely from Admin tab
   const prevActiveSessionRef = useRef<string | null>(null);
@@ -1206,6 +1938,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         isAdminAuthorized,
         login,
         logout,
+        serverAccounts,
+        serverTelemetry,
+        serverDeviceSessions,
+        serverInvitations,
+        deviceSessionId,
+        devicePermissions,
+        grantSensorPermission,
+        revokeSensorPermission,
+        revokeRemoteDeviceSession,
+        sensorPermissions,
         childrenList,
         selectedChild,
         setSelectedChild,

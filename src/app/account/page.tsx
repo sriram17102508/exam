@@ -31,7 +31,7 @@ import {
 
 export default function AccountProfilePage() {
   const router = useRouter();
-  const { currentUser, logout, devices, activeSession } = useStore();
+  const { currentUser, logout, devices, activeSession, devicePermissions, deviceSessionId, revokeSensorPermission } = useStore();
   const [recentAttempts, setRecentAttempts] = useState<TestAttemptResult[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -177,48 +177,51 @@ export default function AccountProfilePage() {
               </div>
 
               <div className="space-y-3 text-xs">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <div className="flex items-center gap-2.5">
-                    <Video className="w-4 h-4 text-blue-600" />
-                    <div>
-                      <div className="font-bold text-slate-800">Camera Access</div>
-                      <div className="text-[10px] text-slate-400">Authorized check-ins only</div>
+                {[
+                  { key: "camera" as const, label: "Camera Access", desc: "Authorized live sessions only", icon: <Video className="w-4 h-4 text-blue-600" />, state: devicePermissions.camera },
+                  { key: "microphone" as const, label: "Microphone Access", desc: "Authorized audio sessions only", icon: <Mic className="w-4 h-4 text-indigo-600" />, state: devicePermissions.microphone },
+                  { key: "location" as const, label: "Location Access", desc: "Active GPS zone verification", icon: <MapPin className="w-4 h-4 text-emerald-600" />, state: devicePermissions.location },
+                  { key: "recording" as const, label: "Session Recording", desc: "Disclosed clips only", icon: <ShieldCheck className="w-4 h-4 text-purple-600" />, state: devicePermissions.recording },
+                ].map((item) => (
+                  <div key={item.key} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div className="flex items-center gap-2.5">
+                      {item.icon}
+                      <div>
+                        <div className="font-bold text-slate-800">{item.label}</div>
+                        <div className="text-[10px] text-slate-400">{item.desc}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full border uppercase ${
+                          item.state === "granted"
+                            ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                            : item.state === "denied" || item.state === "revoked"
+                              ? "text-rose-700 bg-rose-50 border-rose-200"
+                              : "text-slate-600 bg-white border-slate-200"
+                        }`}
+                      >
+                        {item.state}
+                      </span>
+                      {item.state === "granted" && (
+                        <button
+                          type="button"
+                          onClick={() => void revokeSensorPermission(item.key)}
+                          className="text-[10px] font-bold text-rose-600 hover:underline"
+                        >
+                          Revoke
+                        </button>
+                      )}
                     </div>
                   </div>
-                  <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                    Granted with Visible Indicator
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <div className="flex items-center gap-2.5">
-                    <Mic className="w-4 h-4 text-indigo-600" />
-                    <div>
-                      <div className="font-bold text-slate-800">Microphone Access</div>
-                      <div className="text-[10px] text-slate-400">Two-way verification only</div>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                    Granted with Visible Indicator
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <div className="flex items-center gap-2.5">
-                    <MapPin className="w-4 h-4 text-emerald-600" />
-                    <div>
-                      <div className="font-bold text-slate-800">Safe-Zone Location</div>
-                      <div className="text-[10px] text-slate-400">Geofence arrival checks</div>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                    Granted
-                  </span>
-                </div>
+                ))}
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed">
-                Zero Covert Monitoring Guarantee: Sensor hardware is completely disabled when browser session is closed.
+              <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed flex items-center justify-between">
+                <span>Device Session: <code className="font-mono">{deviceSessionId || "browser-session"}</code></span>
+                <Link href="/consent" className="font-bold text-blue-600 hover:underline">
+                  Edit All &rarr;
+                </Link>
               </div>
             </div>
 

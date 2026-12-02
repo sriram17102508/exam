@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
+import { SralyaUserShell } from "@/components/sralya/SralyaUserShell";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -25,6 +26,7 @@ export default function RootLayout({
       <body className={`${inter.className} antialiased min-h-screen bg-slate-50 selection:bg-blue-200 selection:text-blue-900`}>
         <StoreProvider>
           {children}
+          <SralyaUserShell />
         </StoreProvider>
       </body>
     </html>

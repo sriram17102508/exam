@@ -31,6 +31,11 @@ export interface AccountProfile {
   connectionStatus: 'online' | 'offline' | 'idle';
   lastActive: string;
   lastLogin: string;
+  createdAt?: string;
+  invitationId?: string;
+  invitationToken?: string;
+  invitationStatus?: 'none' | 'pending' | 'accepted' | 'expired' | 'revoked';
+  invitedByAdminId?: string;
   registeredDevices: number;
   completedTopicsCount: number;
   testsAttemptedCount: number;
@@ -47,6 +52,45 @@ export interface AccountProfile {
     isGps: boolean;
     lastUpdated: string;
   };
+}
+
+export interface Invitation {
+  id: string;
+  token: string;
+  createdByAdminId: string;
+  createdByAdminName: string;
+  invitedName?: string;
+  invitedEmail?: string;
+  purpose: string;
+  maxDurationMinutes: number;
+  status: 'pending' | 'accepted' | 'expired' | 'revoked';
+  createdAt: string;
+  expiresAt: string;
+  acceptedByUserId?: string;
+  acceptedByName?: string;
+  acceptedByEmail?: string;
+  acceptedAt?: string;
+}
+
+export interface DeviceSession {
+  id: string;
+  userId: string;
+  accountId: string;
+  userName: string;
+  userEmail: string;
+  deviceName: string;
+  browser: string;
+  os: string;
+  userAgent: string;
+  status: 'active' | 'revoked' | 'signed_out';
+  cameraPermission: 'granted' | 'denied' | 'prompt' | 'revoked';
+  micPermission: 'granted' | 'denied' | 'prompt' | 'revoked';
+  locationPermission: 'granted' | 'denied' | 'prompt' | 'revoked';
+  recordingConsent: 'granted' | 'denied' | 'prompt' | 'revoked';
+  createdAt: string;
+  lastActive: string;
+  revokedAt?: string;
+  revokedBy?: string;
 }
 
 // Backward compatibility alias for Child
@@ -144,13 +188,15 @@ export type ConsentActionType =
   | 'RECORDING_CONSENT_GRANTED'
   | 'RECORDING_STARTED'
   | 'RECORDING_STOPPED'
-  | 'RECORDING_DELETED';
+  | 'RECORDING_DELETED'
+  | 'SRALYA_MONITORING_ENABLED'
+  | 'SRALYA_MONITORING_REVOKED';
 
 export interface ConsentAuditEvent {
   id: string;
   accountId: string;
   accountName: string;
-  permissionType: 'disclaimer' | 'camera' | 'microphone' | 'location' | 'live_session' | 'recording';
+  permissionType: 'disclaimer' | 'camera' | 'microphone' | 'location' | 'live_session' | 'recording' | 'sralya_study_monitoring';
   action: ConsentActionType;
   previousStatus: string;
   newStatus: string;
@@ -223,6 +269,8 @@ export interface RecordingClip {
   recordedAt?: string;
   thumbnailUrl?: string;
   authorizedBy: string;
+  consentStatus?: 'granted' | 'revoked';
+  deviceSessionId?: string;
 }
 
 // -------------------------------------------------------------
@@ -595,4 +643,90 @@ export interface DailyFact {
   date?: string;
 }
 
+// -------------------------------------------------------------
+// SRALYA AI - STUDY MONITORING, REPORTS & LOGIN ACTIVITY
+// -------------------------------------------------------------
+export interface SralyaStudySession {
+  id: string;
+  userId: string;
+  accountId: string;
+  userName: string;
+  userEmail: string;
+  deviceSessionId?: string;
+  startedAt: string;
+  endedAt?: string;
+  lastActiveAt: string;
+  activeDurationSeconds: number;
+  status: 'active' | 'ended';
+  pageRoute?: string;
+}
+
+export interface SralyaStudyActivity {
+  id: string;
+  userId: string;
+  accountId: string;
+  studySessionId?: string;
+  activityType: 'study_heartbeat' | 'topic_completed' | 'test_started' | 'test_completed' | 'page_view';
+  route: string;
+  details: string;
+  durationDeltaSeconds: number;
+  timestamp: string;
+  dateKey: string; // YYYY-MM-DD in user's local timezone
+}
+
+export interface SralyaStudyReport {
+  id: string;
+  userId: string;
+  accountId: string;
+  userName: string;
+  testAttemptId: string;
+  testId: string;
+  testTitle: string;
+  completedAt: string;
+  totalQuestions: number;
+  correctAnswers: number;
+  incorrectAnswers: number;
+  unansweredCount: number;
+  scoreObtained: number;
+  totalMarks: number;
+  percentage: number;
+  timeTakenSeconds: number;
+  performanceSummary: string;
+  improvementSuggestions: string[];
+  subjectBreakdown: Array<{
+    subject: string;
+    total: number;
+    correct: number;
+    incorrect: number;
+    unanswered: number;
+    accuracyPercent: number;
+  }>;
+  evaluationMode: 'rule_based';
+}
+
+export interface SralyaLoginRecord {
+  id: string;
+  userId: string;
+  accountId: string;
+  userName: string;
+  userEmail: string;
+  deviceSessionId?: string;
+  loginAt: string;
+  logoutAt?: string;
+  durationSeconds?: number;
+  deviceName: string;
+  browser: string;
+  os: string;
+  status: 'active' | 'logged_out' | 'revoked';
+}
+
+export interface SralyaUserSettings {
+  userId: string;
+  accountId?: string;
+  studyMonitoringConsent: boolean;
+  performanceTrackingConsent: boolean;
+  consentUpdatedAt: string;
+  consentRevokedAt?: string;
+  consentPolicyVersion: string;
+}
 

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { AccountProfile, UserRole } from "@/types";
+import { useStore } from "@/lib/store";
 import {
   Users,
   Search,
@@ -32,6 +33,7 @@ import {
 } from "lucide-react";
 
 export default function AdminAccountsPage() {
+  const { serverAccounts, serverTelemetry } = useStore();
   const [accounts, setAccounts] = useState<AccountProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -80,12 +82,13 @@ export default function AdminAccountsPage() {
   useEffect(() => {
     async function loadAccounts() {
       try {
-        const res = await fetch("/api/analytics");
+        const res = await fetch("/api/telemetry", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          setAccounts(data.accounts || []);
-          if (data.accounts && data.accounts.length > 0) {
-            setSelectedAccount(data.accounts[0]);
+          const list = data.accounts || [];
+          setAccounts(list);
+          if (list.length > 0 && !selectedAccount) {
+            setSelectedAccount(list[0]);
           }
         }
       } catch (err) {
@@ -95,7 +98,36 @@ export default function AdminAccountsPage() {
       }
     }
     loadAccounts();
-  }, []);
+  }, [selectedAccount]);
+
+  useEffect(() => {
+    const merged = serverAccounts.map((acc) => {
+      const live = serverTelemetry[acc.id];
+      if (!live) return acc;
+      return {
+        ...acc,
+        cameraStatus: live.cameraActive ? "granted" : live.cameraStatus || acc.cameraStatus,
+        micStatus: live.micActive ? "granted" : live.micStatus || acc.micStatus,
+        locationStatus: live.location?.source === "gps" ? "granted" : live.locationStatus || acc.locationStatus,
+        currentLocation: live.location
+          ? {
+              latitude: live.location.latitude,
+              longitude: live.location.longitude,
+              address: live.location.address,
+              isGps: live.location.source === "gps",
+              lastUpdated: live.location.lastUpdated || "Just now",
+            }
+          : acc.currentLocation,
+      };
+    });
+    if (merged.length > 0) {
+      setAccounts(merged);
+      setSelectedAccount((prev) => {
+        if (!prev) return merged[0] || null;
+        return merged.find((m) => m.id === prev.id) || merged[0] || null;
+      });
+    }
+  }, [serverAccounts, serverTelemetry]);
 
   const filteredAccounts = accounts.filter((acc) => {
     const matchesSearch =
@@ -440,6 +472,12 @@ export default function AdminAccountsPage() {
 
                   {/* Quick Action Buttons */}
                   <div className="pt-2 space-y-2">
+                    <a
+                      href={`/admin/accounts/${encodeURIComponent(selectedAccount.id)}`}
+                      className="w-full py-2.5 px-3 bg-[#17345C] hover:bg-[#1f4478] text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-1.5"
+                    >
+                      <span>Open Full Monitoring Details &rarr;</span>
+                    </a>
                     <button
                       onClick={() => handleShareLoginLink(selectedAccount)}
                       className="w-full py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-1.5"

@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { MainNavbar } from "@/components/navigation/MainNavbar";
 import { MainFooter } from "@/components/navigation/MainFooter";
+import { SralyaMonitoringNotification } from "@/components/sralya/SralyaMonitoringNotification";
+import { useStore } from "@/lib/store";
 import { TNPSC_EXAM_CATEGORIES } from "@/data/tnpsc-exams";
 import { TNPSC_SUBJECTS } from "@/data/tnpsc-subjects";
 import { TNPSC_MOCK_TESTS } from "@/data/tnpsc-tests";
@@ -39,6 +41,9 @@ import {
   BookMarked,
   RotateCcw,
   Percent,
+  Video,
+  Mic,
+  MapPin,
 } from "lucide-react";
 
 const SUBJECT_ICONS: Record<string, React.ReactNode> = {
@@ -55,6 +60,18 @@ const SUBJECT_ICONS: Record<string, React.ReactNode> = {
 };
 
 export default function HomePage() {
+  const {
+    isAuthenticated,
+    isAdminAuthorized,
+    currentUser,
+    cameraActive,
+    micActive,
+    liveLocation,
+    activeSession,
+    devicePermissions,
+    revokeSensorPermission,
+  } = useStore();
+
   const [completedTopicsCount, setCompletedTopicsCount] = useState(0);
   const [testAttemptsCount, setTestAttemptsCount] = useState(0);
   const [latestScore, setLatestScore] = useState<number | null>(null);
@@ -88,7 +105,62 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-800 selection:bg-blue-100 selection:text-blue-900 font-sans">
       <MainNavbar />
 
+      {isAuthenticated && !isAdminAuthorized && currentUser.role === "user" && (
+        <div className="bg-[#0F1E36] text-white border-b border-blue-900/80 px-4 py-2.5 text-xs">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 font-bold text-blue-200">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                Signed in as {currentUser.name}
+              </span>
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${devicePermissions.camera === "granted" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-slate-800 text-slate-300 border border-slate-700"}`}>
+                <Video className="w-3 h-3" />
+                Camera: {cameraActive && devicePermissions.camera === "granted" ? "Active" : devicePermissions.camera}
+              </span>
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${devicePermissions.microphone === "granted" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-slate-800 text-slate-300 border border-slate-700"}`}>
+                <Mic className="w-3 h-3" />
+                Mic: {micActive && devicePermissions.microphone === "granted" ? "Active" : devicePermissions.microphone}
+              </span>
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${devicePermissions.location === "granted" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-slate-800 text-slate-300 border border-slate-700"}`}>
+                <MapPin className="w-3 h-3" />
+                Location: {devicePermissions.location === "granted" && liveLocation ? liveLocation.shortAddress || "Live GPS" : devicePermissions.location}
+              </span>
+              {activeSession?.isRecording && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-600/80 text-white animate-pulse">
+                  RECORDING ACTIVE
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              {devicePermissions.camera === "granted" && (
+                <button
+                  type="button"
+                  onClick={() => void revokeSensorPermission("camera")}
+                  className="px-2.5 py-1 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200 font-bold text-[11px]"
+                >
+                  Revoke Cam
+                </button>
+              )}
+              <Link
+                href="/consent"
+                className="font-melody px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] transition-colors"
+              >
+                Manage Permissions &rarr;
+              </Link>
+              <Link
+                href="/account"
+                className="font-melody px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] border border-slate-700"
+              >
+                My Account
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       <main className="flex-1 space-y-16 pb-16">
+        <SralyaMonitoringNotification />
         
         {/* ========================================================================= */}
         {/* SECTION 1: HERO SECTION                                                   */}

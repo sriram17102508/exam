@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   GraduationCap,
   Mail,
@@ -16,12 +16,16 @@ import {
   Shield,
   UserPlus,
   LogIn,
+  Sparkles,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { Invitation } from "@/types";
 
-export default function UserLoginPage() {
+function UserLoginContent() {
   const router = useRouter();
-  const { login, switchRole } = useStore();
+  const searchParams = useSearchParams();
+  const inviteToken = searchParams.get("invite") || "";
+  const { login } = useStore();
 
   const [emailOrId, setEmailOrId] = useState("");
   const [password, setPassword] = useState("");
@@ -29,12 +33,29 @@ export default function UserLoginPage() {
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [invitation, setInvitation] = useState<Invitation | null>(null);
 
-  const handleSignIn = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!inviteToken) return;
+    fetch(`/api/invitations?token=${encodeURIComponent(inviteToken)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.invitation) {
+          setInvitation(d.invitation);
+          if (d.invitation.invitedEmail && !emailOrId) {
+            setEmailOrId(d.invitation.invitedEmail);
+          }
+        }
+      })
+      .catch(() => {});
+  }, [inviteToken, emailOrId]);
+
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    if (!emailOrId.trim()) {
+    const trimmed = emailOrId.trim();
+    if (!trimmed) {
       setError("Please enter your email or Candidate ID.");
       return;
     }
@@ -43,13 +64,68 @@ export default function UserLoginPage() {
       return;
     }
 
-    // Authenticate candidate
-    login(emailOrId.trim(), "user", password);
-    switchRole("user");
+    let serverUser: any = null;
+    try {
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "login",
+          email: trimmed,
+          password,
+          role: "user",
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        serverUser = data.user;
+      } else {
+        const errData = await res.json().catch(() => null);
+        if (errData?.error) {
+          setError(errData.error);
+          return;
+        }
+      }
+    } catch {}
+
+    const userId = serverUser?.id || `usr-${trimmed.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12) || Date.now()}`;
+    const userName = serverUser?.name || (trimmed.includes("@") ? trimmed.split("@")[0].replace(/[._-]+/g, " ") : trimmed);
+    const userEmail = serverUser?.email || (trimmed.includes("@") ? trimmed.toLowerCase() : `${trimmed.toLowerCase()}@studycenter.org`);
+
+    // Associate invitation with signed-in user if arriving via invite link
+    if (inviteToken) {
+      try {
+        const invRes = await fetch("/api/invitations", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "accept",
+            token: inviteToken,
+            userId,
+            name: userName,
+            email: userEmail,
+          }),
+        });
+        if (!invRes.ok) {
+          const invErr = await invRes.json().catch(() => null);
+          if (invErr?.error) {
+            setError(invErr.error);
+            return;
+          }
+        }
+      } catch {}
+    }
+
+    // Authenticate candidate & initialize independent per-device session (no sensors activated automatically)
+    login(trimmed, "user", password, {
+      name: userName,
+      userId,
+    });
+
     setIsSuccess(true);
 
     setTimeout(() => {
-      router.push("/");
+      router.push(inviteToken ? `/consent?invite=${encodeURIComponent(inviteToken)}` : "/consent");
     }, 500);
   };
 
@@ -66,14 +142,14 @@ export default function UserLoginPage() {
             <span>Admin Login</span>
           </Link>
           <Link
-            href="/auth/login"
+            href={inviteToken ? `/auth/login?invite=${encodeURIComponent(inviteToken)}` : "/auth/login"}
             className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-black bg-[#17345C] text-white shadow-xs transition-all"
           >
             <LogIn className="w-3.5 h-3.5 text-blue-300" />
             <span>User Login</span>
           </Link>
           <Link
-            href="/auth/register"
+            href={inviteToken ? `/auth/register?invite=${encodeURIComponent(inviteToken)}` : "/auth/register"}
             className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all"
           >
             <UserPlus className="w-3.5 h-3.5 text-slate-400" />
@@ -83,7 +159,6 @@ export default function UserLoginPage() {
       </div>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        {/* Brand Logo */}
         <Link href="/" className="inline-flex items-center gap-2.5 mb-3 group">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0F1E36] via-[#17345C] to-[#2563EB] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
             <GraduationCap className="w-7 h-7 text-blue-200" />
@@ -96,11 +171,28 @@ export default function UserLoginPage() {
           Candidate Sign In
         </h1>
         <p className="mt-1 text-xs text-slate-500">
-          Enter your candidate credentials to access mock tests and study progress.
+          Sign in to access your study dashboard and manage device permission preferences.
         </p>
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
+        {invitation && (
+          <div className="mb-4 p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1">
+            <div className="flex items-center justify-between font-bold">
+              <span className="inline-flex items-center gap-1.5 text-blue-800">
+                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                Verified Admin Invitation ({invitation.token})
+              </span>
+              <span className="uppercase text-[10px] px-2 py-0.5 rounded-full bg-white border border-blue-200 text-blue-700">
+                {invitation.status}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-600">
+              Invited by <strong>{invitation.createdByAdminName}</strong> &bull; {invitation.purpose}
+            </p>
+          </div>
+        )}
+
         <div className="bg-white py-8 px-6 sm:px-10 shadow-xl rounded-3xl border border-slate-200">
           {error && (
             <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
@@ -112,7 +204,7 @@ export default function UserLoginPage() {
           {isSuccess && (
             <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-              <span className="font-bold">Welcome back! Redirecting to study dashboard...</span>
+              <span className="font-bold">Signed in! Opening Permission &amp; Consent setup...</span>
             </div>
           )}
 
@@ -182,13 +274,16 @@ export default function UserLoginPage() {
               </span>
             </div>
 
-            {/* Direct Sign-In CTA */}
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
+              Camera, microphone, and location access remain <strong>off by default</strong> until you review and grant them individually on the next screen.
+            </div>
+
             <button
               type="submit"
               className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-bold text-sm bg-blue-600 hover:bg-blue-700 shadow-md transition-all hover:scale-[1.01]"
             >
               <LogIn className="w-4 h-4 text-blue-200" />
-              <span>Log In to Candidate Portal</span>
+              <span>Sign In &amp; Review Permissions</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
@@ -196,7 +291,10 @@ export default function UserLoginPage() {
           <div className="mt-6 pt-5 border-t border-slate-100 flex flex-col gap-2 text-center text-xs text-slate-500">
             <div>
               Don&apos;t have a candidate account yet?{" "}
-              <Link href="/auth/register" className="font-bold text-blue-600 hover:underline">
+              <Link
+                href={inviteToken ? `/auth/register?invite=${encodeURIComponent(inviteToken)}` : "/auth/register"}
+                className="font-bold text-blue-600 hover:underline"
+              >
                 Create Free Account &rarr;
               </Link>
             </div>
@@ -210,5 +308,13 @@ export default function UserLoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function UserLoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center text-xs text-slate-500">Loading Sign In...</div>}>
+      <UserLoginContent />
+    </Suspense>
   );
 }

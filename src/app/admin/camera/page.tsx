@@ -62,6 +62,8 @@ export default function CameraModulePage() {
     childrenList,
     sessions,
     activeSession,
+    serverAccounts,
+    serverTelemetry,
     startSession,
     endSession,
     localStream,
@@ -487,9 +489,17 @@ export default function CameraModulePage() {
     }, 5200);
   };
 
+  const serverLiveEntry =
+    serverTelemetry[selectedChildId] ||
+    Object.values(serverTelemetry).find((t: any) => t?.cameraActive || t?.frame) ||
+    null;
+  const effectiveRemoteFrame = remoteFrame || serverLiveEntry?.frame || null;
+  const matchedServerAccount =
+    serverAccounts.find((a) => a.id === selectedChildId) || serverAccounts[0] || null;
+
   const statusLabel = isPaused
     ? "Paused"
-    : currentSession?.status === "active"
+    : currentSession?.status === "active" || Boolean(effectiveRemoteFrame) || Boolean(serverLiveEntry?.cameraActive)
       ? "Active"
       : currentSession?.status === "awaiting_permission"
         ? "Waiting for Browser Permission"
@@ -499,7 +509,9 @@ export default function CameraModulePage() {
             ? "Completed"
             : currentSession?.status === "disconnected"
               ? "Disconnected"
-              : "Waiting for Consent";
+              : matchedServerAccount?.cameraStatus === "denied"
+                ? "Permission Denied"
+                : "Waiting for Consent";
 
   const getStatusBadge = () => {
     switch (statusLabel) {
@@ -558,7 +570,12 @@ export default function CameraModulePage() {
     );
   }
 
-  const isStreamActive = currentSession?.status === "active" && !isPaused;
+  const isStreamActive =
+    (currentSession?.status === "active" ||
+      Boolean(effectiveRemoteFrame) ||
+      Boolean(serverLiveEntry?.cameraActive) ||
+      Boolean(localStream && cameraActive)) &&
+    !isPaused;
 
   return (
     <div className="space-y-6">
@@ -630,14 +647,14 @@ export default function CameraModulePage() {
           {/* Top Video HUD Overlays */}
           <div className="absolute top-14 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
             <div className="flex items-center gap-2 bg-black/75 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-white/10 text-white text-xs">
-              <span className={`w-2.5 h-2.5 rounded-full ${statusLabel === "Active" || remoteFrame || localStream ? "bg-emerald-400 animate-ping" : "bg-slate-400"}`} />
+              <span className={`w-2.5 h-2.5 rounded-full ${statusLabel === "Active" || effectiveRemoteFrame || localStream ? "bg-emerald-400 animate-ping" : "bg-slate-400"}`} />
               <span className="font-mono font-bold">
-                {remoteMeetingId || (currentSession ? currentSession.id : "ak-2025")}
+                {remoteMeetingId || serverLiveEntry?.sessionId || (currentSession ? currentSession.id : "LIVE")}
               </span>
               <span className="text-slate-400">&bull;</span>
-              <span className="font-semibold">{remoteParticipant || selectedChild?.name || "Candidate"}</span>
+              <span className="font-semibold">{remoteParticipant || serverLiveEntry?.name || selectedChild?.name || "Candidate"}</span>
               <span className="text-[10px] bg-emerald-500/30 text-emerald-300 font-mono px-2 py-0.5 rounded border border-emerald-400/30">
-                {localStream || remoteFrame ? "LIVE CANDIDATE WEBCAM (ADMIN ONLY)" : "SIMULATED WEBRTC"}
+                {localStream || effectiveRemoteFrame ? "LIVE CANDIDATE WEBCAM (ADMIN ONLY)" : "SIMULATED WEBRTC"}
               </span>
             </div>
 
@@ -662,10 +679,10 @@ export default function CameraModulePage() {
                     muted
                     className="w-full h-full object-cover min-h-[420px]"
                   />
-                ) : remoteFrame && viewMode !== "simulated" ? (
+                ) : effectiveRemoteFrame && viewMode !== "simulated" ? (
                   <img
                     ref={remoteImgRef}
-                    src={remoteFrame}
+                    src={effectiveRemoteFrame}
                     alt="Live Candidate Webcam Feed"
                     className="w-full h-full object-cover min-h-[420px]"
                   />

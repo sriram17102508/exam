@@ -38,11 +38,13 @@ export default function AdminDashboardPage() {
     sessions,
     activeSession,
     childrenList,
+    serverAccounts,
+    serverTelemetry,
     auditLogs,
     createSessionRequest,
   } = useStore();
 
-  const [accounts, setAccounts] = useState<AccountProfile[]>([]);
+  const [fetchedAccounts, setFetchedAccounts] = useState<AccountProfile[]>([]);
   const [mockTests, setMockTests] = useState<MockTest[]>([]);
   const [recentAttempts, setRecentAttempts] = useState<TestAttemptResult[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,13 +57,13 @@ export default function AdminDashboardPage() {
     async function loadDashboardData() {
       try {
         const [accRes, mockRes] = await Promise.all([
-          fetch("/api/analytics"),
+          fetch("/api/telemetry", { cache: "no-store" }),
           fetch("/api/mock-tests"),
         ]);
 
         if (accRes.ok) {
           const accData = await accRes.json();
-          setAccounts(accData.accounts || []);
+          setFetchedAccounts(accData.accounts || []);
         }
         if (mockRes.ok) {
           const mockData = await mockRes.json();
@@ -77,6 +79,7 @@ export default function AdminDashboardPage() {
     loadDashboardData();
   }, []);
 
+  const accounts = serverAccounts.length > 0 ? serverAccounts : fetchedAccounts;
   const totalAccounts = accounts.length || childrenList.length;
   const onlineAccounts = accounts.length > 0
     ? accounts.filter((a) => a.connectionStatus === "online").length
@@ -205,7 +208,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-black text-slate-900">
-              {connectedDevices || 4}
+              {connectedDevices || onlineAccounts}
             </span>
             <span className="text-xs font-semibold text-emerald-600">
               Authorized Browsers
@@ -358,7 +361,19 @@ export default function AdminDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                  {accounts.slice(0, 5).map((acc) => (
+                  {accounts.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-8 px-3 text-center text-slate-400">
+                        No signed-in candidate accounts yet. Accounts appear here automatically once a candidate logs in or joins via invite link.
+                      </td>
+                    </tr>
+                  ) : (
+                    accounts.slice(0, 10).map((acc) => {
+                      const live = serverTelemetry[acc.id];
+                      const camGranted = live?.cameraActive || live?.cameraStatus === "granted" || acc.cameraStatus === "granted";
+                      const micGranted = live?.micActive || live?.micStatus === "granted" || acc.micStatus === "granted";
+                      const locGranted = Boolean(live?.location) || live?.locationStatus === "granted" || acc.locationStatus === "granted";
+                      return (
                     <tr key={acc.id} className="hover:bg-slate-50 transition">
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2.5">
@@ -397,28 +412,28 @@ export default function AdminDashboardPage() {
                       </td>
 
                       <td className="py-3 px-3 text-center">
-                        <div className="flex items-center justify-center gap-1.5 text-slate-400">
-                          <span title={`Camera: ${acc.cameraStatus}`}>
+                        <div className="flex items-center justify-center gap-2">
+                          <Link href={`/admin/camera?accountId=${acc.id}`} title={`Camera: ${camGranted ? "Granted" : acc.cameraStatus}`}>
                             <Video
                               className={`w-3.5 h-3.5 ${
-                                acc.cameraStatus === "granted" ? "text-emerald-500" : "text-slate-300"
+                                camGranted ? "text-emerald-500" : "text-slate-300"
                               }`}
                             />
-                          </span>
-                          <span title={`Mic: ${acc.micStatus}`}>
+                          </Link>
+                          <Link href={`/admin/audio?accountId=${acc.id}`} title={`Mic: ${micGranted ? "Granted" : acc.micStatus}`}>
                             <Mic
                               className={`w-3.5 h-3.5 ${
-                                acc.micStatus === "granted" ? "text-emerald-500" : "text-slate-300"
+                                micGranted ? "text-emerald-500" : "text-slate-300"
                               }`}
                             />
-                          </span>
-                          <span title={`Location: ${acc.locationStatus}`}>
+                          </Link>
+                          <Link href={`/admin/location?accountId=${acc.id}`} title={`Location: ${locGranted ? "Granted" : acc.locationStatus}`}>
                             <MapPin
                               className={`w-3.5 h-3.5 ${
-                                acc.locationStatus === "granted" ? "text-emerald-500" : "text-slate-300"
+                                locGranted ? "text-emerald-500" : "text-slate-300"
                               }`}
                             />
-                          </span>
+                          </Link>
                         </div>
                       </td>
 
@@ -431,14 +446,16 @@ export default function AdminDashboardPage() {
 
                       <td className="py-3 px-3 text-right">
                         <Link
-                          href={`/admin/camera?accountId=${acc.id}`}
+                          href={`/admin/accounts/${encodeURIComponent(acc.id)}`}
                           className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] transition"
                         >
-                          Check In &rarr;
+                          Details &rarr;
                         </Link>
                       </td>
                     </tr>
-                  ))}
+                      );
+                    })
+                  )}
                 </tbody>
               </table>
             </div>

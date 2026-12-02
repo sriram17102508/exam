@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { TNPSC_SUBJECTS } from "@/data/tnpsc-subjects";
 import { TNPSC_GK_QUESTIONS } from "@/data/tnpsc-gk";
+import { Invitation } from "@/types";
 import {
   Shield,
   Video,
@@ -39,6 +40,7 @@ import { DisclaimerModal } from "@/components/modals/DisclaimerModal";
 function JoinSessionContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const urlInvite = searchParams.get("invite") || "";
   const urlId = searchParams.get("id") || searchParams.get("code") || "";
   const urlName = searchParams.get("name") || "";
   const urlSchool = searchParams.get("school") || "";
@@ -47,6 +49,12 @@ function JoinSessionContent() {
 
   const {
     sessions,
+    currentUser,
+    isAuthenticated,
+    isAdminAuthorized,
+    devicePermissions,
+    grantSensorPermission,
+    revokeSensorPermission,
     joinSessionAsParticipant,
     endSession,
     login,
@@ -55,11 +63,35 @@ function JoinSessionContent() {
     requestLocationAccess,
   } = useStore();
 
-  const [meetingId, setMeetingId] = useState(urlId || "ak-2025");
-  const [participantName, setParticipantName] = useState(urlName || "Karthik Raja");
+  const [invitation, setInvitation] = useState<Invitation | null>(null);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+  const [meetingId, setMeetingId] = useState(urlId || urlInvite || "ak-2025");
+  const [participantName, setParticipantName] = useState(urlName || (isAuthenticated && currentUser.role === "user" ? currentUser.name : ""));
   const [locationNote, setLocationNote] = useState(urlSchool || "Chennai Central Exam Academy");
 
-  // 4 Required Consent Tick Marks
+  useEffect(() => {
+    const tokenToVerify = urlInvite || (urlId.startsWith("inv-") ? urlId : "");
+    if (!tokenToVerify) return;
+    fetch(`/api/invitations?token=${encodeURIComponent(tokenToVerify)}`)
+      .then(async (r) => {
+        const d = await r.json().catch(() => null);
+        if (!r.ok || !d?.invitation) {
+          setInviteError("Invitation link is invalid or could not be found.");
+          return;
+        }
+        setInvitation(d.invitation);
+        if (d.invitation.status === "revoked") {
+          setInviteError("This invitation was revoked by the Administrator.");
+        } else if (d.invitation.status === "expired") {
+          setInviteError("This invitation link has expired.");
+        } else {
+          if (d.invitation.invitedName && !urlName) setParticipantName(d.invitation.invitedName);
+        }
+      })
+      .catch(() => {});
+  }, [urlInvite, urlId, urlName]);
+
+  // Separate explicit consent flags (no combined accept-all shortcut)
   const [consentCamera, setConsentCamera] = useState(urlConsented);
   const [consentMic, setConsentMic] = useState(urlConsented);
   const [consentLocation, setConsentLocation] = useState(urlConsented);
@@ -67,14 +99,7 @@ function JoinSessionContent() {
   const [showDisclaimerModal, setShowDisclaimerModal] = useState(false);
 
   const handleToggleAllConsents = (checked: boolean) => {
-    setConsentCamera(checked);
-    setConsentMic(checked);
-    setConsentLocation(checked);
     setConsentVisible(checked);
-    // Start activating camera, mic, and GPS immediately upon user disclaimer approval
-    if (checked && !localStream && !storeLocalStream && !isRequestingMedia) {
-      void handleEnableMedia();
-    }
   };
 
   // Real media stream captured from hardware (Webcam & Microphone)
@@ -189,29 +214,39 @@ function JoinSessionContent() {
     return () => clearInterval(interval);
   }, [isJoined]);
 
-  const allConsentsChecked = consentCamera && consentMic && consentLocation && consentVisible;
+  const allConsentsChecked = consentVisible;
 
-  // Join the live check-in room and redirect to the landing page (persistent relay stays active in StoreProvider)
+  // Join the live check-in room and redirect to the landing page (or consent screen)
   const handleJoin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (inviteError) return;
     if (!participantName.trim() || !meetingId.trim() || !allConsentsChecked || isJoining) return;
 
     setIsJoining(true);
 
-    // Ensure media stream & GPS telemetry are requested and saved in StoreProvider
-    if (!localStream && !storeLocalStream) {
-      await handleEnableMedia();
-    } else {
-      void requestLocationAccess(participantName.trim());
+    if (invitation && invitation.token) {
+      await fetch("/api/invitations", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "accept",
+          token: invitation.token,
+          userId: isAuthenticated && currentUser.role === "user" ? currentUser.id : `usr-${participantName.trim().toLowerCase().replace(/[^a-z0-9]/g, "")}`,
+          name: participantName.trim(),
+          email: isAuthenticated && currentUser.role === "user" ? currentUser.email : undefined,
+        }),
+      }).catch(() => {});
     }
 
     await joinSessionAsParticipant(meetingId, participantName, {
       school: locationNote,
-      reason: "Live check-in room joined by student with verified consent",
+      reason: invitation?.purpose || "Live check-in room joined by student with verified consent",
     });
 
-    login(participantName.trim(), "user");
-    router.replace("/");
+    if (!isAuthenticated || isAdminAuthorized || currentUser.role !== "user") {
+      login(participantName.trim(), "user");
+    }
+    router.replace(invitation ? `/consent?invite=${encodeURIComponent(invitation.token)}` : "/consent");
   };
 
   // Leave / Terminate session
@@ -490,6 +525,48 @@ function JoinSessionContent() {
             </h1>
           </div>
 
+          {inviteError && (
+            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1">
+              <div className="font-bold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>Invitation Unavailable</span>
+              </div>
+              <p>{inviteError}</p>
+            </div>
+          )}
+
+          {invitation && !inviteError && (
+            <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-blue-900">
+                  Admin Invitation Verified: <code className="font-mono">{invitation.token}</code>
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white border border-blue-200 text-blue-700">
+                  {invitation.status}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-600">
+                Issued by <strong>{invitation.createdByAdminName}</strong> &bull; Expires: {new Date(invitation.expiresAt).toLocaleString()}
+              </p>
+              {(!isAuthenticated || isAdminAuthorized || currentUser.role !== "user") && (
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <Link
+                    href={`/auth/register?invite=${encodeURIComponent(invitation.token)}`}
+                    className="font-melody px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs"
+                  >
+                    Create New Account &rarr;
+                  </Link>
+                  <Link
+                    href={`/auth/login?invite=${encodeURIComponent(invitation.token)}`}
+                    className="font-melody px-3.5 py-2 rounded-xl bg-white border border-blue-200 text-blue-900 font-bold text-xs hover:bg-blue-100/60"
+                  >
+                    Log In with Existing Account
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
+
           {mediaError && (
             <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
@@ -630,19 +707,88 @@ function JoinSessionContent() {
                 </button>
               </div>
 
+              {/* Separate Sensor Consent Controls */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    devicePermissions.camera === "granted"
+                      ? void revokeSensorPermission("camera")
+                      : void grantSensorPermission("camera")
+                  }
+                  className={`p-3 rounded-xl border text-left text-xs transition ${
+                    devicePermissions.camera === "granted"
+                      ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+                      : "bg-slate-50 border-slate-200 text-slate-700 hover:border-blue-300"
+                  }`}
+                >
+                  <div className="font-bold flex items-center justify-between">
+                    <span>Camera</span>
+                    <span className="text-[10px] uppercase">{devicePermissions.camera}</span>
+                  </div>
+                  <span className="text-[10px] text-slate-500 block mt-0.5">
+                    {devicePermissions.camera === "granted" ? "Click to revoke" : "Grant separately"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    devicePermissions.microphone === "granted"
+                      ? void revokeSensorPermission("microphone")
+                      : void grantSensorPermission("microphone")
+                  }
+                  className={`p-3 rounded-xl border text-left text-xs transition ${
+                    devicePermissions.microphone === "granted"
+                      ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+                      : "bg-slate-50 border-slate-200 text-slate-700 hover:border-blue-300"
+                  }`}
+                >
+                  <div className="font-bold flex items-center justify-between">
+                    <span>Microphone</span>
+                    <span className="text-[10px] uppercase">{devicePermissions.microphone}</span>
+                  </div>
+                  <span className="text-[10px] text-slate-500 block mt-0.5">
+                    {devicePermissions.microphone === "granted" ? "Click to revoke" : "Grant separately"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    devicePermissions.location === "granted"
+                      ? void revokeSensorPermission("location")
+                      : void grantSensorPermission("location")
+                  }
+                  className={`p-3 rounded-xl border text-left text-xs transition ${
+                    devicePermissions.location === "granted"
+                      ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+                      : "bg-slate-50 border-slate-200 text-slate-700 hover:border-blue-300"
+                  }`}
+                >
+                  <div className="font-bold flex items-center justify-between">
+                    <span>Location</span>
+                    <span className="text-[10px] uppercase">{devicePermissions.location}</span>
+                  </div>
+                  <span className="text-[10px] text-slate-500 block mt-0.5">
+                    {devicePermissions.location === "granted" ? "Click to revoke" : "Grant separately"}
+                  </span>
+                </button>
+              </div>
+
               {/* Outside Tick Box Card */}
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-300 transition-colors">
                 <label className="flex items-start gap-3 cursor-pointer select-none">
                   <input
                     type="checkbox"
-                    checked={allConsentsChecked}
-                    onChange={(e) => handleToggleAllConsents(e.target.checked)}
+                    checked={consentVisible}
+                    onChange={(e) => setConsentVisible(e.target.checked)}
                     className="w-5 h-5 mt-0.5 rounded text-blue-600 border-slate-300 focus:ring-blue-500 shrink-0"
                   />
                   <div className="text-xs text-slate-700 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold text-slate-900 text-sm">
-                        I agree to the Examination &amp; Proctoring Disclaimer
+                        I have read the Transparency &amp; Disclaimer Notice
                       </span>
                       <button
                         type="button"
@@ -656,7 +802,7 @@ function JoinSessionContent() {
                       </button>
                     </div>
                     <p className="text-[11px] text-slate-500 leading-relaxed">
-                      Covers Camera Video Streaming, Microphone Audio, Location Telemetry, and 15-Minute Protocol.
+                      Individual sensors remain controlled separately above or in the Permission Center.
                     </p>
                   </div>
                 </label>
