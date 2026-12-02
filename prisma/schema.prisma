@@ -1,0 +1,404 @@
+// CHILDGUARD COMPLETE PRODUCTION POSTGRESQL DATABASE SCHEMA
+// Compliant with COPPA, FERPA, and transparent sensor access rules.
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  PARENT
+  OPERATOR
+  SUPER_ADMIN
+}
+
+enum ConnectionStatus {
+  ONLINE
+  OFFLINE
+  IDLE
+}
+
+enum PermissionStatus {
+  GRANTED
+  DENIED
+  PROMPT
+  REVOKED
+}
+
+enum SessionState {
+  PENDING
+  AWAITING_PERMISSION
+  READY
+  ACTIVE
+  PAUSED
+  COMPLETED
+  DECLINED
+  EXPIRED
+  DISCONNECTED
+}
+
+enum IncidentType {
+  EMERGENCY
+  DEVICE_DISCONNECTED
+  PERMISSION_REVOKED
+  GEOFENCE_EXIT
+  SAFETY_ALERT
+  SESSION_COMPLETED
+}
+
+enum IncidentStatus {
+  NEW
+  ACKNOWLEDGED
+  UNDER_REVIEW
+  ASSISTANCE_COORDINATED
+  RESOLVED
+  ARCHIVED
+}
+
+model User {
+  id              String            @id @default(uuid())
+  email           String            @unique
+  passwordHash    String
+  fullName        String
+  phone           String?
+  avatarUrl       String?
+  role            UserRole          @default(PARENT)
+  is2FAEnabled    Boolean           @default(true)
+  twoFactorSecret String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  
+  // Relations
+  guardianRelations GuardianChildRelationship[]
+  consentsGiven     ConsentRecord[]
+  initiatedSessions LiveSession[]     @relation("InitiatedSessions")
+  sessionRequests   SessionRequest[]
+  auditLogs         AuditLog[]
+  assignedIncidents Incident[]        @relation("AssignedIncidents")
+
+  @@index([email])
+  @@index([role])
+}
+
+model Child {
+  id                String            @id @default(uuid())
+  fullName          String
+  dateOfBirth       DateTime?
+  age               Int
+  grade             String
+  schoolName        String
+  avatarUrl         String?
+  batteryLevel      Int               @default(100)
+  connectionStatus  ConnectionStatus  @default(ONLINE)
+  lastActiveAt      DateTime          @default(now())
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  // Relations
+  guardians         GuardianChildRelationship[]
+  devices           Device[]
+  consentRecords    ConsentRecord[]
+  sessionRequests   SessionRequest[]
+  liveSessions      LiveSession[]
+  locationRecords   LocationRecord[]
+  incidents         Incident[]
+  quizResults       QuizResult[]
+
+  @@index([connectionStatus])
+  @@index([schoolName])
+}
+
+model GuardianChildRelationship {
+  id          String    @id @default(uuid())
+  guardianId  String
+  childId     String
+  relationship String   @default("Parent") // Parent, Legal Guardian, Caregiver
+  isPrimary   Boolean   @default(true)
+  canAuthorizeCamera Boolean @default(true)
+  canAuthorizeAudio  Boolean @default(true)
+  canViewLocation    Boolean @default(true)
+  createdAt   DateTime  @default(now())
+
+  guardian    User      @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+  child       Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@unique([guardianId, childId])
+  @@index([guardianId])
+  @@index([childId])
+}
+
+model Device {
+  id                  String             @id @default(uuid())
+  childId             String
+  deviceName          String
+  model               String
+  operatingSystem     String
+  browserClient       String
+  ipAddress           String
+  pairingToken        String             @unique
+  cameraPermission    PermissionStatus   @default(PROMPT)
+  micPermission       PermissionStatus   @default(PROMPT)
+  locationPermission  PermissionStatus   @default(PROMPT)
+  lastSyncAt          DateTime           @default(now())
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  child               Child              @relation(fields: [childId], references: [id], onDelete: Cascade)
+  devicePermissions   DevicePermission[]
+  locationRecords     LocationRecord[]
+
+  @@index([childId])
+  @@index([pairingToken])
+}
+
+model DevicePermission {
+  id              String            @id @default(uuid())
+  deviceId        String
+  sensorType      String            // camera, microphone, geolocation
+  status          PermissionStatus
+  lastVerifiedAt  DateTime          @default(now())
+
+  device          Device            @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, sensorType])
+  @@index([deviceId])
+}
+
+model ConsentRecord {
+  id                        String    @id @default(uuid())
+  userId                    String
+  childId                   String
+  cameraConsent             Boolean   @default(false)
+  micConsent                Boolean   @default(false)
+  locationConsent           Boolean   @default(false)
+  transparentSessionConsent Boolean   @default(false)
+  policyVersion             String
+  guardianSignedName        String
+  isRevoked                 Boolean   @default(false)
+  revocationTimestamp       DateTime?
+  timestamp                 DateTime  @default(now())
+
+  guardian                  User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  child                     Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([childId])
+  @@index([isRevoked])
+}
+
+model SessionRequest {
+  id                  String        @id @default(uuid())
+  childId             String
+  requesterId         String
+  reason              String
+  maxDurationMinutes  Int           @default(15)
+  status              SessionState  @default(PENDING)
+  createdAt           DateTime      @default(now())
+  approvedAt          DateTime?
+
+  child               Child         @relation(fields: [childId], references: [id], onDelete: Cascade)
+  requester           User          @relation(fields: [requesterId], references: [id], onDelete: Restrict)
+  session             LiveSession?
+
+  @@index([childId])
+  @@index([requesterId])
+}
+
+model LiveSession {
+  id                  String             @id @default(uuid())
+  requestId           String?            @unique
+  childId             String
+  initiatorId         String
+  cameraStatus        String             @default("inactive")
+  audioStatus         String             @default("inactive")
+  locationStatus      String             @default("active")
+  connectionQuality   String             @default("excellent")
+  status              SessionState       @default(READY)
+  maxDurationMinutes  Int                @default(15)
+  elapsedSeconds      Int                @default(0)
+  startTime           DateTime           @default(now())
+  endTime             DateTime?
+  sessionNotes        String?
+  createdAt           DateTime           @default(now())
+
+  request             SessionRequest?    @relation(fields: [requestId], references: [id])
+  child               Child              @relation(fields: [childId], references: [id], onDelete: Cascade)
+  initiator           User               @relation("InitiatedSessions", fields: [initiatorId], references: [id], onDelete: Restrict)
+  accessLogs          SessionAccessLog[]
+
+  @@index([childId])
+  @@index([initiatorId])
+  @@index([status])
+}
+
+model SessionAccessLog {
+  id              String        @id @default(uuid())
+  sessionId       String
+  actorUserId     String
+  actorRole       UserRole
+  ipAddress       String
+  actionTaken     String
+  timestamp       DateTime      @default(now())
+
+  session         LiveSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([actorUserId])
+}
+
+model LocationRecord {
+  id              String        @id @default(uuid())
+  childId         String
+  deviceId        String
+  latitude        Float
+  longitude       Float
+  accuracyMeters  Float?
+  address         String
+  isInsideSafeZone Boolean      @default(true)
+  timestamp       DateTime      @default(now())
+
+  child           Child         @relation(fields: [childId], references: [id], onDelete: Cascade)
+  device          Device        @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([childId, timestamp])
+  @@index([deviceId])
+}
+
+model Incident {
+  id                  String          @id @default(uuid())
+  childId             String
+  assignedOperatorId  String?
+  type                IncidentType
+  title               String
+  description         String
+  locationName        String
+  latitude            Float?
+  longitude           Float?
+  status              IncidentStatus  @default(NEW)
+  timestamp           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  child               Child           @relation(fields: [childId], references: [id], onDelete: Cascade)
+  operator            User?           @relation("AssignedIncidents", fields: [assignedOperatorId], references: [id])
+  notes               IncidentNote[]
+
+  @@index([childId])
+  @@index([status])
+  @@index([type])
+}
+
+model IncidentNote {
+  id              String        @id @default(uuid())
+  incidentId      String
+  authorName      String
+  message         String
+  timestamp       DateTime      @default(now())
+
+  incident        Incident      @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId])
+}
+
+model Notification {
+  id              String        @id @default(uuid())
+  userId          String
+  title           String
+  message         String
+  type            String        // alert, session, info, system
+  read            Boolean       @default(false)
+  linkUrl         String?
+  createdAt       DateTime      @default(now())
+
+  @@index([userId, read])
+}
+
+model AuditLog {
+  id              String        @id @default(uuid())
+  userId          String
+  userName        String
+  role            UserRole
+  action          String
+  targetChildId   String?
+  targetChildName String?
+  ipAddress       String
+  details         String
+  status          String        @default("success") // success, warning, denied
+  timestamp       DateTime      @default(now())
+
+  user            User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([action])
+  @@index([timestamp])
+}
+
+model RetentionPolicy {
+  id                    String    @id @default(uuid())
+  entityType            String    @unique // AuditLogs, TransientTelemetry, LocationHistory
+  retentionDays         Int       @default(30)
+  autoPurgeEnabled      Boolean   @default(true)
+  lastPurgedAt          DateTime?
+  updatedAt             DateTime  @updatedAt
+}
+
+// Educational Content Models
+model EducationalCategory {
+  id              String                @id @default(uuid())
+  slug            String                @unique
+  name            String
+  description     String
+  colorHex        String
+  iconName        String
+  articles        EducationalArticle[]
+
+  @@index([slug])
+}
+
+model EducationalArticle {
+  id              String                @id @default(uuid())
+  slug            String                @unique
+  categoryId      String
+  title           String
+  summary         String
+  contentMarkdown String
+  readTime        String
+  authorName      String
+  viewsCount      Int                   @default(0)
+  likesCount      Int                   @default(0)
+  tags            String[]
+  publishedAt     DateTime              @default(now())
+
+  category        EducationalCategory   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+  @@index([slug])
+}
+
+model QuizQuestion {
+  id              String        @id @default(uuid())
+  category        String
+  questionText    String
+  options         String[]
+  correctIndex    Int
+  explanation     String
+  createdAt       DateTime      @default(now())
+
+  @@index([category])
+}
+
+model QuizResult {
+  id              String        @id @default(uuid())
+  childId         String
+  score           Int
+  totalQuestions  Int
+  percentage      Float
+  completedAt     DateTime      @default(now())
+
+  child           Child         @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@index([childId])
+}

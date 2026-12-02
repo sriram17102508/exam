@@ -1,0 +1,4929 @@
+{
+  "version": 1,
+  "lastUpdated": "2026-12-02T05:00:48.937Z",
+  "users": [
+    {
+      "id": "usr-student",
+      "name": "Leo Jenkins",
+      "email": "leo.jenkins@studycenter.safe",
+      "loginId": "leo822",
+      "role": "user",
+      "avatarUrl": "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
+      "phone": "+1 (555) 234-5678",
+      "is2FAEnabled": true,
+      "createdAt": "2026-10-15T08:30:00Z",
+      "lastLogin": "2026-11-25T09:15:00Z",
+      "disclaimerAccepted": true,
+      "disclaimerAcceptedAt": "2026-10-15T08:32:00Z",
+      "disclaimerVersion": "2.4.0"
+    },
+    {
+      "id": "usr-admin",
+      "name": "Dr. Sarah Jenkins",
+      "email": "sarah.jenkins@studycenter.safe",
+      "loginId": "82208",
+      "role": "admin",
+      "avatarUrl": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+      "phone": "+1 (555) 890-1234",
+      "is2FAEnabled": true,
+      "createdAt": "2026-09-01T10:00:00Z",
+      "lastLogin": "2026-12-02T05:00:48.937Z",
+      "disclaimerAccepted": true,
+      "disclaimerAcceptedAt": "2026-09-01T10:02:00Z",
+      "disclaimerVersion": "2.4.0"
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acc-01",
+      "userId": "usr-student",
+      "name": "Leo Jenkins",
+      "email": "leo.jenkins@studycenter.safe",
+      "avatarUrl": "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
+      "gradeOrTargetExam": "Civil Services / UPSC CSE 2026",
+      "schoolOrCenter": "StudyCenter Model Learning Institute",
+      "role": "user",
+      "connectionStatus": "online",
+      "lastActive": "Just now",
+      "lastLogin": "2026-11-25T09:15:00Z",
+      "registeredDevices": 1,
+      "completedTopicsCount": 4,
+      "testsAttemptedCount": 3,
+      "averageScorePercentage": 78.5,
+      "cameraStatus": "granted",
+      "micStatus": "granted",
+      "locationStatus": "granted",
+      "liveSessionConsent": "granted",
+      "recordingConsent": "granted",
+      "currentLocation": {
+        "latitude": 37.7749,
+        "longitude": -122.4194,
+        "address": "Oakwood Elementary School - Library Safe Zone",
+        "isGps": true,
+        "lastUpdated": "Just now"
+      }
+    },
+    {
+      "id": "acc-02",
+      "userId": "usr-maya",
+      "name": "Maya Jenkins",
+      "email": "maya.jenkins@studycenter.safe",
+      "avatarUrl": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
+      "gradeOrTargetExam": "State PSC / SSC CGL Combined",
+      "schoolOrCenter": "Lincoln Preparatory Academy",
+      "role": "user",
+      "connectionStatus": "online",
+      "lastActive": "12 mins ago",
+      "lastLogin": "2026-11-24T18:00:00Z",
+      "registeredDevices": 1,
+      "completedTopicsCount": 6,
+      "testsAttemptedCount": 4,
+      "averageScorePercentage": 84,
+      "cameraStatus": "pending",
+      "micStatus": "pending",
+      "locationStatus": "granted",
+      "liveSessionConsent": "granted",
+      "recordingConsent": "pending",
+      "currentLocation": {
+        "latitude": 37.7833,
+        "longitude": -122.4167,
+        "address": "Lincoln Prep Study Hall",
+        "isGps": true,
+        "lastUpdated": "12 mins ago"
+      }
+    },
+    {
+      "id": "acc-03",
+      "userId": "usr-ethan",
+      "name": "Ethan Davis",
+      "email": "ethan.davis@studycenter.safe",
+      "avatarUrl": "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=150&auto=format&fit=crop&q=80",
+      "gradeOrTargetExam": "NDA / CDS Defense Services Exam",
+      "schoolOrCenter": "Oakridge High School",
+      "role": "user",
+      "connectionStatus": "idle",
+      "lastActive": "45 mins ago",
+      "lastLogin": "2026-11-24T14:30:00Z",
+      "registeredDevices": 1,
+      "completedTopicsCount": 2,
+      "testsAttemptedCount": 1,
+      "averageScorePercentage": 62,
+      "cameraStatus": "not_requested",
+      "micStatus": "not_requested",
+      "locationStatus": "granted",
+      "liveSessionConsent": "pending",
+      "recordingConsent": "not_requested",
+      "currentLocation": {
+        "latitude": 37.7691,
+        "longitude": -122.4467,
+        "address": "Community Library, Room 3",
+        "isGps": false,
+        "lastUpdated": "45 mins ago"
+      }
+    },
+    {
+      "id": "acc-04",
+      "userId": "usr-sophia",
+      "name": "Sophia Martinez",
+      "email": "sophia.martinez@studycenter.safe",
+      "avatarUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80",
+      "gradeOrTargetExam": "Banking / IBPS PO Examination",
+      "schoolOrCenter": "Westside High School",
+      "role": "user",
+      "connectionStatus": "offline",
+      "lastActive": "3 hours ago",
+      "lastLogin": "2026-11-23T16:00:00Z",
+      "registeredDevices": 1,
+      "completedTopicsCount": 5,
+      "testsAttemptedCount": 2,
+      "averageScorePercentage": 71,
+      "cameraStatus": "revoked",
+      "micStatus": "revoked",
+      "locationStatus": "granted",
+      "liveSessionConsent": "revoked",
+      "recordingConsent": "revoked",
+      "currentLocation": {
+        "latitude": 37.7558,
+        "longitude": -122.4449,
+        "address": "Home Study Room, Twin Peaks",
+        "isGps": true,
+        "lastUpdated": "3 hours ago"
+      }
+    }
+  ],
+  "devices": [
+    {
+      "id": "dev-01",
+      "childId": "acc-01",
+      "childName": "Leo Jenkins",
+      "deviceName": "Leo's Learning Tablet",
+      "model": "Apple iPad Pro 11-inch (M2)",
+      "os": "iPadOS 17.5",
+      "browser": "Mobile Safari 17.5",
+      "ipAddress": "192.168.1.104",
+      "status": "connected",
+      "cameraPermission": "granted",
+      "micPermission": "granted",
+      "locationPermission": "granted",
+      "lastSync": "Just now"
+    },
+    {
+      "id": "dev-02",
+      "childId": "acc-02",
+      "childName": "Maya Jenkins",
+      "deviceName": "Maya's Chromebook",
+      "model": "Acer Chromebook Spin 713",
+      "os": "ChromeOS 124.0",
+      "browser": "Chrome 124.0",
+      "ipAddress": "192.168.1.115",
+      "status": "connected",
+      "cameraPermission": "prompt",
+      "micPermission": "prompt",
+      "locationPermission": "granted",
+      "lastSync": "12 mins ago"
+    },
+    {
+      "id": "dev-03",
+      "childId": "acc-03",
+      "childName": "Ethan Davis",
+      "deviceName": "Ethan's Study Tab",
+      "model": "Samsung Galaxy Tab S9",
+      "os": "Android 14",
+      "browser": "Chrome Mobile 124.0",
+      "ipAddress": "192.168.1.140",
+      "status": "connected",
+      "cameraPermission": "prompt",
+      "micPermission": "prompt",
+      "locationPermission": "granted",
+      "lastSync": "45 mins ago"
+    },
+    {
+      "id": "dev-04",
+      "childId": "acc-04",
+      "childName": "Sophia Martinez",
+      "deviceName": "Sophia's Laptop",
+      "model": "Microsoft Surface Laptop Go",
+      "os": "Windows 11 Home",
+      "browser": "Edge 124.0",
+      "ipAddress": "192.168.1.180",
+      "status": "disconnected",
+      "cameraPermission": "denied",
+      "micPermission": "denied",
+      "locationPermission": "granted",
+      "lastSync": "3 hours ago"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "sub-polity",
+      "slug": "indian-polity",
+      "name": "Indian Polity & Governance",
+      "code": "POL-101",
+      "iconName": "Scale",
+      "color": "#2563EB",
+      "description": "Constitution of India, Fundamental Rights, Directive Principles, Parliamentary system, Judiciary, and Federal structure.",
+      "topicsCount": 6,
+      "materialsCount": 12,
+      "targetExam": "UPSC / State PSC / SSC / Judiciary",
+      "isPublished": true,
+      "relatedMockTestIds": [
+        "mock-100-full",
+        "mock-polity-50"
+      ],
+      "topics": [
+        {
+          "id": "top-pol-1",
+          "subjectId": "sub-polity",
+          "title": "Historical Background & Making of the Constitution",
+          "description": "Regulating Acts, Government of India Act 1935, Constituent Assembly, Drafting Committee, and Preamble philosophy.",
+          "order": 1,
+          "completed": true,
+          "estimatedMinutes": 60,
+          "practiceQuestionCount": 15,
+          "materials": [
+            {
+              "id": "mat-pol-1",
+              "title": "Constituent Assembly Debates & Timeline Notes",
+              "type": "pdf",
+              "fileUrl": "/materials/polity/constituent-assembly-notes.pdf",
+              "description": "Detailed chronological overview of committee milestones and constitutional evolution.",
+              "readTimeOrDuration": "25 min read",
+              "sizeMb": 2.4
+            },
+            {
+              "id": "mat-pol-2",
+              "title": "Preamble Keywords & Supreme Court Interpretations",
+              "type": "document",
+              "fileUrl": "/materials/polity/preamble-breakdown.pdf",
+              "description": "Analysis of Sovereign, Socialist, Secular, Democratic, Republic, Justice, Liberty, Equality, Fraternity.",
+              "readTimeOrDuration": "20 min read",
+              "sizeMb": 1.8
+            }
+          ]
+        },
+        {
+          "id": "top-pol-2",
+          "subjectId": "sub-polity",
+          "title": "Fundamental Rights (Articles 12–35)",
+          "description": "Six fundamental freedoms, reasonable restrictions, Article 21 expansive scope, and Constitutional Remedies (Article 32).",
+          "order": 2,
+          "completed": true,
+          "estimatedMinutes": 90,
+          "practiceQuestionCount": 25,
+          "materials": [
+            {
+              "id": "mat-pol-3",
+              "title": "Landmark Writs & Judicial Pronouncements",
+              "type": "pdf",
+              "fileUrl": "/materials/polity/fundamental-rights-writs.pdf",
+              "description": "Habeas Corpus, Mandamus, Prohibition, Certiorari, and Quo-Warranto comparative charts.",
+              "readTimeOrDuration": "35 min read",
+              "sizeMb": 3.1
+            }
+          ]
+        },
+        {
+          "id": "top-pol-3",
+          "subjectId": "sub-polity",
+          "title": "Directive Principles & Fundamental Duties",
+          "description": "Part IV and Part IV-A: Socialist, Gandhian, Liberal-Intellectual principles and 11 fundamental citizen duties.",
+          "order": 3,
+          "completed": false,
+          "estimatedMinutes": 45,
+          "practiceQuestionCount": 12,
+          "materials": [
+            {
+              "id": "mat-pol-4",
+              "title": "DPSP vs Fundamental Rights Harmonization (Minerva Mills)",
+              "type": "document",
+              "fileUrl": "/materials/polity/dpsp-summary.pdf",
+              "description": "Constitutional balance between individual liberty and socio-economic justice.",
+              "readTimeOrDuration": "18 min read",
+              "sizeMb": 1.5
+            }
+          ]
+        },
+        {
+          "id": "top-pol-4",
+          "subjectId": "sub-polity",
+          "title": "Union Executive: President, Prime Minister & Council",
+          "description": "Electoral college, executive powers, ordinance making (Art 123), pardon powers (Art 72), and Cabinet secretariat.",
+          "order": 4,
+          "completed": false,
+          "estimatedMinutes": 75,
+          "practiceQuestionCount": 18,
+          "materials": [
+            {
+              "id": "mat-pol-5",
+              "title": "Presidential Powers & Discretionary Jurisdictions",
+              "type": "pdf",
+              "fileUrl": "/materials/polity/union-executive-guide.pdf",
+              "description": "Complete comparative summary of President vs Governor powers.",
+              "readTimeOrDuration": "30 min read",
+              "sizeMb": 2.8
+            }
+          ]
+        },
+        {
+          "id": "top-pol-5",
+          "subjectId": "sub-polity",
+          "title": "Union Parliament & Legislative Procedures",
+          "description": "Lok Sabha, Rajya Sabha, money bills, financial bills, joint sittings, parliamentary committees, and privileges.",
+          "order": 5,
+          "completed": false,
+          "estimatedMinutes": 90,
+          "practiceQuestionCount": 22,
+          "materials": [
+            {
+              "id": "mat-pol-6",
+              "title": "Legislative Workflow & Parliamentary Motions Matrix",
+              "type": "pdf",
+              "fileUrl": "/materials/polity/parliamentary-workflow.pdf",
+              "description": "Adjournment motion, No-Confidence, Calling Attention, Censure motion rules.",
+              "readTimeOrDuration": "30 min read",
+              "sizeMb": 2.2
+            }
+          ]
+        },
+        {
+          "id": "top-pol-6",
+          "subjectId": "sub-polity",
+          "title": "Independent Judiciary: Supreme Court & High Courts",
+          "description": "Original, appellate, advisory jurisdictions, judicial review, collegium system, and basic structure doctrine.",
+          "order": 6,
+          "completed": false,
+          "estimatedMinutes": 80,
+          "practiceQuestionCount": 20,
+          "materials": [
+            {
+              "id": "mat-pol-7",
+              "title": "Basic Structure Doctrine from Kesavananda Bharati to Present",
+              "type": "document",
+              "fileUrl": "/materials/polity/judiciary-basic-structure.pdf",
+              "description": "Evolution of constitutional limits on Parliament's amending powers.",
+              "readTimeOrDuration": "25 min read",
+              "sizeMb": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sub-history",
+      "slug": "indian-history",
+      "name": "Indian & World History",
+      "code": "HIS-102",
+      "iconName": "Hourglass",
+      "color": "#7C3AED",
+      "description": "Ancient civilizations, Medieval empires, Modern Indian freedom struggle, and major World historical revolutions.",
+      "topicsCount": 5,
+      "materialsCount": 10,
+      "targetExam": "UPSC / State PSC / SSC / NDA / CDS",
+      "isPublished": true,
+      "relatedMockTestIds": [
+        "mock-100-full"
+      ],
+      "topics": [
+        {
+          "id": "top-his-1",
+          "subjectId": "sub-history",
+          "title": "Indus Valley Civilization & Vedic Age",
+          "description": "Town planning, granaries, seals, trade networks, Early vs Later Vedic society, literature, and philosophy.",
+          "order": 1,
+          "completed": true,
+          "estimatedMinutes": 60,
+          "practiceQuestionCount": 15,
+          "materials": [
+            {
+              "id": "mat-his-1",
+              "title": "Harappan Sites, Archaeological Findings & Artifacts",
+              "type": "pdf",
+              "fileUrl": "/materials/history/indus-valley-guide.pdf",
+              "description": "Detailed maps of Mohenjo-Daro, Harappa, Lothal, Dholavira, Rakhigarhi.",
+              "readTimeOrDuration": "22 min read",
+              "sizeMb": 3.5
+            }
+          ]
+        },
+        {
+          "id": "top-his-2",
+          "subjectId": "sub-history",
+          "title": "Mauryan & Gupta Golden Age",
+          "description": "Chandragupta, Ashokan Edicts and Dhamma, administrative apparatus, Samudragupta, Kalidasa, Aryabhata innovations.",
+          "order": 2,
+          "completed": false,
+          "estimatedMinutes": 70,
+          "practiceQuestionCount": 20,
+          "materials": [
+            {
+              "id": "mat-his-2",
+              "title": "Ashokan Rock Edicts & Administrative Classifications",
+              "type": "pdf",
+              "fileUrl": "/materials/history/mauryan-gupta-notes.pdf",
+              "description": "14 Major Rock Edicts, Pillar Edicts, and administrative offices.",
+              "readTimeOrDuration": "28 min read",
+              "sizeMb": 2.9
+            }
+          ]
+        },
+        {
+          "id": "top-his-3",
+          "subjectId": "sub-history",
+          "title": "Medieval Dynasties & Delhi Sultanate to Mughals",
+          "description": "Chola naval empire, Iltutmish, Alauddin Khalji reforms, Akbar's Din-i-Ilahi, Mansabdari, and revenue systems.",
+          "order": 3,
+          "completed": false,
+          "estimatedMinutes": 85,
+          "practiceQuestionCount": 25,
+          "materials": [
+            {
+              "id": "mat-his-3",
+              "title": "Medieval Architecture & Revenue Systems (Zabt and Dahsala)",
+              "type": "document",
+              "fileUrl": "/materials/history/medieval-india-handbook.pdf",
+              "description": "Architectural synthesis, agrarian economy, and military administration.",
+              "readTimeOrDuration": "32 min read",
+              "sizeMb": 3.2
+            }
+          ]
+        },
+        {
+          "id": "top-his-4",
+          "subjectId": "sub-history",
+          "title": "British Colonial Expansion & 1857 Revolt",
+          "description": "Battle of Plassey, Buxar, Subsidiary Alliance, Doctrine of Lapse, Causes, nature, and consequences of 1857.",
+          "order": 4,
+          "completed": false,
+          "estimatedMinutes": 75,
+          "practiceQuestionCount": 18,
+          "materials": [
+            {
+              "id": "mat-his-4",
+              "title": "Drain of Wealth Theory & Socio-Religious Reform Movements",
+              "type": "pdf",
+              "fileUrl": "/materials/history/modern-history-foundations.pdf",
+              "description": "Raja Ram Mohan Roy, Ishwar Chandra Vidyasagar, Jyotirao Phule, and economic critique.",
+              "readTimeOrDuration": "26 min read",
+              "sizeMb": 2.1
+            }
+          ]
+        },
+        {
+          "id": "top-his-5",
+          "subjectId": "sub-history",
+          "title": "Indian National Movement (1885–1947)",
+          "description": "Moderates, Extremists, Swadeshi Movement, Non-Cooperation, Civil Disobedience, Quit India, and Partition.",
+          "order": 5,
+          "completed": false,
+          "estimatedMinutes": 110,
+          "practiceQuestionCount": 30,
+          "materials": [
+            {
+              "id": "mat-his-5",
+              "title": "Gandhian Phases, Round Table Conferences & Freedom Chronology",
+              "type": "pdf",
+              "fileUrl": "/materials/history/freedom-struggle-mastery.pdf",
+              "description": "Complete chronological master notes from INC formation to August 15, 1947.",
+              "readTimeOrDuration": "40 min read",
+              "sizeMb": 4.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sub-geography",
+      "slug": "geography-environment",
+      "name": "Geography & Environment",
+      "code": "GEO-103",
+      "iconName": "Globe",
+      "color": "#059669",
+      "description": "Physical geography, Indian physiography, river systems, climate patterns, biogeography, ecology, and climate change.",
+      "topicsCount": 5,
+      "materialsCount": 9,
+      "targetExam": "UPSC / State PSC / SSC / Forest Service",
+      "isPublished": true,
+      "relatedMockTestIds": [
+        "mock-100-full"
+      ],
+      "topics": [
+        {
+          "id": "top-geo-1",
+          "subjectId": "sub-geography",
+          "title": "Physical Geography: Earth Structure & Plate Tectonics",
+          "description": "Crust, Mantle, Core, continental drift, plate boundaries, earthquakes, volcanism, and geomorphic landforms.",
+          "order": 1,
+          "completed": true,
+          "estimatedMinutes": 65,
+          "practiceQuestionCount": 16,
+          "materials": [
+            {
+              "id": "mat-geo-1",
+              "title": "Plate Boundaries, Fault Lines & Seismic Zones",
+              "type": "pdf",
+              "fileUrl": "/materials/geo/plate-tectonics.pdf",
+              "description": "Divergent, convergent, and transform boundaries with global map plots.",
+              "readTimeOrDuration": "25 min read",
+              "sizeMb": 3.4
+            }
+          ]
+        },
+        {
+          "id": "top-geo-2",
+          "subjectId": "sub-geography",
+          "title": "Physiographic Divisions of India",
+          "description": "Himalayas, Indo-Gangetic Plains, Peninsular Plateau, Coastal Plains, Thar Desert, and Islands.",
+          "order": 2,
+          "completed": false,
+          "estimatedMinutes": 80,
+          "practiceQuestionCount": 20,
+          "materials": [
+            {
+              "id": "mat-geo-2",
+              "title": "Himalayan Ranges, Mountain Passes & Glaciers",
+              "type": "pdf",
+              "fileUrl": "/materials/geo/indian-physiography.pdf",
+              "description": "Zoji La, Rohtang, Nathu La, Lipulekh, Siachen, and peninsular highlands.",
+              "readTimeOrDuration": "30 min read",
+              "sizeMb": 3.8
+            }
+          ]
+        },
+        {
+          "id": "top-geo-3",
+          "subjectId": "sub-geography",
+          "title": "Drainage Systems of India (Himalayan & Peninsular Rivers)",
+          "description": "Indus, Ganga, Brahmaputra basins, Godavari, Krishna, Cauvery, Narmada, Tapti, and major river valley projects.",
+          "order": 3,
+          "completed": false,
+          "estimatedMinutes": 90,
+          "practiceQuestionCount": 25,
+          "materials": [
+            {
+              "id": "mat-geo-3",
+              "title": "River Tributaries, Confluences & Multipurpose Dams",
+              "type": "document",
+              "fileUrl": "/materials/geo/river-systems-map.pdf",
+              "description": "Panch Prayag confluences, left vs right bank tributaries.",
+              "readTimeOrDuration": "35 min read",
+              "sizeMb": 2.9
+            }
+          ]
+        },
+        {
+          "id": "top-geo-4",
+          "subjectId": "sub-geography",
+          "title": "Indian Monsoons, Climate & Soil Types",
+          "description": "ITCZ mechanism, El Niño / La Niña, Western Disturbances, Alluvial, Black (Regur), Red, Laterite soils.",
+          "order": 4,
+          "completed": false,
+          "estimatedMinutes": 70,
+          "practiceQuestionCount": 18,
+          "materials": [
+            {
+              "id": "mat-geo-4",
+              "title": "Monsoon Dynamics, Jet Streams & Soil Classification",
+              "type": "pdf",
+              "fileUrl": "/materials/geo/monsoon-soils.pdf",
+              "description": "Southwest and Northeast monsoon cycles and agricultural suitability.",
+              "readTimeOrDuration": "25 min read",
+              "sizeMb": 2.6
+            }
+          ]
+        },
+        {
+          "id": "top-geo-5",
+          "subjectId": "sub-geography",
+          "title": "Ecology, Biodiversity Hotspots & Protected Areas",
+          "description": "Trophic levels, Western Ghats, Eastern Himalayas, National Parks, Wildlife Sanctuaries, Ramsar Wetlands.",
+          "order": 5,
+          "completed": false,
+          "estimatedMinutes": 85,
+          "practiceQuestionCount": 22,
+          "materials": [
+            {
+              "id": "mat-geo-5",
+              "title": "Ramsar Sites in India & Tiger Reserves Inventory",
+              "type": "pdf",
+              "fileUrl": "/materials/geo/ecology-biodiversity.pdf",
+              "description": "Project Tiger, Project Elephant, Biosphere Reserves under UNESCO MAB.",
+              "readTimeOrDuration": "30 min read",
+              "sizeMb": 3.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sub-science",
+      "slug": "general-science",
+      "name": "General Science & Technology",
+      "code": "SCI-104",
+      "iconName": "Atom",
+      "color": "#0891B2",
+      "description": "Physics fundamentals, Chemistry in daily life, Human physiology, Space programs, Biotechnology, and IT.",
+      "topicsCount": 4,
+      "materialsCount": 8,
+      "targetExam": "UPSC / SSC CGL / State PSC / Railway",
+      "isPublished": true,
+      "relatedMockTestIds": [
+        "mock-100-full"
+      ],
+      "topics": [
+        {
+          "id": "top-sci-1",
+          "subjectId": "sub-science",
+          "title": "Physics: Mechanics, Optics & Thermodynamics",
+          "description": "Newton's laws, work-energy theorem, light reflection, refraction, lenses, heat transfer, and electromagnetic spectrum.",
+          "order": 1,
+          "completed": true,
+          "estimatedMinutes": 65,
+          "practiceQuestionCount": 16,
+          "materials": [
+            {
+              "id": "mat-sci-1",
+              "title": "Applied Physics Principles & Daily Phenomena",
+              "type": "pdf",
+              "fileUrl": "/materials/science/physics-applied.pdf",
+              "description": "Mirage formation, rainbow optics, total internal reflection, Doppler effect.",
+              "readTimeOrDuration": "24 min read",
+              "sizeMb": 2.5
+            }
+          ]
+        },
+        {
+          "id": "top-sci-2",
+          "subjectId": "sub-science",
+          "title": "Chemistry: Periodic Table, Acids, Bases & Polymers",
+          "description": "Atomic structure, chemical bonding, pH scale, metals and metallurgy, organic carbon compounds, green chemistry.",
+          "order": 2,
+          "completed": false,
+          "estimatedMinutes": 60,
+          "practiceQuestionCount": 15,
+          "materials": [
+            {
+              "id": "mat-sci-2",
+              "title": "Common Chemical Compounds & Industrial Uses",
+              "type": "document",
+              "fileUrl": "/materials/science/chemistry-handbook.pdf",
+              "description": "Baking soda, washing soda, Plaster of Paris, bleaching powder formulas.",
+              "readTimeOrDuration": "20 min read",
+              "sizeMb": 1.9
+            }
+          ]
+        },
+        {
+          "id": "top-sci-3",
+          "subjectId": "sub-science",
+          "title": "Biology: Human Nutrition, Diseases & Genetics",
+          "description": "Digestive, circulatory, nervous systems, vitamins and deficiency disorders, bacterial vs viral infections, DNA and RNA.",
+          "order": 3,
+          "completed": false,
+          "estimatedMinutes": 80,
+          "practiceQuestionCount": 22,
+          "materials": [
+            {
+              "id": "mat-sci-3",
+              "title": "Human Organ Systems & Vaccine Immunization Charts",
+              "type": "pdf",
+              "fileUrl": "/materials/science/human-biology.pdf",
+              "description": "Communicable vs non-communicable diseases and nutritional biochemistry.",
+              "readTimeOrDuration": "30 min read",
+              "sizeMb": 3.3
+            }
+          ]
+        },
+        {
+          "id": "top-sci-4",
+          "subjectId": "sub-science",
+          "title": "Indian Space Program (ISRO) & Defense Technology",
+          "description": "PSLV, GSLV, Chandrayaan, Gaganyaan, Aditya-L1, missiles, nuclear program, AI, and semiconductor mission.",
+          "order": 4,
+          "completed": false,
+          "estimatedMinutes": 70,
+          "practiceQuestionCount": 18,
+          "materials": [
+            {
+              "id": "mat-sci-4",
+              "title": "ISRO Missions & DRDO Missile Systems Compendium",
+              "type": "pdf",
+              "fileUrl": "/materials/science/isro-defense.pdf",
+              "description": "Agni, Prithvi, BrahMos, Akash, LVM3 rocket configurations and achievements.",
+              "readTimeOrDuration": "28 min read",
+              "sizeMb": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sub-aptitude",
+      "slug": "quantitative-aptitude",
+      "name": "Quantitative Aptitude & Reasoning",
+      "code": "APT-105",
+      "iconName": "Calculator",
+      "color": "#D97706",
+      "description": "Arithmetic, algebra, data interpretation, logical deduction, syllogisms, and analytical problem-solving.",
+      "topicsCount": 4,
+      "materialsCount": 7,
+      "targetExam": "SSC CGL / Banking / CSAT / Railway",
+      "isPublished": true,
+      "relatedMockTestIds": [
+        "mock-100-full"
+      ],
+      "topics": [
+        {
+          "id": "top-apt-1",
+          "subjectId": "sub-aptitude",
+          "title": "Number Systems, HCF, LCM & Percentages",
+          "description": "Divisibility rules, unit digits, remainder theorem, percentage conversions, profit, loss, and discount formulas.",
+          "order": 1,
+          "completed": true,
+          "estimatedMinutes": 75,
+          "practiceQuestionCount": 20,
+          "materials": [
+            {
+              "id": "mat-apt-1",
+              "title": "Speed Math Short-Cuts & Remainder Theorems",
+              "type": "pdf",
+              "fileUrl": "/materials/aptitude/speed-math.pdf",
+              "description": "Vedic arithmetic mental math techniques and fractions to percentages table.",
+              "readTimeOrDuration": "25 min read",
+              "sizeMb": 2.1
+            }
+          ]
+        },
+        {
+          "id": "top-apt-2",
+          "subjectId": "sub-aptitude",
+          "title": "Time, Speed, Distance & Work Equations",
+          "description": "Relative speed, trains, boats and streams, pipes and cisterns, efficiency ratios, and alternating work problems.",
+          "order": 2,
+          "completed": false,
+          "estimatedMinutes": 80,
+          "practiceQuestionCount": 22,
+          "materials": [
+            {
+              "id": "mat-apt-2",
+              "title": "Unitary Method & Relative Speed Problem Matrix",
+              "type": "document",
+              "fileUrl": "/materials/aptitude/time-work-distance.pdf",
+              "description": "Master formula sheet for relative velocity and circular track problems.",
+              "readTimeOrDuration": "30 min read",
+              "sizeMb": 1.8
+            }
+          ]
+        },
+        {
+          "id": "top-apt-3",
+          "subjectId": "sub-aptitude",
+          "title": "Logical Syllogisms & Seating Arrangements",
+          "description": "Venn diagram deductions, linear, circular, and multi-variable parallel row seating arrangements.",
+          "order": 3,
+          "completed": false,
+          "estimatedMinutes": 70,
+          "practiceQuestionCount": 18,
+          "materials": [
+            {
+              "id": "mat-apt-3",
+              "title": "Syllogism Rules (Some, All, No, Only A Few)",
+              "type": "pdf",
+              "fileUrl": "/materials/aptitude/reasoning-syllogisms.pdf",
+              "description": "Modern banking syllogism logic and possibility cases.",
+              "readTimeOrDuration": "25 min read",
+              "sizeMb": 2
+            }
+          ]
+        },
+        {
+          "id": "top-apt-4",
+          "subjectId": "sub-aptitude",
+          "title": "Data Interpretation: Tables, Bar Charts & Pie Charts",
+          "description": "Calculating growth percentages, weighted averages, and multi-chart comparative trend analysis.",
+          "order": 4,
+          "completed": false,
+          "estimatedMinutes": 65,
+          "practiceQuestionCount": 15,
+          "materials": [
+            {
+              "id": "mat-apt-4",
+              "title": "DI Calculation Shortcuts & Ratio Comparisons",
+              "type": "pdf",
+              "fileUrl": "/materials/aptitude/data-interpretation.pdf",
+              "description": "Techniques for rapid approximation without lengthy pen-paper divisions.",
+              "readTimeOrDuration": "20 min read",
+              "sizeMb": 2.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sub-english",
+      "slug": "english-language",
+      "name": "English Language & Comprehension",
+      "code": "ENG-106",
+      "iconName": "BookOpen",
+      "color": "#E11D48",
+      "description": "Grammar rules, vocabulary, reading comprehension passages, sentence correction, idioms, and cloze tests.",
+      "topicsCount": 4,
+      "materialsCount": 6,
+      "targetExam": "SSC CGL / Banking / CDS / UPSC CSAT",
+      "isPublished": true,
+      "relatedMockTestIds": [
+        "mock-100-full"
+      ],
+      "topics": [
+        {
+          "id": "top-eng-1",
+          "subjectId": "sub-english",
+          "title": "100 Golden Rules of English Grammar",
+          "description": "Subject-verb agreement, pronoun antecedent rules, parallel structure, conditional clauses, and tense sequences.",
+          "order": 1,
+          "completed": false,
+          "estimatedMinutes": 80,
+          "practiceQuestionCount": 25,
+          "materials": [
+            {
+              "id": "mat-eng-1",
+              "title": "Golden Grammar Rules & Common Error Traps",
+              "type": "pdf",
+              "fileUrl": "/materials/english/grammar-golden-rules.pdf",
+              "description": "Exam-tested rules with right vs wrong example sentences.",
+              "readTimeOrDuration": "35 min read",
+              "sizeMb": 2.2
+            }
+          ]
+        },
+        {
+          "id": "top-eng-2",
+          "subjectId": "sub-english",
+          "title": "High-Frequency Root Words & Idioms",
+          "description": "Greco-Latin prefixes, suffixes, root word families, phrasal verbs, and one-word substitutions.",
+          "order": 2,
+          "completed": false,
+          "estimatedMinutes": 60,
+          "practiceQuestionCount": 20,
+          "materials": [
+            {
+              "id": "mat-eng-2",
+              "title": "500 High-Frequency Root Words & Etymology Guide",
+              "type": "pdf",
+              "fileUrl": "/materials/english/root-words-vocabulary.pdf",
+              "description": "Accelerated vocabulary memorization technique.",
+              "readTimeOrDuration": "25 min read",
+              "sizeMb": 2.5
+            }
+          ]
+        },
+        {
+          "id": "top-eng-3",
+          "subjectId": "sub-english",
+          "title": "Reading Comprehension Strategy",
+          "description": "Identifying central theme, author's tone, inferential questions, and critical reasoning deductions.",
+          "order": 3,
+          "completed": false,
+          "estimatedMinutes": 65,
+          "practiceQuestionCount": 15,
+          "materials": [
+            {
+              "id": "mat-eng-3",
+              "title": "Editorial Reading & Inference Techniques",
+              "type": "document",
+              "fileUrl": "/materials/english/reading-comprehension.pdf",
+              "description": "How to read 800-word passages effectively under time pressure.",
+              "readTimeOrDuration": "22 min read",
+              "sizeMb": 1.7
+            }
+          ]
+        },
+        {
+          "id": "top-eng-4",
+          "subjectId": "sub-english",
+          "title": "Sentence Rearrangement (Para Jumbles)",
+          "description": "Finding opening sentences, transition connectors, chronological pointers, and conclusive remarks.",
+          "order": 4,
+          "completed": false,
+          "estimatedMinutes": 50,
+          "practiceQuestionCount": 15,
+          "materials": [
+            {
+              "id": "mat-eng-4",
+              "title": "Para Jumble Mandatory Pairs Strategy",
+              "type": "pdf",
+              "fileUrl": "/materials/english/para-jumbles-tricks.pdf",
+              "description": "Identify noun-pronoun links to solve 5-sentence jumbles in under 90 seconds.",
+              "readTimeOrDuration": "20 min read",
+              "sizeMb": 1.9
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "mockTests": [
+    {
+      "id": "mock-100-full",
+      "title": "All India General Studies Mock Examination 2026",
+      "code": "GS-FULL-100",
+      "description": "Comprehensive 100-question full-length practice examination covering Polity, Modern History, Geography, Environment, General Science, and Aptitude.",
+      "targetExam": "UPSC Civil Services / State PSC / SSC CGL Combined Examination",
+      "totalQuestions": 100,
+      "totalMarks": 100,
+      "durationMinutes": 90,
+      "marksPerQuestion": 1,
+      "negativeMarking": 0.25,
+      "isPublished": true,
+      "status": "published",
+      "createdAt": "2026-11-20T10:00:00Z",
+      "questions": [
+        {
+          "id": "mq-1",
+          "questionNumber": 1,
+          "subject": "Indian Polity",
+          "questionText": "Which Article of the Indian Constitution empowers the President to promulgate Ordinances during the recess of Parliament?",
+          "options": [
+            "Article 110",
+            "Article 123",
+            "Article 143",
+            "Article 72"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Article 123 grants the President the power to promulgate ordinances when either House of Parliament is not in session."
+        },
+        {
+          "id": "mq-2",
+          "questionNumber": 2,
+          "subject": "Indian Polity",
+          "questionText": "The concept of 'Judicial Review' in India is fundamentally anchored in which doctrine?",
+          "options": [
+            "Basic Structure Doctrine",
+            "Doctrine of Eclipse",
+            "Doctrine of Severability",
+            "Rule of Law under Article 13"
+          ],
+          "correctIndex": 3,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Article 13 declares that laws inconsistent with Fundamental Rights are void, providing the foundational constitutional basis for Judicial Review."
+        },
+        {
+          "id": "mq-3",
+          "questionNumber": 3,
+          "subject": "Indian Polity",
+          "questionText": "A Money Bill passed by the Lok Sabha is sent to the Rajya Sabha. Within how many days must the Rajya Sabha return it?",
+          "options": [
+            "7 days",
+            "14 days",
+            "21 days",
+            "30 days"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Under Article 109, Rajya Sabha must return a Money Bill within 14 days; otherwise, it is deemed passed by both Houses."
+        },
+        {
+          "id": "mq-4",
+          "questionNumber": 4,
+          "subject": "Indian Polity",
+          "questionText": "Which writ literally translates to 'What is your authority?' and inquires into the legality of a claim to a public office?",
+          "options": [
+            "Quo-Warranto",
+            "Mandamus",
+            "Certiorari",
+            "Habeas Corpus"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The writ of Quo-Warranto is issued to prevent illegal usurpation of a public office by an unauthorized person."
+        },
+        {
+          "id": "mq-5",
+          "questionNumber": 5,
+          "subject": "Indian Polity",
+          "questionText": "The 86th Constitutional Amendment Act, 2002 inserted which Fundamental Right for free and compulsory education?",
+          "options": [
+            "Article 21A",
+            "Article 19(1)(a)",
+            "Article 45A",
+            "Article 30(2)"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Article 21A guarantees the fundamental right to free and compulsory education for children between 6 and 14 years."
+        },
+        {
+          "id": "mq-6",
+          "questionNumber": 6,
+          "subject": "Indian Polity",
+          "questionText": "Which constitutional amendment introduced the 10% reservation for Economically Weaker Sections (EWS)?",
+          "options": [
+            "101st Amendment",
+            "102nd Amendment",
+            "103rd Amendment",
+            "104th Amendment"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The 103rd Constitutional Amendment Act, 2019 provided 10% reservation for EWS in higher education and initial appointments."
+        },
+        {
+          "id": "mq-7",
+          "questionNumber": 7,
+          "subject": "Indian Polity",
+          "questionText": "Under Article 76, who is appointed by the President as the highest law officer in the Government of India?",
+          "options": [
+            "Solicitor General",
+            "Attorney General for India",
+            "Chief Justice of India",
+            "Advocate General"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Attorney General for India advises the government on legal matters and has the right of audience in all courts."
+        },
+        {
+          "id": "mq-8",
+          "questionNumber": 8,
+          "subject": "Indian Polity",
+          "questionText": "How is the Chief Election Commissioner and other Election Commissioners selected following the 2023 legislation?",
+          "options": [
+            "By a committee of PM, Leader of Opposition, and a Union Cabinet Minister",
+            "By Chief Justice of India alone",
+            "Directly by the President without consultation",
+            "By the Rajya Sabha through simple majority"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The 2023 Act mandates a 3-member Selection Committee consisting of the Prime Minister, Leader of Opposition/single largest opposition party, and a Cabinet Minister."
+        },
+        {
+          "id": "mq-9",
+          "questionNumber": 9,
+          "subject": "Indian Polity",
+          "questionText": "Which Article of the Indian Constitution mandates the separation of the Judiciary from the Executive in public services?",
+          "options": [
+            "Article 40",
+            "Article 45",
+            "Article 50",
+            "Article 51"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Article 50 of the Directive Principles directs the State to take steps to separate the judiciary from the executive in public services."
+        },
+        {
+          "id": "mq-10",
+          "questionNumber": 10,
+          "subject": "Indian Polity",
+          "questionText": "What is the minimum age prescribed for qualifying for election as the President of India?",
+          "options": [
+            "25 years",
+            "30 years",
+            "35 years",
+            "40 years"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Under Article 58, a candidate must have completed 35 years of age to be eligible for election as the President."
+        },
+        {
+          "id": "mq-11",
+          "questionNumber": 11,
+          "subject": "Indian Polity",
+          "questionText": "Which schedule of the Indian Constitution contains the Anti-Defection Law?",
+          "options": [
+            "Eighth Schedule",
+            "Ninth Schedule",
+            "Tenth Schedule",
+            "Eleventh Schedule"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Tenth Schedule, introduced by the 52nd Amendment Act in 1985, details the grounds for disqualification on defection."
+        },
+        {
+          "id": "mq-12",
+          "questionNumber": 12,
+          "subject": "Indian Polity",
+          "questionText": "Who decides disputes regarding the election of the President or Vice-President of India?",
+          "options": [
+            "Election Commission of India",
+            "Supreme Court of India",
+            "Parliamentary Committee",
+            "Attorney General"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Under Article 71, all doubts and disputes arising out of the election of President or Vice-President are inquired into and decided exclusively by the Supreme Court."
+        },
+        {
+          "id": "mq-13",
+          "questionNumber": 13,
+          "subject": "Indian Polity",
+          "questionText": "The Contingency Fund of India is placed under the disposal of which authority?",
+          "options": [
+            "Finance Minister",
+            "President of India",
+            "Comptroller and Auditor General",
+            "Speaker of Lok Sabha"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Under Article 267(1), the Contingency Fund of India is at the disposal of the President for unforeseen expenditures pending parliamentary authorization."
+        },
+        {
+          "id": "mq-14",
+          "questionNumber": 14,
+          "subject": "Indian Polity",
+          "questionText": "Which committee recommended the establishment of a three-tier Panchayati Raj system in India in 1957?",
+          "options": [
+            "Ashok Mehta Committee",
+            "Balwant Rai Mehta Committee",
+            "L.M. Singhvi Committee",
+            "Sarkaria Commission"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Balwant Rai Mehta Committee recommended the democratic decentralization model comprising Gram Panchayat, Panchayat Samiti, and Zilla Parishad."
+        },
+        {
+          "id": "mq-15",
+          "questionNumber": 15,
+          "subject": "Indian Polity",
+          "questionText": "Under Article 368, what majority is required for amending provisions related to federal structure?",
+          "options": [
+            "Simple majority",
+            "Special majority of Parliament + Ratification by half the States",
+            "Absolute majority of both Houses",
+            "Three-fourths majority of Lok Sabha"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Amendments affecting federal structures require a special majority of Parliament plus ratification by the legislatures of not less than half the States."
+        },
+        {
+          "id": "mq-16",
+          "questionNumber": 16,
+          "subject": "Indian Polity",
+          "questionText": "Who was the first Chief Justice of independent India?",
+          "options": [
+            "Justice H.J. Kania",
+            "Justice Patanjali Sastri",
+            "Justice Mehr Chand Mahajan",
+            "Justice B.K. Mukherjea"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Sir Harilal Jekisundas Kania served as the first Chief Justice of the Supreme Court of India from 1950 to 1951."
+        },
+        {
+          "id": "mq-17",
+          "questionNumber": 17,
+          "subject": "Indian Polity",
+          "questionText": "Which Constitutional Article guarantees equality before the law and equal protection of the laws?",
+          "options": [
+            "Article 14",
+            "Article 15",
+            "Article 16",
+            "Article 17"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Article 14 guarantees that the State shall not deny to any person equality before the law or the equal protection of the laws within India."
+        },
+        {
+          "id": "mq-18",
+          "questionNumber": 18,
+          "subject": "Indian Polity",
+          "questionText": "In which landmark verdict did the Supreme Court propound the 'Basic Structure Doctrine'?",
+          "options": [
+            "Golaknath Case (1967)",
+            "Kesavananda Bharati Case (1973)",
+            "Minerva Mills Case (1980)",
+            "Maneka Gandhi Case (1978)"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "A 13-judge constitutional bench ruled in Kesavananda Bharati that Parliament cannot alter the basic structure or essential framework of the Constitution."
+        },
+        {
+          "id": "mq-19",
+          "questionNumber": 19,
+          "subject": "Indian Polity",
+          "questionText": "What is the maximum permissible time interval between two sessions of Parliament?",
+          "options": [
+            "3 months",
+            "4 months",
+            "6 months",
+            "9 months"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Article 85(1) mandates that six months shall not intervene between the last sitting in one session and the date appointed for its first sitting in the next session."
+        },
+        {
+          "id": "mq-20",
+          "questionNumber": 20,
+          "subject": "Indian Polity",
+          "questionText": "The Comptroller and Auditor General (CAG) of India submits audit reports relating to Union accounts to:",
+          "options": [
+            "Prime Minister",
+            "Finance Minister",
+            "President of India",
+            "Public Accounts Committee"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Under Article 151(1), the CAG submits reports to the President, who causes them to be laid before each House of Parliament."
+        },
+        {
+          "id": "mq-21",
+          "questionNumber": 21,
+          "subject": "Indian History",
+          "questionText": "Which inscription of Emperor Ashoka explicitly mentions his spiritual remorse and sorrow following the Kalinga War?",
+          "options": [
+            "Major Rock Edict XIII",
+            "Major Rock Edict X",
+            "Rummindei Pillar Inscription",
+            "Bhabru Edict"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Major Rock Edict XIII describes the enormous bloodshed of the Kalinga War and Ashoka's profound repentance and conversion to Dhamma."
+        },
+        {
+          "id": "mq-22",
+          "questionNumber": 22,
+          "subject": "Indian History",
+          "questionText": "Who among the following was the founder of the Nanda dynasty in Magadha?",
+          "options": [
+            "Dhana Nanda",
+            "Mahapadma Nanda",
+            "Bimbisara",
+            "Ajatashatru"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Mahapadma Nanda established the powerful Nanda empire in Magadha around 345 BCE and assumed the title of Ekarat."
+        },
+        {
+          "id": "mq-23",
+          "questionNumber": 23,
+          "subject": "Indian History",
+          "questionText": "In which language were the original Buddhist canonical texts (Tripitakas) written?",
+          "options": [
+            "Sanskrit",
+            "Prakrit",
+            "Pali",
+            "Ardhamagadhi"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The early Buddhist teachings and the Tripitaka (Vinaya, Sutta, Abhidhamma) were recorded in the Pali language."
+        },
+        {
+          "id": "mq-24",
+          "questionNumber": 24,
+          "subject": "Indian History",
+          "questionText": "Who was the court physician during the reign of the Kushana ruler Kanishka I?",
+          "options": [
+            "Sushruta",
+            "Charaka",
+            "Vagbhata",
+            "Dhanvantari"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Charaka, the author of the foundational Ayurvedic text 'Charaka Samhita', was the royal physician of Kanishka."
+        },
+        {
+          "id": "mq-25",
+          "questionNumber": 25,
+          "subject": "Indian History",
+          "questionText": "Which ruler built the world-renowned Brihadisvara Temple (Rajarajesvaram) at Thanjavur?",
+          "options": [
+            "Rajendra Chola I",
+            "Rajaraja Chola I",
+            "Kulothunga Chola I",
+            "Parantaka I"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Rajaraja Chola I commissioned the Brihadisvara Temple dedicated to Lord Shiva in 1010 CE, a pinnacle of Dravidian architecture."
+        },
+        {
+          "id": "mq-26",
+          "questionNumber": 26,
+          "subject": "Indian History",
+          "questionText": "Who was the military general of Alauddin Khalji who led the historic campaigns into South India (Madurai, Warangal, Devagiri)?",
+          "options": [
+            "Zafar Khan",
+            "Ulugh Khan",
+            "Malik Kafur",
+            "Nusrat Khan"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Malik Kafur (Hazar-Dinari) commanded Alauddin Khalji's southern expeditions, bringing immense wealth to the Delhi treasury."
+        },
+        {
+          "id": "mq-27",
+          "questionNumber": 27,
+          "subject": "Indian History",
+          "questionText": "The Battle of Talikota (1565) resulted in the defeat and ruin of which mighty empire?",
+          "options": [
+            "Bahmani Sultanate",
+            "Vijayanagara Empire",
+            "Maratha Empire",
+            "Hoysala Empire"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The combined forces of the Deccan Sultanates defeated Rama Raya of Vijayanagara at Talikota (Rakkasagi-Tangadigi), leading to Hampi's destruction."
+        },
+        {
+          "id": "mq-28",
+          "questionNumber": 28,
+          "subject": "Indian History",
+          "questionText": "Which Sikh Guru compiled the original 'Adi Granth' (the primary scripture of Sikhism) in 1604?",
+          "options": [
+            "Guru Nanak Dev",
+            "Guru Arjan Dev",
+            "Guru Tegh Bahadur",
+            "Guru Gobind Singh"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Guru Arjan Dev, the fifth Sikh Guru, compiled the hymns of the preceding Gurus and saints into the Adi Granth installed at Harmandir Sahib."
+        },
+        {
+          "id": "mq-29",
+          "questionNumber": 29,
+          "subject": "Indian History",
+          "questionText": "The Permanent Settlement of Bengal (1793), fixing land revenue in perpetuity with Zamindars, was introduced by:",
+          "options": [
+            "Warren Hastings",
+            "Lord Cornwallis",
+            "Lord Wellesley",
+            "Lord William Bentinck"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Lord Cornwallis introduced the Zamindari system (Permanent Settlement) in Bengal and Bihar with advice from Sir John Shore."
+        },
+        {
+          "id": "mq-30",
+          "questionNumber": 30,
+          "subject": "Indian History",
+          "questionText": "Who was the revolutionary hero who shot British police officer John Saunders in Lahore in 1928?",
+          "options": [
+            "Chandra Shekhar Azad and Bhagat Singh",
+            "Ram Prasad Bismil",
+            "Surya Sen",
+            "Udham Singh"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Bhagat Singh, Shivaram Rajguru, and Sukhdev, guided by Azad, shot Saunders to avenge the death of Lala Lajpat Rai."
+        },
+        {
+          "id": "mq-31",
+          "questionNumber": 31,
+          "subject": "Indian History",
+          "questionText": "The Poona Pact of September 1932 was signed between Mahatma Gandhi and which prominent leader?",
+          "options": [
+            "Dr. B.R. Ambedkar",
+            "Muhammad Ali Jinnah",
+            "Subhas Chandra Bose",
+            "Jawaharlal Nehru"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Poona Pact replaced separate electorates for Depressed Classes with reserved seats within the general electorate."
+        },
+        {
+          "id": "mq-32",
+          "questionNumber": 32,
+          "subject": "Indian History",
+          "questionText": "In which year did the historic 'Dandi March' (Salt Satyagraha) commence from Sabarmati Ashram?",
+          "options": [
+            "1928",
+            "1930",
+            "1932",
+            "1942"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Mahatma Gandhi and 78 companions marched 240 miles from Sabarmati to Dandi between March 12 and April 6, 1930."
+        },
+        {
+          "id": "mq-33",
+          "questionNumber": 33,
+          "subject": "World History",
+          "questionText": "Which American document drafted by Thomas Jefferson in 1776 proclaimed 'Life, Liberty and the pursuit of Happiness'?",
+          "options": [
+            "The Bill of Rights",
+            "Declaration of Independence",
+            "The Gettysburg Address",
+            "Monroe Doctrine"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The United States Declaration of Independence was adopted by the Continental Congress on July 4, 1776."
+        },
+        {
+          "id": "mq-34",
+          "questionNumber": 34,
+          "subject": "World History",
+          "questionText": "The assassination of which Austro-Hungarian Archduke in Sarajevo precipitated the outbreak of World War I in 1914?",
+          "options": [
+            "Franz Ferdinand",
+            "Otto von Bismarck",
+            "Kaiser Wilhelm II",
+            "Franz Joseph I"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Archduke Franz Ferdinand and his wife Sophie were assassinated on June 28, 1914 by Gavrilo Princip."
+        },
+        {
+          "id": "mq-35",
+          "questionNumber": 35,
+          "subject": "World History",
+          "questionText": "The 'Meiji Restoration' of 1868 returned practical imperial rule and initiated rapid modernization in which country?",
+          "options": [
+            "China",
+            "Japan",
+            "Korea",
+            "Thailand"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Meiji Restoration ended the Tokugawa Shogunate and transformed Japan into an industrial and military modern power."
+        },
+        {
+          "id": "mq-36",
+          "questionNumber": 36,
+          "subject": "Indian History",
+          "questionText": "Who was hailed as the 'Grand Old Man of India' and formulated the 'Drain of Wealth' theory in 'Poverty and Un-British Rule in India'?",
+          "options": [
+            "Gopal Krishna Gokhale",
+            "Dadabhai Naoroji",
+            "Surendranath Banerjee",
+            "M.G. Ranade"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Dadabhai Naoroji calculated India's national income and highlighted how economic wealth was continuously drained to Britain."
+        },
+        {
+          "id": "mq-37",
+          "questionNumber": 37,
+          "subject": "Indian History",
+          "questionText": "The famous 'Cabinet Mission' came to India to discuss transfer of power in which year?",
+          "options": [
+            "1942",
+            "1945",
+            "1946",
+            "1947"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Cabinet Mission (Pethick-Lawrence, Stafford Cripps, and A.V. Alexander) arrived in March 1946 to formulate the constitutional framework."
+        },
+        {
+          "id": "mq-38",
+          "questionNumber": 38,
+          "subject": "Indian History",
+          "questionText": "Who established the 'Servants of India Society' in Pune in 1905 to train national missionaries for the service of India?",
+          "options": [
+            "Bal Gangadhar Tilak",
+            "Gopal Krishna Gokhale",
+            "Jyotirao Phule",
+            "Bipin Chandra Pal"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Gopal Krishna Gokhale, political mentor to Mahatma Gandhi, established the society in June 1905."
+        },
+        {
+          "id": "mq-39",
+          "questionNumber": 39,
+          "subject": "Indian History",
+          "questionText": "Which Gupta emperor took the celebrated title of 'Vikramaditya'?",
+          "options": [
+            "Chandragupta I",
+            "Samudragupta",
+            "Chandragupta II",
+            "Kumaragupta I"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Chandragupta II assumed the title Vikramaditya after defeating the Western Kshatrapas (Sakas) in western India."
+        },
+        {
+          "id": "mq-40",
+          "questionNumber": 40,
+          "subject": "World History",
+          "questionText": "The historic United Nations Charter was signed in which city in June 1945?",
+          "options": [
+            "Geneva",
+            "London",
+            "San Francisco",
+            "Paris"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Representatives of 50 nations signed the UN Charter at the San Francisco Opera House on June 26, 1945."
+        },
+        {
+          "id": "mq-41",
+          "questionNumber": 41,
+          "subject": "Geography",
+          "questionText": "Which is the highest peak in the Western Ghats and all of South India?",
+          "options": [
+            "Doda Betta",
+            "Anamudi",
+            "Kalsubai",
+            "Mullayanagiri"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Anamudi (2,695 m) in the Anaimalai Hills of Kerala is the highest peak in peninsular India."
+        },
+        {
+          "id": "mq-42",
+          "questionNumber": 42,
+          "subject": "Geography",
+          "questionText": "The 'Ten Degree Channel' separates which two islands in the Bay of Bengal?",
+          "options": [
+            "Andaman and Nicobar Islands",
+            "North and South Andaman",
+            "Little Andaman and Car Nicobar",
+            "Lakshadweep and Maldives"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Ten Degree Channel is a maritime passage separating Little Andaman to the north from Car Nicobar to the south."
+        },
+        {
+          "id": "mq-43",
+          "questionNumber": 43,
+          "subject": "Geography",
+          "questionText": "Which soil type, formed from volcanic basalt weathering, is ideally suited for cotton cultivation?",
+          "options": [
+            "Alluvial soil",
+            "Black soil (Regur)",
+            "Laterite soil",
+            "Red and yellow soil"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Black soil (Regur) of the Deccan Trap is clayey, moisture-retentive, and renowned as Black Cotton Soil."
+        },
+        {
+          "id": "mq-44",
+          "questionNumber": 44,
+          "subject": "Geography",
+          "questionText": "Which major Indian river flows westwards through a rift valley between the Vindhya and Satpura ranges?",
+          "options": [
+            "Mahanadi",
+            "Godavari",
+            "Narmada",
+            "Krishna"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Narmada River originates at Amarkantak and flows west into the Gulf of Khambhat via a linear fault trough."
+        },
+        {
+          "id": "mq-45",
+          "questionNumber": 45,
+          "subject": "Geography",
+          "questionText": "What is the name of the cold ocean current flowing northward along the western coast of South America?",
+          "options": [
+            "Gulf Stream",
+            "Humboldt (Peru) Current",
+            "Benguela Current",
+            "Canary Current"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Humboldt (Peru) Current is a major cold eastern boundary current supporting rich marine ecosystems."
+        },
+        {
+          "id": "mq-46",
+          "questionNumber": 46,
+          "subject": "Geography",
+          "questionText": "Which layer of the atmosphere contains the highest concentration of the protective ozone layer?",
+          "options": [
+            "Troposphere",
+            "Stratosphere",
+            "Mesosphere",
+            "Thermosphere"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The ozone layer is located in the stratosphere, primarily between 15 km and 35 km above Earth's surface."
+        },
+        {
+          "id": "mq-47",
+          "questionNumber": 47,
+          "subject": "Geography",
+          "questionText": "The 'Roaring Forties' are strong, persistent westerly winds found in which geographical zone?",
+          "options": [
+            "Southern Hemisphere between 40° and 50° latitude",
+            "Northern Hemisphere between 40° and 50° latitude",
+            "Equatorial calm belt (Doldrums)",
+            "Polar easterly regions"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "In the Southern Hemisphere, uninterrupted vast oceans between 40°S and 50°S produce powerful westerly winds known as Roaring Forties."
+        },
+        {
+          "id": "mq-48",
+          "questionNumber": 48,
+          "subject": "Geography",
+          "questionText": "Which is the largest brackish water coastal lagoon in India and a designated Ramsar site in Odisha?",
+          "options": [
+            "Pulicat Lake",
+            "Chilika Lake",
+            "Vembanad Lake",
+            "Kolleru Lake"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Chilika Lake in Odisha is the largest coastal lagoon in India and host to migrating flamingos and Irrawaddy dolphins."
+        },
+        {
+          "id": "mq-49",
+          "questionNumber": 49,
+          "subject": "Geography",
+          "questionText": "The boundary line between India and China across the northeastern sector is formally recognized as the:",
+          "options": [
+            "Radcliffe Line",
+            "McMahon Line",
+            "Durand Line",
+            "24th Parallel"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The McMahon Line was negotiated between British India and Tibet during the 1914 Simla Convention."
+        },
+        {
+          "id": "mq-50",
+          "questionNumber": 50,
+          "subject": "Geography",
+          "questionText": "Which is the largest freshwater lake by surface area in India, located in Jammu & Kashmir?",
+          "options": [
+            "Dal Lake",
+            "Wular Lake",
+            "Pangong Tso",
+            "Loktak Lake"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Wular Lake in Bandipora district, J&K, fed by the Jhelum River, is India's largest freshwater lake."
+        },
+        {
+          "id": "mq-51",
+          "questionNumber": 51,
+          "subject": "Geography",
+          "questionText": "Which mountain pass connects Srinagar with Leh in Ladakh across the Great Himalayas?",
+          "options": [
+            "Nathu La",
+            "Zoji La",
+            "Shipki La",
+            "Rohtang Pass"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Zoji La (altitude ~3,528 m) on National Highway 1 is the strategic pass linking the Kashmir Valley to Ladakh."
+        },
+        {
+          "id": "mq-52",
+          "questionNumber": 52,
+          "subject": "Geography",
+          "questionText": "What type of agricultural farming is characterized by clearing forest patches through cutting and burning, also known as 'Jhum'?",
+          "options": [
+            "Intensive subsistence agriculture",
+            "Shifting cultivation",
+            "Plantation farming",
+            "Terrace farming"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Slash-and-burn shifting cultivation is locally called Jhum in Northeast India, Milpa in Central America, and Ladang in Indonesia."
+        },
+        {
+          "id": "mq-53",
+          "questionNumber": 53,
+          "subject": "Environment",
+          "questionText": "The 'Kigali Amendment' to the Montreal Protocol aims to phase down the production and consumption of which potent greenhouse gas?",
+          "options": [
+            "Chlorofluorocarbons (CFCs)",
+            "Hydrofluorocarbons (HFCs)",
+            "Carbon Tetrachloride",
+            "Sulfur Hexafluoride"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Kigali Amendment (2016) targets HFCs, which do not deplete ozone but possess global warming potentials thousands of times higher than CO2."
+        },
+        {
+          "id": "mq-54",
+          "questionNumber": 54,
+          "subject": "Environment",
+          "questionText": "Which Biosphere Reserve in India was the very first to be included in UNESCO's World Network of Biosphere Reserves in 2000?",
+          "options": [
+            "Sundarbans",
+            "Nilgiri Biosphere Reserve",
+            "Gulf of Mannar",
+            "Nanda Devi"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Nilgiri Biosphere Reserve, established in 1986 spanning Tamil Nadu, Kerala, and Karnataka, was India's first biosphere reserve."
+        },
+        {
+          "id": "mq-55",
+          "questionNumber": 55,
+          "subject": "Environment",
+          "questionText": "What does the 10% law in ecological food chains, proposed by Raymond Lindeman in 1942, state?",
+          "options": [
+            "10% of organisms survive predation",
+            "Only 10% of energy is transferred from one trophic level to the next higher level",
+            "10% of sunlight is absorbed by plant leaves",
+            "Biomass decreases by 10% across each trophic step"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "During transfer of organic food energy from one trophic level to the next higher level, only about 10% is stored as flesh/biomass."
+        },
+        {
+          "id": "mq-56",
+          "questionNumber": 56,
+          "subject": "Geography",
+          "questionText": "Which is the highest waterfall in India by single plunge height?",
+          "options": [
+            "Jog Falls",
+            "Nohkalikai Falls",
+            "Dudhsagar Falls",
+            "Kunchikal Falls"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Nohkalikai Falls near Cherrapunji in Meghalaya has a dramatic single uninterrupted plunge of 340 meters (1,115 feet)."
+        },
+        {
+          "id": "mq-57",
+          "questionNumber": 57,
+          "subject": "Geography",
+          "questionText": "The 'Palk Strait' lies between which two territories?",
+          "options": [
+            "India and Sri Lanka",
+            "India and Maldives",
+            "Andaman and Myanmar",
+            "India and Bangladesh"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Palk Strait connects the Bay of Bengal with Palk Bay and separates Tamil Nadu (India) from the Jaffna District of Sri Lanka."
+        },
+        {
+          "id": "mq-58",
+          "questionNumber": 58,
+          "subject": "Environment",
+          "questionText": "The 'Keibul Lamjao National Park', famous for the endangered Sangai brow-antlered deer, is the world's only floating park situated in:",
+          "options": [
+            "Wular Lake, J&K",
+            "Loktak Lake, Manipur",
+            "Chilika Lake, Odisha",
+            "Kolleru Lake, AP"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Keibul Lamjao in Loktak Lake, Manipur, features floating decomposed biomass mats called 'phumdis'."
+        },
+        {
+          "id": "mq-59",
+          "questionNumber": 59,
+          "subject": "Geography",
+          "questionText": "Which is the most populous river delta in the world, formed by the confluence of Ganga, Brahmaputra, and Meghna rivers?",
+          "options": [
+            "Mississippi Delta",
+            "Nile Delta",
+            "Ganga-Brahmaputra (Sundarbans) Delta",
+            "Amazon Delta"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Bengal Delta covers over 100,000 km² and supports the famous mangrove tiger sanctuaries of the Sundarbans."
+        },
+        {
+          "id": "mq-60",
+          "questionNumber": 60,
+          "subject": "Geography",
+          "questionText": "The Standard Meridian of India (82°30' E) passes through which city in Uttar Pradesh to calculate Indian Standard Time (IST)?",
+          "options": [
+            "Kanpur",
+            "Mirzapur (near Prayagraj)",
+            "Varanasi",
+            "Lucknow"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "IST is calculated along 82°30' E longitude, passing through Mirzapur, UP (exactly 5 hours and 30 minutes ahead of GMT)."
+        },
+        {
+          "id": "mq-61",
+          "questionNumber": 61,
+          "subject": "General Science",
+          "questionText": "What type of mirror is utilized as a rear-view mirror in motor vehicles because it always forms an erect and diminished image?",
+          "options": [
+            "Plane mirror",
+            "Concave mirror",
+            "Convex mirror",
+            "Parabolic mirror"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Convex mirrors give a wider field of view and always produce virtual, upright, diminished images of vehicles behind."
+        },
+        {
+          "id": "mq-62",
+          "questionNumber": 62,
+          "subject": "General Science",
+          "questionText": "Which noble gas is commonly filled inside electric filament lamps to prevent evaporation of the tungsten filament?",
+          "options": [
+            "Argon",
+            "Helium",
+            "Neon",
+            "Xenon"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Chemically unreactive Argon (often blended with nitrogen) inhibits tungsten filament degradation at high operational temperatures."
+        },
+        {
+          "id": "mq-63",
+          "questionNumber": 63,
+          "subject": "General Science",
+          "questionText": "The blue color of the clear daytime sky is primarily attributed to:",
+          "options": [
+            "Reflection of sunlight by oceans",
+            "Rayleigh scattering of light by air molecules",
+            "Refraction of light through clouds",
+            "Dispersion of light through rain"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Shorter wavelengths (blue and violet) are scattered much more efficiently by tiny atmospheric particles than longer wavelengths."
+        },
+        {
+          "id": "mq-64",
+          "questionNumber": 64,
+          "subject": "General Science",
+          "questionText": "What is the primary commercial ore from which aluminum metal is extracted via electrolytic reduction?",
+          "options": [
+            "Haematite",
+            "Bauxite",
+            "Calamine",
+            "Galena"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Bauxite (Al2O3·2H2O) is the principal ore purified by the Bayer process and reduced by the Hall-Héroult electrolytic process."
+        },
+        {
+          "id": "mq-65",
+          "questionNumber": 65,
+          "subject": "General Science",
+          "questionText": "What is the chemical formula for baking soda used in cooking and acid neutralization?",
+          "options": [
+            "Na2CO3·10H2O",
+            "NaHCO3",
+            "NaOH",
+            "Ca(OH)2"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Baking soda is Sodium Bicarbonate (NaHCO3), which releases carbon dioxide gas when heated or reacting with an acid."
+        },
+        {
+          "id": "mq-66",
+          "questionNumber": 66,
+          "subject": "General Science",
+          "questionText": "Which chemical element has the highest thermal and electrical conductivity among all metals?",
+          "options": [
+            "Copper",
+            "Silver",
+            "Gold",
+            "Aluminum"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Silver (Ag) possesses the highest electrical and thermal conductivity of any known element."
+        },
+        {
+          "id": "mq-67",
+          "questionNumber": 67,
+          "subject": "General Science",
+          "questionText": "Which organelle in plant cells contains chlorophyll and conducts photosynthesis?",
+          "options": [
+            "Mitochondria",
+            "Chloroplast",
+            "Vacuole",
+            "Ribosome"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Chloroplasts contain chlorophyll pigments that absorb blue and red light to convert carbon dioxide and water into sugars."
+        },
+        {
+          "id": "mq-68",
+          "questionNumber": 68,
+          "subject": "General Science",
+          "questionText": "What is the normal resting blood pressure of a healthy human adult in millimeters of mercury (mm Hg)?",
+          "options": [
+            "100/60 mm Hg",
+            "120/80 mm Hg",
+            "140/90 mm Hg",
+            "160/100 mm Hg"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "120 mm Hg represents systolic pressure during ventricular contraction, and 80 mm Hg represents diastolic resting pressure."
+        },
+        {
+          "id": "mq-69",
+          "questionNumber": 69,
+          "subject": "General Science",
+          "questionText": "Which infectious disease is caused by the bacterium Mycobacterium tuberculosis?",
+          "options": [
+            "Cholera",
+            "Tuberculosis (TB)",
+            "Typhoid",
+            "Tetanus"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "TB is an airborne bacterial infection primarily affecting the lungs, diagnosed using Mantoux tests and chest X-rays."
+        },
+        {
+          "id": "mq-70",
+          "questionNumber": 70,
+          "subject": "General Science",
+          "questionText": "The sound frequency range audible to healthy human ears is roughly:",
+          "options": [
+            "2 Hz to 200 Hz",
+            "20 Hz to 20,000 Hz",
+            "200 Hz to 2,000,000 Hz",
+            "50 Hz to 500,000 Hz"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The human auditory threshold is 20 Hz (below which is infrasound) to 20 kHz (above which is ultrasound)."
+        },
+        {
+          "id": "mq-71",
+          "questionNumber": 71,
+          "subject": "General Science",
+          "questionText": "What is the main reason diamonds and graphite have completely different physical properties despite both being pure carbon?",
+          "options": [
+            "Different isotopic weights",
+            "Different allotropic crystalline bonding arrangements",
+            "Presence of trace impurities",
+            "Different radioactive decay states"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Diamond has sp3 hybridized tetrahedral covalent bonds (making it ultra-hard), while graphite has sp2 hexagonal layered sheets."
+        },
+        {
+          "id": "mq-72",
+          "questionNumber": 72,
+          "subject": "General Science",
+          "questionText": "What is the primary function of white blood cells (Leukocytes) in human blood?",
+          "options": [
+            "Oxygen transport to tissues",
+            "Defense against pathogenic infections and foreign antigens",
+            "Clotting at injury sites",
+            "Regulating body hydration"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Leukocytes (neutrophils, lymphocytes, monocytes, eosinophils, basophils) form the backbone of the human immune system."
+        },
+        {
+          "id": "mq-73",
+          "questionNumber": 73,
+          "subject": "Technology",
+          "questionText": "In computer science, what algorithm architecture is the foundation of modern Large Language Models (LLMs) such as Gemini and GPT?",
+          "options": [
+            "Convolutional Neural Network",
+            "Transformer Neural Network with Self-Attention",
+            "Recurrent Neural Network",
+            "Decision Tree Random Forest"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "The Transformer architecture, introduced by Vaswani et al. in 'Attention Is All You Need' (2017), powers modern foundational LLMs."
+        },
+        {
+          "id": "mq-74",
+          "questionNumber": 74,
+          "subject": "General Science",
+          "questionText": "What is the common name for chemical compound Caustic Soda?",
+          "options": [
+            "Potassium Hydroxide",
+            "Sodium Hydroxide (NaOH)",
+            "Calcium Hydroxide",
+            "Magnesium Hydroxide"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Sodium Hydroxide (NaOH) is a strongly alkaline white ionic compound used in soap manufacturing and paper pulp."
+        },
+        {
+          "id": "mq-75",
+          "questionNumber": 75,
+          "subject": "General Science",
+          "questionText": "Which rocket launch vehicle of ISRO is famously nicknamed the 'Workhorse of ISRO' for its high reliability?",
+          "options": [
+            "SLV-3",
+            "ASLV",
+            "PSLV (Polar Satellite Launch Vehicle)",
+            "LVM3"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "PSLV has launched iconic missions including Chandrayaan-1, Mangalyaan (Mars Orbiter), and hundreds of commercial satellites."
+        },
+        {
+          "id": "mq-76",
+          "questionNumber": 76,
+          "subject": "General Science",
+          "questionText": "Which electromagnetic radiation has the shortest wavelength and highest photon energy?",
+          "options": [
+            "Radio waves",
+            "Ultraviolet rays",
+            "X-rays",
+            "Gamma rays"
+          ],
+          "correctIndex": 3,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Gamma rays have wavelengths less than 10 picometers and frequencies exceeding 30 exahertz, carrying the highest energy in the spectrum."
+        },
+        {
+          "id": "mq-77",
+          "questionNumber": 77,
+          "subject": "General Science",
+          "questionText": "What enzyme in human saliva begins the chemical breakdown of dietary starches into maltose sugars?",
+          "options": [
+            "Pepsin",
+            "Salivary Amylase (Ptyalin)",
+            "Trypsin",
+            "Lipase"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Salivary amylase breaks down complex starches into disaccharides in the mouth during mastication."
+        },
+        {
+          "id": "mq-78",
+          "questionNumber": 78,
+          "subject": "General Science",
+          "questionText": "Which scientist was awarded the 1921 Nobel Prize in Physics for his discovery of the Law of the Photoelectric Effect?",
+          "options": [
+            "Niels Bohr",
+            "Albert Einstein",
+            "Max Planck",
+            "Ernest Rutherford"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Albert Einstein received the Nobel Prize for explaining the photoelectric effect by quantizing light into discrete photon packets."
+        },
+        {
+          "id": "mq-79",
+          "questionNumber": 79,
+          "subject": "General Science",
+          "questionText": "What causes water droplets to assume spherical shapes in zero or low gravity?",
+          "options": [
+            "Atmospheric buoyancy",
+            "Surface tension",
+            "Viscous drag",
+            "Capillary rise"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Surface tension forces liquid molecules inward, minimizing the surface-area-to-volume ratio into a sphere."
+        },
+        {
+          "id": "mq-80",
+          "questionNumber": 80,
+          "subject": "General Science",
+          "questionText": "Which gas law states that at constant temperature, the volume of a given mass of gas is inversely proportional to its pressure?",
+          "options": [
+            "Charles's Law",
+            "Boyle's Law",
+            "Gay-Lussac's Law",
+            "Avogadro's Law"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Boyle's law: P × V = constant (at constant absolute temperature T)."
+        },
+        {
+          "id": "mq-81",
+          "questionNumber": 81,
+          "subject": "Quantitative Aptitude",
+          "questionText": "A train running at a speed of 72 km/h crosses a 200-meter-long platform in 25 seconds. What is the length of the train?",
+          "options": [
+            "250 meters",
+            "300 meters",
+            "350 meters",
+            "400 meters"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Speed = 72 × (5/18) = 20 m/s. Distance covered in 25s = 20 × 25 = 500m. Length of train = 500 - 200 = 300 meters."
+        },
+        {
+          "id": "mq-82",
+          "questionNumber": 82,
+          "subject": "Quantitative Aptitude",
+          "questionText": "If the cost price of 15 articles is equal to the selling price of 12 articles, find the profit percentage.",
+          "options": [
+            "20%",
+            "25%",
+            "30%",
+            "33.33%"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Let CP of 1 article = ₹1. CP of 12 = ₹12. SP of 12 = CP of 15 = ₹15. Profit = 15 - 12 = ₹3. Profit % = (3/12) × 100 = 25%."
+        },
+        {
+          "id": "mq-83",
+          "questionNumber": 83,
+          "subject": "Quantitative Aptitude",
+          "questionText": "A sum of ₹12,000 amounts to ₹14,400 in 2 years at simple interest. What is the annual rate of interest?",
+          "options": [
+            "8%",
+            "10%",
+            "12%",
+            "15%"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Simple Interest = 14400 - 12000 = ₹2400. R = (SI × 100) / (P × T) = (2400 × 100) / (12000 × 2) = 10% per annum."
+        },
+        {
+          "id": "mq-84",
+          "questionNumber": 84,
+          "subject": "Quantitative Aptitude",
+          "questionText": "Pipe A can fill a tank in 12 hours, and Pipe B can fill it in 18 hours. If both pipes are opened together, how long will they take to fill the tank?",
+          "options": [
+            "6 hours",
+            "7.2 hours",
+            "8 hours",
+            "9.5 hours"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Combined rate = 1/12 + 1/18 = (3 + 2)/36 = 5/36. Time required = 36/5 = 7.2 hours (7 hours 12 minutes)."
+        },
+        {
+          "id": "mq-85",
+          "questionNumber": 85,
+          "subject": "Quantitative Aptitude",
+          "questionText": "The average age of a class of 30 students is 14 years. If the teacher's age is included, the average increases by 1 year. What is the teacher's age?",
+          "options": [
+            "40 years",
+            "42 years",
+            "45 years",
+            "48 years"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Total age of 30 students = 30 × 14 = 420. Total age with teacher (31 people) = 31 × 15 = 465. Teacher's age = 465 - 420 = 45 years."
+        },
+        {
+          "id": "mq-86",
+          "questionNumber": 86,
+          "subject": "Quantitative Aptitude",
+          "questionText": "What is the compound interest on ₹10,000 for 2 years at 10% per annum compounded annually?",
+          "options": [
+            "₹2,000",
+            "₹2,100",
+            "₹2,200",
+            "₹2,500"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Amount = 10000 × (1.1)^2 = 10000 × 1.21 = ₹12,100. Compound Interest = 12100 - 10000 = ₹2,100."
+        },
+        {
+          "id": "mq-87",
+          "questionNumber": 87,
+          "subject": "Quantitative Aptitude",
+          "questionText": "If A : B = 3 : 4 and B : C = 8 : 9, find the continuous ratio A : B : C.",
+          "options": [
+            "3 : 4 : 9",
+            "6 : 8 : 9",
+            "3 : 8 : 9",
+            "6 : 8 : 12"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Multiply A:B by 2 to make B term 8. A : B = 6 : 8. B : C = 8 : 9. Thus A : B : C = 6 : 8 : 9."
+        },
+        {
+          "id": "mq-88",
+          "questionNumber": 88,
+          "subject": "Quantitative Aptitude",
+          "questionText": "Two numbers are in the ratio 4 : 5. If their HCF is 16, what is their Least Common Multiple (LCM)?",
+          "options": [
+            "240",
+            "320",
+            "360",
+            "480"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Numbers are 4 × 16 = 64 and 5 × 16 = 80. LCM = 4 × 5 × 16 = 320."
+        },
+        {
+          "id": "mq-89",
+          "questionNumber": 89,
+          "subject": "Quantitative Aptitude",
+          "questionText": "A man covers half his journey at 40 km/h and the remaining half at 60 km/h. What is his average speed for the entire journey?",
+          "options": [
+            "48 km/h",
+            "50 km/h",
+            "52 km/h",
+            "55 km/h"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Harmonic average speed = (2 × u × v) / (u + v) = (2 × 40 × 60) / (40 + 60) = 4800 / 100 = 48 km/h."
+        },
+        {
+          "id": "mq-90",
+          "questionNumber": 90,
+          "subject": "Quantitative Aptitude",
+          "questionText": "The diagonal of a square is 10√2 cm. What is the area of the square?",
+          "options": [
+            "50 sq cm",
+            "100 sq cm",
+            "150 sq cm",
+            "200 sq cm"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Side 'a' = diagonal / √2 = 10 cm. Area = a² = 10² = 100 sq cm."
+        },
+        {
+          "id": "mq-91",
+          "questionNumber": 91,
+          "subject": "Reasoning",
+          "questionText": "In a certain code language, 'ROSE' is written as 'ILHV'. How will 'MIND' be written in that code?",
+          "options": [
+            "NRMW",
+            "NRMW",
+            "NRMW",
+            "NLMW"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Each letter is paired with its alphabetical opposite: M↔N, I↔R, N↔M, D↔W. Result is NRMW."
+        },
+        {
+          "id": "mq-92",
+          "questionNumber": 92,
+          "subject": "Reasoning",
+          "questionText": "Find the next missing number in the series: 3, 7, 15, 31, 63, ?",
+          "options": [
+            "95",
+            "125",
+            "127",
+            "131"
+          ],
+          "correctIndex": 2,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Pattern: each term is (previous × 2) + 1. Next term = (63 × 2) + 1 = 126 + 1 = 127."
+        },
+        {
+          "id": "mq-93",
+          "questionNumber": 93,
+          "subject": "Reasoning",
+          "questionText": "Pointing to a man, a woman says: 'His mother is the only daughter of my father.' How is the woman related to the man?",
+          "options": [
+            "Sister",
+            "Mother",
+            "Aunt",
+            "Grandmother"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "'The only daughter of my father' is the woman herself. Since his mother is the woman, the woman is his Mother."
+        },
+        {
+          "id": "mq-94",
+          "questionNumber": 94,
+          "subject": "Reasoning",
+          "questionText": "A clock shows 4:30. What is the angle between the hour hand and the minute hand?",
+          "options": [
+            "40°",
+            "45°",
+            "50°",
+            "60°"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Angle = |30H - (11/2)M| = |30(4) - (11/2)(30)| = |120 - 165| = 45 degrees."
+        },
+        {
+          "id": "mq-95",
+          "questionNumber": 95,
+          "subject": "Reasoning",
+          "questionText": "Statements: All cats are dogs. All dogs are birds. Conclusions: I. All cats are birds. II. All birds are cats.",
+          "options": [
+            "Only conclusion I follows",
+            "Only conclusion II follows",
+            "Both I and II follow",
+            "Neither I nor II follows"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Since Cats are a subset of Dogs, and Dogs are a subset of Birds, all Cats are definitely Birds (Conclusion I follows)."
+        },
+        {
+          "id": "mq-96",
+          "questionNumber": 96,
+          "subject": "Reasoning",
+          "questionText": "Rohan ranks 12th from the top and 27th from the bottom in an examination. How many students are there in the class?",
+          "options": [
+            "37",
+            "38",
+            "39",
+            "40"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Total students = Rank from Top + Rank from Bottom - 1 = 12 + 27 - 1 = 38."
+        },
+        {
+          "id": "mq-97",
+          "questionNumber": 97,
+          "subject": "Reasoning",
+          "questionText": "A person travels 5 km North, turns right and travels 12 km East. How far is he from his starting point?",
+          "options": [
+            "13 km",
+            "15 km",
+            "17 km",
+            "19 km"
+          ],
+          "correctIndex": 0,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "By Pythagorean theorem: Displacement = √(5² + 12²) = √(25 + 144) = √169 = 13 km."
+        },
+        {
+          "id": "mq-98",
+          "questionNumber": 98,
+          "subject": "Reasoning",
+          "questionText": "Which word does NOT belong with the others in the group?",
+          "options": [
+            "Square",
+            "Triangle",
+            "Rectangle",
+            "Cube"
+          ],
+          "correctIndex": 3,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "Cube is a three-dimensional (3D) solid geometric shape, whereas Square, Triangle, and Rectangle are two-dimensional (2D) planes."
+        },
+        {
+          "id": "mq-99",
+          "questionNumber": 99,
+          "subject": "Reasoning",
+          "questionText": "If January 1 of a leap year was a Monday, what day of the week was December 31 of the same year?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Sunday"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "A leap year has 366 days (52 weeks + 2 days). If it starts on Monday, it terminates on Tuesday."
+        },
+        {
+          "id": "mq-100",
+          "questionNumber": 100,
+          "subject": "Reasoning",
+          "questionText": "Complete the analogical pair: Ocean : Water :: Glacier : ?",
+          "options": [
+            "Mountain",
+            "Ice",
+            "Snowfall",
+            "Cold"
+          ],
+          "correctIndex": 1,
+          "marks": 1,
+          "negativeMarks": 0.25,
+          "explanation": "An ocean is a vast natural body made of liquid water; a glacier is a vast natural body composed of compacted ice."
+        }
+      ]
+    }
+  ],
+  "testAttempts": [
+    {
+      "id": "att-101",
+      "testId": "mock-100-full",
+      "testTitle": "All India General Studies Mock Examination 2026",
+      "userId": "usr-student",
+      "userName": "Leo Jenkins",
+      "totalQuestions": 100,
+      "totalMarks": 100,
+      "marksObtained": 76.5,
+      "percentage": 76.5,
+      "correctAnswersCount": 81,
+      "incorrectAnswersCount": 18,
+      "unansweredCount": 1,
+      "markedForReviewCount": 5,
+      "timeSpentSeconds": 4680,
+      "completedAt": "2026-11-23T16:45:00Z",
+      "subjectBreakdown": [
+        {
+          "subject": "Indian Polity",
+          "total": 20,
+          "correct": 18,
+          "incorrect": 2,
+          "unanswered": 0,
+          "accuracyPercent": 90
+        },
+        {
+          "subject": "Indian History",
+          "total": 20,
+          "correct": 16,
+          "incorrect": 4,
+          "unanswered": 0,
+          "accuracyPercent": 80
+        },
+        {
+          "subject": "Geography",
+          "total": 20,
+          "correct": 17,
+          "incorrect": 3,
+          "unanswered": 0,
+          "accuracyPercent": 85
+        },
+        {
+          "subject": "General Science",
+          "total": 20,
+          "correct": 15,
+          "incorrect": 4,
+          "unanswered": 1,
+          "accuracyPercent": 75
+        },
+        {
+          "subject": "Quantitative Aptitude",
+          "total": 20,
+          "correct": 15,
+          "incorrect": 5,
+          "unanswered": 0,
+          "accuracyPercent": 75
+        }
+      ],
+      "answers": []
+    }
+  ],
+  "gkCategories": [
+    {
+      "id": "gk-ind-history",
+      "slug": "indian-history",
+      "name": "Indian History",
+      "description": "Ancient Indus civilization, Vedic times, classical dynasties, Mughal era, and the Indian freedom struggle.",
+      "iconName": "Hourglass",
+      "color": "#2563EB",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-1",
+          "categoryId": "gk-ind-history",
+          "categoryName": "Indian History",
+          "questionNumber": 1,
+          "globalNumber": 1,
+          "questionText": "Which Harappan city is renowned for its elaborate dockyard and maritime trade with Mesopotamia?",
+          "options": [
+            "Kalibangan",
+            "Lothal",
+            "Mohenjo-Daro",
+            "Banawali"
+          ],
+          "correctIndex": 1,
+          "explanation": "Lothal in modern Gujarat had a massive tidal dockyard connected to the ancient course of the Sabarmati river.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-2",
+          "categoryId": "gk-ind-history",
+          "categoryName": "Indian History",
+          "questionNumber": 2,
+          "globalNumber": 2,
+          "questionText": "The 'Prayag Prashasti' (Allahabad Pillar inscription) was composed by which court poet in honor of Samudragupta?",
+          "options": [
+            "Harisena",
+            "Banabhatta",
+            "Kalidasa",
+            "Ravikirti"
+          ],
+          "correctIndex": 0,
+          "explanation": "Harisena was the court poet and minister of Samudragupta who composed the eulogy engraved on the Ashokan pillar at Prayagraj.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-3",
+          "categoryId": "gk-ind-history",
+          "categoryName": "Indian History",
+          "questionNumber": 3,
+          "globalNumber": 3,
+          "questionText": "Which Delhi Sultan introduced the market control regulation and price stabilization policy?",
+          "options": [
+            "Balban",
+            "Alauddin Khalji",
+            "Muhammad bin Tughlaq",
+            "Firoz Shah Tughlaq"
+          ],
+          "correctIndex": 1,
+          "explanation": "Alauddin Khalji instituted strict price controls and grain rationing to maintain a large standing army against Mongol invasions.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-4",
+          "categoryId": "gk-ind-history",
+          "categoryName": "Indian History",
+          "questionNumber": 4,
+          "globalNumber": 4,
+          "questionText": "Who was the Viceroy of India when the partition of Bengal was announced in 1905?",
+          "options": [
+            "Lord Ripon",
+            "Lord Curzon",
+            "Lord Chelmsford",
+            "Lord Minto"
+          ],
+          "correctIndex": 1,
+          "explanation": "Lord Curzon announced the partition of Bengal in July 1905, triggering the nationwide Swadeshi and Boycott Movement.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-5",
+          "categoryId": "gk-ind-history",
+          "categoryName": "Indian History",
+          "questionNumber": 5,
+          "globalNumber": 5,
+          "questionText": "In which session did the Indian National Congress declare 'Purna Swaraj' (Complete Independence) as its ultimate goal?",
+          "options": [
+            "1920 Nagpur Session",
+            "1929 Lahore Session",
+            "1931 Karachi Session",
+            "1936 Lucknow Session"
+          ],
+          "correctIndex": 1,
+          "explanation": "Under the presidency of Jawaharlal Nehru, the Lahore Session of December 1929 resolved for complete independence.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-world-history",
+      "slug": "world-history",
+      "name": "World History",
+      "description": "Revolutions, World Wars, Enlightenment, Renaissance, and geopolitical treaties that shaped modern humanity.",
+      "iconName": "Globe",
+      "color": "#7C3AED",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-6",
+          "categoryId": "gk-world-history",
+          "categoryName": "World History",
+          "questionNumber": 1,
+          "globalNumber": 6,
+          "questionText": "The fall of the Bastille prison on July 14, 1789 marked the flashpoint of which historical event?",
+          "options": [
+            "American Revolution",
+            "French Revolution",
+            "Bolshevik Revolution",
+            "Glorious Revolution"
+          ],
+          "correctIndex": 1,
+          "explanation": "The storming of the Bastille in Paris symbolized the collapse of royal despotism in the French Revolution.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-7",
+          "categoryId": "gk-world-history",
+          "categoryName": "World History",
+          "questionNumber": 2,
+          "globalNumber": 7,
+          "questionText": "The Treaty of Versailles, signed in June 1919, concluded which major armed conflict?",
+          "options": [
+            "Crimean War",
+            "World War I",
+            "Franco-Prussian War",
+            "World War II"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Treaty of Versailles brought World War I between Germany and the Allied Powers to an official end.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-8",
+          "categoryId": "gk-world-history",
+          "categoryName": "World History",
+          "questionNumber": 3,
+          "globalNumber": 8,
+          "questionText": "Who is known as the father of modern printing for introducing the movable type printing press to Europe in the 1440s?",
+          "options": [
+            "Johannes Gutenberg",
+            "William Caxton",
+            "Galileo Galilei",
+            "Leonardo da Vinci"
+          ],
+          "correctIndex": 0,
+          "explanation": "Johannes Gutenberg of Mainz, Germany, revolutionized literacy by inventing the movable type mechanized printing press.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-9",
+          "categoryId": "gk-world-history",
+          "categoryName": "World History",
+          "questionNumber": 4,
+          "globalNumber": 9,
+          "questionText": "Which Italian statesman was the principal architect behind the political unification of Italy (Risorgimento)?",
+          "options": [
+            "Garibaldi",
+            "Count Cavour",
+            "Mussolini",
+            "Mazzini"
+          ],
+          "correctIndex": 1,
+          "explanation": "Count Camillo di Cavour, Prime Minister of Piedmont-Sardinia, orchestrated diplomatic alliances to unify Italy in 1861.",
+          "difficulty": "Hard"
+        },
+        {
+          "id": "gk-q-10",
+          "categoryId": "gk-world-history",
+          "categoryName": "World History",
+          "questionNumber": 5,
+          "globalNumber": 10,
+          "questionText": "The policy of 'Glasnost' (openness) and 'Perestroika' (restructuring) in the USSR was initiated by which Soviet leader?",
+          "options": [
+            "Nikita Khrushchev",
+            "Leonid Brezhnev",
+            "Mikhail Gorbachev",
+            "Joseph Stalin"
+          ],
+          "correctIndex": 2,
+          "explanation": "Mikhail Gorbachev introduced these dual reform programs in the mid-1980s, which ultimately led to the dissolution of the Soviet Union in 1991.",
+          "difficulty": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "gk-ind-geo",
+      "slug": "indian-geography",
+      "name": "Indian Geography",
+      "description": "Mountain ranges, rivers, passes, coastlines, soil belts, and states of India.",
+      "iconName": "Compass",
+      "color": "#059669",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-11",
+          "categoryId": "gk-ind-geo",
+          "categoryName": "Indian Geography",
+          "questionNumber": 1,
+          "globalNumber": 11,
+          "questionText": "What is the highest mountain peak located entirely within the sovereign boundaries of India?",
+          "options": [
+            "K2 (Mount Godwin-Austen)",
+            "Kangchenjunga",
+            "Nanda Devi",
+            "Kamet"
+          ],
+          "correctIndex": 1,
+          "explanation": "Kangchenjunga (8,586 m) in Sikkim is the highest peak in India (K2 lies in Pakistan-occupied Kashmir/Gilgit-Baltistan).",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-12",
+          "categoryId": "gk-ind-geo",
+          "categoryName": "Indian Geography",
+          "questionNumber": 2,
+          "globalNumber": 12,
+          "questionText": "Which Indian state has the longest mainland marine coastline?",
+          "options": [
+            "Andhra Pradesh",
+            "Tamil Nadu",
+            "Gujarat",
+            "Maharashtra"
+          ],
+          "correctIndex": 2,
+          "explanation": "Gujarat boasts the longest coastline among Indian states, stretching roughly 1,600 km along the Arabian Sea.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-13",
+          "categoryId": "gk-ind-geo",
+          "categoryName": "Indian Geography",
+          "questionNumber": 3,
+          "globalNumber": 13,
+          "questionText": "Majuli, the world's largest populated riverine island, is situated in which river?",
+          "options": [
+            "Ganga",
+            "Brahmaputra",
+            "Godavari",
+            "Mahanadi"
+          ],
+          "correctIndex": 1,
+          "explanation": "Majuli is located on the Brahmaputra River in Assam and was formed by changes in river courses.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-14",
+          "categoryId": "gk-ind-geo",
+          "categoryName": "Indian Geography",
+          "questionNumber": 4,
+          "globalNumber": 14,
+          "questionText": "The famous 'Panch Prayag' confluence where the Bhagirathi and Alaknanda unite to form the Ganga is called:",
+          "options": [
+            "Rudraprayag",
+            "Karnaprayag",
+            "Devprayag",
+            "Vishnuprayag"
+          ],
+          "correctIndex": 2,
+          "explanation": "At Devprayag in Uttarakhand, the Alaknanda and Bhagirathi join together, from which point the stream is called Ganga.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-15",
+          "categoryId": "gk-ind-geo",
+          "categoryName": "Indian Geography",
+          "questionNumber": 5,
+          "globalNumber": 15,
+          "questionText": "The Tropic of Cancer passes through how many Indian states?",
+          "options": [
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "correctIndex": 2,
+          "explanation": "The Tropic of Cancer passes through 8 states: Gujarat, Rajasthan, MP, Chhattisgarh, Jharkhand, West Bengal, Tripura, and Mizoram.",
+          "difficulty": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "gk-world-geo",
+      "slug": "world-geography",
+      "name": "World Geography",
+      "description": "Continents, oceans, straits, deserts, trenches, and international frontiers.",
+      "iconName": "Map",
+      "color": "#0891B2",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-16",
+          "categoryId": "gk-world-geo",
+          "categoryName": "World Geography",
+          "questionNumber": 1,
+          "globalNumber": 16,
+          "questionText": "Which is the deepest oceanic trench on Earth?",
+          "options": [
+            "Puerto Rico Trench",
+            "Java Trench",
+            "Mariana Trench",
+            "Tonga Trench"
+          ],
+          "correctIndex": 2,
+          "explanation": "The Mariana Trench in the western Pacific Ocean contains the Challenger Deep, measuring approximately 11,034 meters deep.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-17",
+          "categoryId": "gk-world-geo",
+          "categoryName": "World Geography",
+          "questionNumber": 2,
+          "globalNumber": 17,
+          "questionText": "Which narrow strait separates the African continent from Europe (Spain from Morocco)?",
+          "options": [
+            "Strait of Hormuz",
+            "Strait of Malacca",
+            "Strait of Gibraltar",
+            "Bosphorus Strait"
+          ],
+          "correctIndex": 2,
+          "explanation": "The Strait of Gibraltar connects the Atlantic Ocean to the Mediterranean Sea and separates Spain from Morocco.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-18",
+          "categoryId": "gk-world-geo",
+          "categoryName": "World Geography",
+          "questionNumber": 3,
+          "globalNumber": 18,
+          "questionText": "Lake Baikal, the world's deepest and oldest freshwater lake by volume, is located in:",
+          "options": [
+            "Canada",
+            "Russia",
+            "Finland",
+            "Mongolia"
+          ],
+          "correctIndex": 1,
+          "explanation": "Lake Baikal in southern Siberia, Russia, contains roughly 20% of the world's unfrozen surface fresh water.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-19",
+          "categoryId": "gk-world-geo",
+          "categoryName": "World Geography",
+          "questionNumber": 4,
+          "globalNumber": 19,
+          "questionText": "The Atacama Desert, known as the driest non-polar desert on Earth, is situated in:",
+          "options": [
+            "Australia",
+            "Chile",
+            "Namibia",
+            "Egypt"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Atacama Desert is a high-altitude plateau in northern Chile, shadowed by the Andes and the Chilean Coast Range.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-20",
+          "categoryId": "gk-world-geo",
+          "categoryName": "World Geography",
+          "questionNumber": 5,
+          "globalNumber": 20,
+          "questionText": "Which line of latitude represents 66.5 degrees North of the Equator?",
+          "options": [
+            "Tropic of Cancer",
+            "Arctic Circle",
+            "Antarctic Circle",
+            "Prime Meridian"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Arctic Circle marks approximately 66.5° N, defining the southern limit of polar day and polar night.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-ind-const",
+      "slug": "indian-constitution",
+      "name": "Indian Constitution",
+      "description": "Articles, amendments, schedules, preamble, and fundamental rights enshrined in the Constitution.",
+      "iconName": "BookMarked",
+      "color": "#D97706",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-21",
+          "categoryId": "gk-ind-const",
+          "categoryName": "Indian Constitution",
+          "questionNumber": 1,
+          "globalNumber": 21,
+          "questionText": "Which Article of the Constitution guarantees the Right to Constitutional Remedies, called 'the heart and soul' by Dr. B.R. Ambedkar?",
+          "options": [
+            "Article 14",
+            "Article 19",
+            "Article 21",
+            "Article 32"
+          ],
+          "correctIndex": 3,
+          "explanation": "Article 32 empowers citizens to move the Supreme Court directly for the enforcement of fundamental rights through writs.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-22",
+          "categoryId": "gk-ind-const",
+          "categoryName": "Indian Constitution",
+          "questionNumber": 2,
+          "globalNumber": 22,
+          "questionText": "The words 'Socialist', 'Secular' and 'Integrity' were added to the Preamble by which Constitutional Amendment?",
+          "options": [
+            "24th Amendment",
+            "42nd Amendment",
+            "44th Amendment",
+            "73rd Amendment"
+          ],
+          "correctIndex": 1,
+          "explanation": "The 42nd Constitutional Amendment Act of 1976 added these three terms during the internal Emergency.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-23",
+          "categoryId": "gk-ind-const",
+          "categoryName": "Indian Constitution",
+          "questionNumber": 3,
+          "globalNumber": 23,
+          "questionText": "Which Schedule of the Indian Constitution enumerates the 22 officially recognized languages?",
+          "options": [
+            "Seventh Schedule",
+            "Eighth Schedule",
+            "Ninth Schedule",
+            "Tenth Schedule"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Eighth Schedule contains 22 scheduled languages including Hindi, Assamese, Bengali, Bodo, Dogri, Sanskrit, and Tamil.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-24",
+          "categoryId": "gk-ind-const",
+          "categoryName": "Indian Constitution",
+          "questionNumber": 4,
+          "globalNumber": 24,
+          "questionText": "Under which Article can the President proclaim Financial Emergency if the financial stability of India is threatened?",
+          "options": [
+            "Article 352",
+            "Article 356",
+            "Article 360",
+            "Article 365"
+          ],
+          "correctIndex": 2,
+          "explanation": "Article 360 empowers the President to declare a Financial Emergency. Notably, it has never been declared in India.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-25",
+          "categoryId": "gk-ind-const",
+          "categoryName": "Indian Constitution",
+          "questionNumber": 5,
+          "globalNumber": 25,
+          "questionText": "The concept of 'Procedure Established by Law' in Article 21 was borrowed from which country's constitution?",
+          "options": [
+            "United States",
+            "Japan",
+            "United Kingdom",
+            "Canada"
+          ],
+          "correctIndex": 1,
+          "explanation": "Article 21 borrowed 'Procedure Established by Law' from the Constitution of Japan (post-war 1947 constitution).",
+          "difficulty": "Hard"
+        }
+      ]
+    },
+    {
+      "id": "gk-ind-polity",
+      "slug": "indian-polity",
+      "name": "Indian Polity",
+      "description": "Parliament, President, Prime Minister, federal bodies, Election Commission, and local panchayats.",
+      "iconName": "Landmark",
+      "color": "#2563EB",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-26",
+          "categoryId": "gk-ind-polity",
+          "categoryName": "Indian Polity",
+          "questionNumber": 1,
+          "globalNumber": 26,
+          "questionText": "Who presides over the joint sitting of both Houses of Parliament in India?",
+          "options": [
+            "President of India",
+            "Vice President",
+            "Speaker of Lok Sabha",
+            "Prime Minister"
+          ],
+          "correctIndex": 2,
+          "explanation": "Under Article 118(4), the Speaker of the Lok Sabha presides over any joint sitting convened under Article 108.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-27",
+          "categoryId": "gk-ind-polity",
+          "categoryName": "Indian Polity",
+          "questionNumber": 2,
+          "globalNumber": 27,
+          "questionText": "What is the maximum constitutionally sanctioned strength of the Rajya Sabha?",
+          "options": [
+            "245",
+            "250",
+            "255",
+            "260"
+          ],
+          "correctIndex": 1,
+          "explanation": "Article 80 fixes the maximum strength of Rajya Sabha at 250 (238 elected from States/UTs + 12 nominated by the President).",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-28",
+          "categoryId": "gk-ind-polity",
+          "categoryName": "Indian Polity",
+          "questionNumber": 3,
+          "globalNumber": 28,
+          "questionText": "Which constitutional body is responsible for recommending the distribution of net tax proceeds between the Union and States?",
+          "options": [
+            "NITI Aayog",
+            "Finance Commission",
+            "GST Council",
+            "Inter-State Council"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Finance Commission, constituted under Article 280 every 5 years by the President, recommends fiscal devotions.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-29",
+          "categoryId": "gk-ind-polity",
+          "categoryName": "Indian Polity",
+          "questionNumber": 4,
+          "globalNumber": 29,
+          "questionText": "The 73rd Constitutional Amendment Act, 1992 gave constitutional status to which institution?",
+          "options": [
+            "Municipalities",
+            "Panchayati Raj Institutions",
+            "Tribal Advisory Councils",
+            "Lokpal"
+          ],
+          "correctIndex": 1,
+          "explanation": "The 73rd Amendment inserted Part IX and the Eleventh Schedule, establishing a three-tier Panchayati Raj system.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-30",
+          "categoryId": "gk-ind-polity",
+          "categoryName": "Indian Polity",
+          "questionNumber": 5,
+          "globalNumber": 30,
+          "questionText": "Who is the ex-officio Chairman of the Rajya Sabha (Council of States)?",
+          "options": [
+            "Chief Justice of India",
+            "Vice President of India",
+            "Prime Minister",
+            "Attorney General"
+          ],
+          "correctIndex": 1,
+          "explanation": "Under Article 64, the Vice President of India is the ex-officio Chairman of the Council of States.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-gen-science",
+      "slug": "general-science",
+      "name": "General Science",
+      "description": "Everyday scientific phenomena, units, SI standards, discoveries, and scientific instruments.",
+      "iconName": "FlaskConical",
+      "color": "#10B981",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-31",
+          "categoryId": "gk-gen-science",
+          "categoryName": "General Science",
+          "questionNumber": 1,
+          "globalNumber": 31,
+          "questionText": "Which instrument is used for measuring atmospheric air pressure?",
+          "options": [
+            "Barometer",
+            "Hygrometer",
+            "Anemometer",
+            "Manometer"
+          ],
+          "correctIndex": 0,
+          "explanation": "The mercury barometer, invented by Evangelista Torricelli, measures atmospheric pressure.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-32",
+          "categoryId": "gk-gen-science",
+          "categoryName": "General Science",
+          "questionNumber": 2,
+          "globalNumber": 32,
+          "questionText": "What causes the sparkling appearance and brilliance of a cut diamond?",
+          "options": [
+            "Diffraction of light",
+            "Total Internal Reflection",
+            "Polarization of light",
+            "Interference"
+          ],
+          "correctIndex": 1,
+          "explanation": "Diamond has a very small critical angle (~24.4°), which causes light entering it to undergo multiple Total Internal Reflections.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-33",
+          "categoryId": "gk-gen-science",
+          "categoryName": "General Science",
+          "questionNumber": 3,
+          "globalNumber": 33,
+          "questionText": "Which vitamin is synthesized in the human body with the assistance of sunlight on the skin?",
+          "options": [
+            "Vitamin A",
+            "Vitamin C",
+            "Vitamin D",
+            "Vitamin K"
+          ],
+          "correctIndex": 2,
+          "explanation": "UV-B rays trigger the conversion of 7-dehydrocholesterol in skin cells into cholecalciferol (Vitamin D3).",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-34",
+          "categoryId": "gk-gen-science",
+          "categoryName": "General Science",
+          "questionNumber": 4,
+          "globalNumber": 34,
+          "questionText": "What is the SI unit of electric potential difference?",
+          "options": [
+            "Ampere",
+            "Ohm",
+            "Volt",
+            "Coulomb"
+          ],
+          "correctIndex": 2,
+          "explanation": "The Volt (V), named after Alessandro Volta, is the SI unit measuring electric potential and electromotive force.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-35",
+          "categoryId": "gk-gen-science",
+          "categoryName": "General Science",
+          "questionNumber": 5,
+          "globalNumber": 35,
+          "questionText": "Dry Ice is the solid state of which substance?",
+          "options": [
+            "Carbon Monoxide",
+            "Carbon Dioxide",
+            "Nitrogen Dioxide",
+            "Sulfur Dioxide"
+          ],
+          "correctIndex": 1,
+          "explanation": "Dry ice is solid carbon dioxide (CO2) that sublimates directly into gas at -78.5 °C without turning into a liquid.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-physics",
+      "slug": "physics",
+      "name": "Physics",
+      "description": "Mechanics, gravitation, optics, acoustics, electromagnetism, and modern quantum physics.",
+      "iconName": "Atom",
+      "color": "#3B82F6",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-36",
+          "categoryId": "gk-physics",
+          "categoryName": "Physics",
+          "questionNumber": 1,
+          "globalNumber": 36,
+          "questionText": "What is the approximate speed of light in a vacuum?",
+          "options": [
+            "3 × 10^5 m/s",
+            "3 × 10^8 m/s",
+            "3 × 10^10 m/s",
+            "3 × 10^6 m/s"
+          ],
+          "correctIndex": 1,
+          "explanation": "The speed of light in vacuum is exactly 299,792,458 meters per second (~3 × 10^8 m/s).",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-37",
+          "categoryId": "gk-physics",
+          "categoryName": "Physics",
+          "questionNumber": 2,
+          "globalNumber": 37,
+          "questionText": "Which type of lens is prescribed to correct Myopia (near-sightedness)?",
+          "options": [
+            "Convex lens",
+            "Concave lens",
+            "Bifocal cylindrical lens",
+            "Plano-convex lens"
+          ],
+          "correctIndex": 1,
+          "explanation": "A diverging (concave) lens spreads incoming rays so the focused image falls directly on the retina rather than in front of it.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-38",
+          "categoryId": "gk-physics",
+          "categoryName": "Physics",
+          "questionNumber": 3,
+          "globalNumber": 38,
+          "questionText": "Newton's First Law of Motion is also widely termed as the:",
+          "options": [
+            "Law of Conservation of Energy",
+            "Law of Inertia",
+            "Law of Acceleration",
+            "Law of Action-Reaction"
+          ],
+          "correctIndex": 1,
+          "explanation": "Newton's First Law describes inertia: a body remains at rest or in uniform straight motion unless acted upon by a net external force.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-39",
+          "categoryId": "gk-physics",
+          "categoryName": "Physics",
+          "questionNumber": 4,
+          "globalNumber": 39,
+          "questionText": "What is the escape velocity required for an object launched from the surface of Earth?",
+          "options": [
+            "9.8 km/s",
+            "11.2 km/s",
+            "15.4 km/s",
+            "7.9 km/s"
+          ],
+          "correctIndex": 1,
+          "explanation": "Earth's escape velocity is roughly 11.2 km/s (~25,000 mph) to overcome the planet's gravitational well.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-40",
+          "categoryId": "gk-physics",
+          "categoryName": "Physics",
+          "questionNumber": 5,
+          "globalNumber": 40,
+          "questionText": "The phenomenon where frequency of sound or light changes relative to an observer in motion is called the:",
+          "options": [
+            "Raman Effect",
+            "Doppler Effect",
+            "Tyndall Effect",
+            "Photoelectric Effect"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Doppler Effect describes the apparent upward or downward shift in frequency of waves emitted by a source in relative motion.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-chemistry",
+      "slug": "chemistry",
+      "name": "Chemistry",
+      "description": "Elements, periodic trends, acids and bases, metals, chemical reactions, and daily compounds.",
+      "iconName": "TestTube",
+      "color": "#8B5CF6",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-41",
+          "categoryId": "gk-chemistry",
+          "categoryName": "Chemistry",
+          "questionNumber": 1,
+          "globalNumber": 41,
+          "questionText": "What is the common chemical name of Plaster of Paris?",
+          "options": [
+            "Calcium Carbonate",
+            "Calcium Sulphate Hemihydrate",
+            "Calcium Sulphate Dihydrate",
+            "Calcium Hydroxide"
+          ],
+          "correctIndex": 1,
+          "explanation": "Plaster of Paris is Calcium Sulphate Hemihydrate (CaSO4·1/2H2O), obtained by heating gypsum (CaSO4·2H2O) to 373 K.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-42",
+          "categoryId": "gk-chemistry",
+          "categoryName": "Chemistry",
+          "questionNumber": 2,
+          "globalNumber": 42,
+          "questionText": "Which metal exists in liquid state at standard room temperature (25 °C)?",
+          "options": [
+            "Sodium",
+            "Gallium",
+            "Mercury",
+            "Bromine"
+          ],
+          "correctIndex": 2,
+          "explanation": "Mercury (Hg) is the only metallic element that is liquid at standard temperature and pressure (Bromine is a liquid non-metal).",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-43",
+          "categoryId": "gk-chemistry",
+          "categoryName": "Chemistry",
+          "questionNumber": 3,
+          "globalNumber": 43,
+          "questionText": "A solution with a pH value of 3 is considered:",
+          "options": [
+            "Neutral",
+            "Strongly Alkaline",
+            "Acidic",
+            "Weakly Alkaline"
+          ],
+          "correctIndex": 2,
+          "explanation": "On the pH scale (0–14), values below 7 indicate acidity, with lower numbers representing higher hydronium concentration.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-44",
+          "categoryId": "gk-chemistry",
+          "categoryName": "Chemistry",
+          "questionNumber": 4,
+          "globalNumber": 44,
+          "questionText": "What is the main constituent gas present in Bio-gas (Gobar gas) and Natural Gas?",
+          "options": [
+            "Propane",
+            "Methane",
+            "Ethane",
+            "Butane"
+          ],
+          "correctIndex": 1,
+          "explanation": "Methane (CH4) forms 55–70% of biogas and over 85–90% of natural gas.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-45",
+          "categoryId": "gk-chemistry",
+          "categoryName": "Chemistry",
+          "questionNumber": 5,
+          "globalNumber": 45,
+          "questionText": "Which gas is released during the photosynthesis reaction by green plants?",
+          "options": [
+            "Nitrogen",
+            "Oxygen",
+            "Carbon Dioxide",
+            "Hydrogen"
+          ],
+          "correctIndex": 1,
+          "explanation": "During light-dependent photolysis of water in photosynthesis, molecular oxygen (O2) is produced and liberated into the atmosphere.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-biology",
+      "slug": "biology",
+      "name": "Biology",
+      "description": "Cell biology, organ systems, human physiology, genetics, enzymes, and pathogens.",
+      "iconName": "Dna",
+      "color": "#EC4899",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-46",
+          "categoryId": "gk-biology",
+          "categoryName": "Biology",
+          "questionNumber": 1,
+          "globalNumber": 46,
+          "questionText": "Which cellular organelle is universally termed the 'Powerhouse of the Cell'?",
+          "options": [
+            "Ribosome",
+            "Golgi Apparatus",
+            "Mitochondria",
+            "Lysosome"
+          ],
+          "correctIndex": 2,
+          "explanation": "Mitochondria generate most of the chemical energy needed by cellular reactions through the synthesis of ATP.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-47",
+          "categoryId": "gk-biology",
+          "categoryName": "Biology",
+          "questionNumber": 2,
+          "globalNumber": 47,
+          "questionText": "Which blood group is known as the 'Universal Donor' in the ABO system?",
+          "options": [
+            "Group AB Positive",
+            "Group O Negative",
+            "Group A Positive",
+            "Group B Negative"
+          ],
+          "correctIndex": 1,
+          "explanation": "Type O Negative red blood cells lack A, B, and Rh surface antigens, minimizing the risk of adverse transfusion reactions.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-48",
+          "categoryId": "gk-biology",
+          "categoryName": "Biology",
+          "questionNumber": 3,
+          "globalNumber": 48,
+          "questionText": "Insulin hormone, which regulates blood glucose levels, is secreted by which organ?",
+          "options": [
+            "Liver",
+            "Pancreas",
+            "Thyroid",
+            "Adrenal gland"
+          ],
+          "correctIndex": 1,
+          "explanation": "The beta cells within the Islets of Langerhans in the pancreas secrete insulin into the bloodstream.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-49",
+          "categoryId": "gk-biology",
+          "categoryName": "Biology",
+          "questionNumber": 4,
+          "globalNumber": 49,
+          "questionText": "What is the basic functional filtering unit of the human kidney called?",
+          "options": [
+            "Neuron",
+            "Nephron",
+            "Alveolus",
+            "Hepatocyte"
+          ],
+          "correctIndex": 1,
+          "explanation": "Each human kidney contains roughly one million nephrons that filter metabolic waste from the blood.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-50",
+          "categoryId": "gk-biology",
+          "categoryName": "Biology",
+          "questionNumber": 5,
+          "globalNumber": 50,
+          "questionText": "Which vitamin deficiency is responsible for causing Rickets in children?",
+          "options": [
+            "Vitamin A",
+            "Vitamin B1",
+            "Vitamin C",
+            "Vitamin D"
+          ],
+          "correctIndex": 3,
+          "explanation": "Vitamin D deficiency leads to impaired bone mineralization, manifesting as soft and deformed bones (Rickets).",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-space",
+      "slug": "space-astronomy",
+      "name": "Space and Astronomy",
+      "description": "Solar system, planetary science, space missions, satellites, black holes, and constellations.",
+      "iconName": "Rocket",
+      "color": "#6366F1",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-51",
+          "categoryId": "gk-space",
+          "categoryName": "Space and Astronomy",
+          "questionNumber": 1,
+          "globalNumber": 51,
+          "questionText": "Which planet in our solar system is nicknamed the 'Red Planet' due to iron oxide on its surface?",
+          "options": [
+            "Venus",
+            "Mars",
+            "Mercury",
+            "Jupiter"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mars appears reddish-orange because its regolith is rich in iron(III) oxide (rust).",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-52",
+          "categoryId": "gk-space",
+          "categoryName": "Space and Astronomy",
+          "questionNumber": 2,
+          "globalNumber": 52,
+          "questionText": "ISRO's Chandrayaan-3 successfully soft-landed near which lunar region on August 23, 2023?",
+          "options": [
+            "Sea of Tranquility",
+            "Lunar North Pole",
+            "Lunar South Pole",
+            "Ocean of Storms"
+          ],
+          "correctIndex": 2,
+          "explanation": "India became the first nation in history to land a spacecraft near the challenging South Pole of the Moon.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-53",
+          "categoryId": "gk-space",
+          "categoryName": "Space and Astronomy",
+          "questionNumber": 3,
+          "globalNumber": 53,
+          "questionText": "What is the name of the boundary beyond which nothing, not even light, can escape a black hole?",
+          "options": [
+            "Singularity",
+            "Photon Sphere",
+            "Event Horizon",
+            "Ergosphere"
+          ],
+          "correctIndex": 2,
+          "explanation": "The event horizon marks the threshold where the escape velocity equals or exceeds the speed of light.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-54",
+          "categoryId": "gk-space",
+          "categoryName": "Space and Astronomy",
+          "questionNumber": 4,
+          "globalNumber": 54,
+          "questionText": "Which is the largest natural moon in our solar system, orbiting the planet Jupiter?",
+          "options": [
+            "Titan",
+            "Ganymede",
+            "Europa",
+            "Callisto"
+          ],
+          "correctIndex": 1,
+          "explanation": "Ganymede is the largest moon in the solar system, even exceeding the planet Mercury in diameter.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-55",
+          "categoryId": "gk-space",
+          "categoryName": "Space and Astronomy",
+          "questionNumber": 5,
+          "globalNumber": 55,
+          "questionText": "What was India's first dedicated solar observatory mission, launched by ISRO in September 2023?",
+          "options": [
+            "Astrosat",
+            "Aditya-L1",
+            "Gaganyaan",
+            "XPoSat"
+          ],
+          "correctIndex": 1,
+          "explanation": "Aditya-L1 was launched towards the Sun-Earth Lagrange point 1 (L1) to study solar corona dynamics and solar flares.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-environment",
+      "slug": "environment-ecology",
+      "name": "Environment and Ecology",
+      "description": "Biodiversity, climate protocols, national parks, pollution, and global environmental conservation.",
+      "iconName": "Trees",
+      "color": "#16A34A",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-56",
+          "categoryId": "gk-environment",
+          "categoryName": "Environment and Ecology",
+          "questionNumber": 1,
+          "globalNumber": 56,
+          "questionText": "The Ramsar Convention is an international treaty dedicated to the conservation and sustainable use of:",
+          "options": [
+            "Coral reefs",
+            "Wetlands",
+            "Tropical rainforests",
+            "Mountain ecosystems"
+          ],
+          "correctIndex": 1,
+          "explanation": "Signed in Ramsar, Iran in 1971, the Ramsar Convention protects wetlands of international ecological importance.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-57",
+          "categoryId": "gk-environment",
+          "categoryName": "Environment and Ecology",
+          "questionNumber": 2,
+          "globalNumber": 57,
+          "questionText": "Which gas in the stratosphere shields life on Earth from harmful ultraviolet-B radiation?",
+          "options": [
+            "Ozone (O3)",
+            "Carbon dioxide",
+            "Methane",
+            "Nitrous oxide"
+          ],
+          "correctIndex": 0,
+          "explanation": "The stratospheric ozone layer absorbs high-frequency UV radiation, preventing cataracts and DNA damage.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-58",
+          "categoryId": "gk-environment",
+          "categoryName": "Environment and Ecology",
+          "questionNumber": 3,
+          "globalNumber": 58,
+          "questionText": "Which international agreement signed in 1987 phased out the production of chlorofluorocarbons (CFCs)?",
+          "options": [
+            "Kyoto Protocol",
+            "Montreal Protocol",
+            "Paris Agreement",
+            "Basel Convention"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Montreal Protocol on Substances that Deplete the Ozone Layer successfully phased out nearly 99% of ozone-depleting substances.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-59",
+          "categoryId": "gk-environment",
+          "categoryName": "Environment and Ecology",
+          "questionNumber": 4,
+          "globalNumber": 59,
+          "questionText": "Kaziranga National Park in Assam is globally celebrated for hosting the largest population of which endangered animal?",
+          "options": [
+            "Bengal Tiger",
+            "Great Indian One-Horned Rhinoceros",
+            "Snow Leopard",
+            "Asian Lion"
+          ],
+          "correctIndex": 1,
+          "explanation": "Kaziranga holds two-thirds of the world's population of the Great Indian One-Horned Rhinoceros (Rhinoceros unicornis).",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-60",
+          "categoryId": "gk-environment",
+          "categoryName": "Environment and Ecology",
+          "questionNumber": 5,
+          "globalNumber": 60,
+          "questionText": "What is celebrated worldwide every year on June 5th?",
+          "options": [
+            "Earth Day",
+            "World Environment Day",
+            "World Water Day",
+            "Ozone Layer Day"
+          ],
+          "correctIndex": 1,
+          "explanation": "World Environment Day has been celebrated on June 5th annually since 1973 under the United Nations Environment Programme (UNEP).",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-ind-economy",
+      "slug": "indian-economy",
+      "name": "Indian Economy",
+      "description": "RBI monetary policy, GDP indicators, banking reforms, GST, agriculture, and public finance.",
+      "iconName": "TrendingUp",
+      "color": "#EA580C",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-61",
+          "categoryId": "gk-ind-economy",
+          "categoryName": "Indian Economy",
+          "questionNumber": 1,
+          "globalNumber": 61,
+          "questionText": "Which apex financial institution serves as the Central Bank and regulatory authority of the Indian banking system?",
+          "options": [
+            "State Bank of India",
+            "Reserve Bank of India",
+            "SEBI",
+            "NABARD"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Reserve Bank of India (RBI), established on April 1, 1935 under the RBI Act 1934, is the monetary authority of India.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-62",
+          "categoryId": "gk-ind-economy",
+          "categoryName": "Indian Economy",
+          "questionNumber": 2,
+          "globalNumber": 62,
+          "questionText": "The Goods and Services Tax (GST) rolled out across India on which date?",
+          "options": [
+            "April 1, 2016",
+            "July 1, 2017",
+            "August 15, 2017",
+            "January 1, 2018"
+          ],
+          "correctIndex": 1,
+          "explanation": "The nationwide destination-based indirect tax (GST) was officially implemented on July 1, 2017 via the 101st Amendment Act.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-63",
+          "categoryId": "gk-ind-economy",
+          "categoryName": "Indian Economy",
+          "questionNumber": 3,
+          "globalNumber": 63,
+          "questionText": "The interest rate at which the Reserve Bank of India lends short-term money to commercial banks against government securities is called:",
+          "options": [
+            "Reverse Repo Rate",
+            "Repo Rate",
+            "Bank Rate",
+            "Marginal Standing Facility"
+          ],
+          "correctIndex": 1,
+          "explanation": "Repo (Repurchasing Option) Rate is the rate at which the central bank lends money to commercial banks against pledged collateral.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-64",
+          "categoryId": "gk-ind-economy",
+          "categoryName": "Indian Economy",
+          "questionNumber": 4,
+          "globalNumber": 64,
+          "questionText": "In which year did the Government of India launch major New Economic Reforms (LPG – Liberalization, Privatization, Globalization)?",
+          "options": [
+            "1985",
+            "1991",
+            "1998",
+            "2001"
+          ],
+          "correctIndex": 1,
+          "explanation": "In July 1991, under Prime Minister P.V. Narasimha Rao and Finance Minister Dr. Manmohan Singh, India initiated historic structural economic reforms.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-65",
+          "categoryId": "gk-ind-economy",
+          "categoryName": "Indian Economy",
+          "questionNumber": 5,
+          "globalNumber": 65,
+          "questionText": "Which statutory organization regulates the securities, stock exchanges, and commodity derivative markets in India?",
+          "options": [
+            "IRDAI",
+            "SEBI",
+            "PFRDA",
+            "CCI"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Securities and Exchange Board of India (SEBI) was established as a statutory regulatory body in 1992.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-world-economy",
+      "slug": "world-economy",
+      "name": "World Economy",
+      "description": "International monetary organizations (IMF, World Bank, WTO), exchange systems, and trade treaties.",
+      "iconName": "Building2",
+      "color": "#4F46E5",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-66",
+          "categoryId": "gk-world-economy",
+          "categoryName": "World Economy",
+          "questionNumber": 1,
+          "globalNumber": 66,
+          "questionText": "Where are the headquarters of both the International Monetary Fund (IMF) and the World Bank situated?",
+          "options": [
+            "Geneva, Switzerland",
+            "New York, USA",
+            "Washington, D.C., USA",
+            "London, UK"
+          ],
+          "correctIndex": 2,
+          "explanation": "Both Bretton Woods twins (IMF and World Bank) are headquartered in Washington, D.C.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-67",
+          "categoryId": "gk-world-economy",
+          "categoryName": "World Economy",
+          "questionNumber": 2,
+          "globalNumber": 67,
+          "questionText": "Special Drawing Rights (SDRs) are an international supplementary reserve asset created by which entity?",
+          "options": [
+            "World Bank",
+            "International Monetary Fund",
+            "Bank for International Settlements",
+            "Federal Reserve"
+          ],
+          "correctIndex": 1,
+          "explanation": "SDRs were established by the IMF in 1969 to supplement member countries' official foreign exchange reserves.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-68",
+          "categoryId": "gk-world-economy",
+          "categoryName": "World Economy",
+          "questionNumber": 3,
+          "globalNumber": 68,
+          "questionText": "The World Trade Organization (WTO), which replaced GATT in 1995, is headquartered in:",
+          "options": [
+            "Paris",
+            "Geneva",
+            "Vienna",
+            "Brussels"
+          ],
+          "correctIndex": 1,
+          "explanation": "The WTO is headquartered at the Centre William Rappard in Geneva, Switzerland.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-69",
+          "categoryId": "gk-world-economy",
+          "categoryName": "World Economy",
+          "questionNumber": 4,
+          "globalNumber": 69,
+          "questionText": "Which European organization issues and regulates the single currency known as the Euro?",
+          "options": [
+            "Bank of England",
+            "European Central Bank (ECB)",
+            "Deutsche Bundesbank",
+            "Swiss National Bank"
+          ],
+          "correctIndex": 1,
+          "explanation": "The European Central Bank, headquartered in Frankfurt, Germany, conducts monetary policy for the Eurozone.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-70",
+          "categoryId": "gk-world-economy",
+          "categoryName": "World Economy",
+          "questionNumber": 5,
+          "globalNumber": 70,
+          "questionText": "What economic metric measures income inequality across a population on a scale of 0 to 1?",
+          "options": [
+            "Human Development Index",
+            "Gini Coefficient",
+            "Misery Index",
+            "Purchasing Power Parity"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Gini coefficient ranges from 0 (perfect equality) to 1 (maximal inequality where one person has all wealth).",
+          "difficulty": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "gk-sports",
+      "slug": "sports",
+      "name": "Sports",
+      "description": "Olympics, cricket, football, tennis grand slams, track and field, and historic athletic records.",
+      "iconName": "Trophy",
+      "color": "#E11D48",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-71",
+          "categoryId": "gk-sports",
+          "categoryName": "Sports",
+          "questionNumber": 1,
+          "globalNumber": 71,
+          "questionText": "Neeraj Chopra clinched India's first-ever Olympic track and field Gold medal in Tokyo 2020 in which discipline?",
+          "options": [
+            "Shot Put",
+            "Javelin Throw",
+            "Long Jump",
+            "Pole Vault"
+          ],
+          "correctIndex": 1,
+          "explanation": "Neeraj Chopra made history on August 7, 2021, throwing 87.58 meters in the men's javelin throw final.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-72",
+          "categoryId": "gk-sports",
+          "categoryName": "Sports",
+          "questionNumber": 2,
+          "globalNumber": 72,
+          "questionText": "Which Grand Slam tennis tournament is traditionally played on natural grass courts?",
+          "options": [
+            "Australian Open",
+            "French Open",
+            "Wimbledon",
+            "US Open"
+          ],
+          "correctIndex": 2,
+          "explanation": "Wimbledon, held at the All England Club in London, is the oldest tennis tournament in the world and the only Grand Slam played on grass.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-73",
+          "categoryId": "gk-sports",
+          "categoryName": "Sports",
+          "questionNumber": 3,
+          "globalNumber": 73,
+          "questionText": "Which nation won the FIFA Men's World Cup 2022 held in Qatar?",
+          "options": [
+            "France",
+            "Argentina",
+            "Croatia",
+            "Brazil"
+          ],
+          "correctIndex": 1,
+          "explanation": "Argentina, led by Lionel Messi, won their third World Cup title after a thrilling final against France.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-74",
+          "categoryId": "gk-sports",
+          "categoryName": "Sports",
+          "questionNumber": 4,
+          "globalNumber": 74,
+          "questionText": "The Thomas Cup and Uber Cup are the premier biennial world team championships in which sport?",
+          "options": [
+            "Table Tennis",
+            "Badminton",
+            "Squash",
+            "Lawn Tennis"
+          ],
+          "correctIndex": 1,
+          "explanation": "Thomas Cup (men) and Uber Cup (women) are the world team badminton championships conducted by BWF.",
+          "difficulty": "Medium"
+        },
+        {
+          "id": "gk-q-75",
+          "categoryId": "gk-sports",
+          "categoryName": "Sports",
+          "questionNumber": 5,
+          "globalNumber": 75,
+          "questionText": "What is the standard marathon running distance in official road athletic races?",
+          "options": [
+            "40.195 km",
+            "42.195 km",
+            "45.000 km",
+            "38.500 km"
+          ],
+          "correctIndex": 1,
+          "explanation": "The official marathon distance is 42.195 kilometers (26 miles and 385 yards), standardized since the 1908 London Games.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-awards",
+      "slug": "awards-honours",
+      "name": "Awards and Honours",
+      "description": "Bharat Ratna, Nobel Prizes, Jnanpith, Booker Prize, Oscars, and Gallantry awards.",
+      "iconName": "Medal",
+      "color": "#CA8A04",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-76",
+          "categoryId": "gk-awards",
+          "categoryName": "Awards and Honours",
+          "questionNumber": 1,
+          "globalNumber": 76,
+          "questionText": "Who was the first Indian citizen to be awarded the Nobel Prize (Nobel Prize in Literature, 1913)?",
+          "options": [
+            "C.V. Raman",
+            "Rabindranath Tagore",
+            "Mother Teresa",
+            "Hargobind Khorana"
+          ],
+          "correctIndex": 1,
+          "explanation": "Rabindranath Tagore received the 1913 Nobel Prize in Literature for his collection of verses 'Gitanjali'.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-77",
+          "categoryId": "gk-awards",
+          "categoryName": "Awards and Honours",
+          "questionNumber": 2,
+          "globalNumber": 77,
+          "questionText": "What is the highest civilian award conferred by the Republic of India?",
+          "options": [
+            "Padma Vibhushan",
+            "Bharat Ratna",
+            "Padma Bhushan",
+            "Param Vir Chakra"
+          ],
+          "correctIndex": 1,
+          "explanation": "Instituted in 1954, the Bharat Ratna is India's highest civilian decoration, recognizing exceptional service.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-78",
+          "categoryId": "gk-awards",
+          "categoryName": "Awards and Honours",
+          "questionNumber": 3,
+          "globalNumber": 78,
+          "questionText": "The prestigious Dadasaheb Phalke Award is recognized as the highest honour in which creative field in India?",
+          "options": [
+            "Classical Music",
+            "Literature",
+            "Cinema",
+            "Theatre"
+          ],
+          "correctIndex": 2,
+          "explanation": "Presented annually at the National Film Awards, it honors lifetime contribution to Indian cinema.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-79",
+          "categoryId": "gk-awards",
+          "categoryName": "Awards and Honours",
+          "questionNumber": 4,
+          "globalNumber": 79,
+          "questionText": "What is India's highest military decoration for valour shown in the presence of the enemy?",
+          "options": [
+            "Maha Vir Chakra",
+            "Kirti Chakra",
+            "Param Vir Chakra",
+            "Shaurya Chakra"
+          ],
+          "correctIndex": 2,
+          "explanation": "The Param Vir Chakra (PVC) is India's highest wartime gallantry medal, designed by Savitri Khanolkar.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-80",
+          "categoryId": "gk-awards",
+          "categoryName": "Awards and Honours",
+          "questionNumber": 5,
+          "globalNumber": 80,
+          "questionText": "The Nobel Peace Prize is ceremonies annually in which city, unlike the other Nobel Prizes in Stockholm?",
+          "options": [
+            "Geneva",
+            "Oslo",
+            "Copenhagen",
+            "The Hague"
+          ],
+          "correctIndex": 1,
+          "explanation": "According to Alfred Nobel's will, the Nobel Peace Prize is awarded in Oslo, Norway, by the Norwegian Nobel Committee.",
+          "difficulty": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "gk-books",
+      "slug": "books-authors",
+      "name": "Books and Authors",
+      "description": "Classic literature, landmark historical autobiographies, and modern bestselling literary masterworks.",
+      "iconName": "BookOpen",
+      "color": "#9333EA",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-81",
+          "categoryId": "gk-books",
+          "categoryName": "Books and Authors",
+          "questionNumber": 1,
+          "globalNumber": 81,
+          "questionText": "Who authored the monumental Sanskrit treatise on statecraft, economic policy, and military strategy titled 'Arthashastra'?",
+          "options": [
+            "Chanakya (Kautilya)",
+            "Kalidasa",
+            "Varahamihira",
+            "Megasthenes"
+          ],
+          "correctIndex": 0,
+          "explanation": "Chanakya (Kautilya), chief advisor to Chandragupta Maurya, authored the comprehensive Arthashastra.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-82",
+          "categoryId": "gk-books",
+          "categoryName": "Books and Authors",
+          "questionNumber": 2,
+          "globalNumber": 82,
+          "questionText": "The autobiographical work 'The Story of My Experiments with Truth' was authored by:",
+          "options": [
+            "Jawaharlal Nehru",
+            "Mahatma Gandhi",
+            "Subhas Chandra Bose",
+            "Dr. B.R. Ambedkar"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mohandas K. Gandhi penned his autobiography covering his life from childhood to 1921, originally written in Gujarati.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-83",
+          "categoryId": "gk-books",
+          "categoryName": "Books and Authors",
+          "questionNumber": 3,
+          "globalNumber": 83,
+          "questionText": "'The Discovery of India', written during imprisonment in Ahmednagar Fort (1942–1946), was authored by:",
+          "options": [
+            "Sardar Patel",
+            "Jawaharlal Nehru",
+            "Maulana Abul Kalam Azad",
+            "Sarojini Naidu"
+          ],
+          "correctIndex": 1,
+          "explanation": "Jawaharlal Nehru wrote this celebrated overview of Indian history and philosophy while jailed during the Quit India movement.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-84",
+          "categoryId": "gk-books",
+          "categoryName": "Books and Authors",
+          "questionNumber": 4,
+          "globalNumber": 84,
+          "questionText": "Who wrote the iconic novel 'The God of Small Things', which won the Booker Prize in 1997?",
+          "options": [
+            "Arundhati Roy",
+            "Jhumpa Lahiri",
+            "Salman Rushdie",
+            "Kiran Desai"
+          ],
+          "correctIndex": 0,
+          "explanation": "Arundhati Roy became the first Indian citizen to win the Man Booker Prize for Fiction with her debut novel set in Ayemenem, Kerala.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-85",
+          "categoryId": "gk-books",
+          "categoryName": "Books and Authors",
+          "questionNumber": 5,
+          "globalNumber": 85,
+          "questionText": "'Wings of Fire', the inspiring autobiography describing missile and satellite development, is written by:",
+          "options": [
+            "Vikram Sarabhai",
+            "Dr. A.P.J. Abdul Kalam",
+            "Homi Bhabha",
+            "Satish Dhawan"
+          ],
+          "correctIndex": 1,
+          "explanation": "Dr. A.P.J. Abdul Kalam, co-authored with Arun Tiwari, reflects on his journey from Rameswaram to becoming the Missile Man of India.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-personalities",
+      "slug": "important-personalities",
+      "name": "Important Personalities",
+      "description": "Pioneering scientists, reformists, statesmen, philosophers, and humanitarians.",
+      "iconName": "UserCheck",
+      "color": "#2563EB",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-86",
+          "categoryId": "gk-personalities",
+          "categoryName": "Important Personalities",
+          "questionNumber": 1,
+          "globalNumber": 86,
+          "questionText": "Who is widely revered as the 'Father of the Indian Constitution' and served as the Chairman of the Drafting Committee?",
+          "options": [
+            "Dr. Rajendra Prasad",
+            "Dr. B.R. Ambedkar",
+            "Jawaharlal Nehru",
+            "B.N. Rau"
+          ],
+          "correctIndex": 1,
+          "explanation": "Dr. Bhimrao Ramji Ambedkar chaired the Drafting Committee and was India's first Law and Justice Minister.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-87",
+          "categoryId": "gk-personalities",
+          "categoryName": "Important Personalities",
+          "questionNumber": 2,
+          "globalNumber": 87,
+          "questionText": "Who is hailed as the 'Iron Man of India' for integrating over 560 princely states into the Indian Union?",
+          "options": [
+            "Lal Bahadur Shastri",
+            "Sardar Vallabhbhai Patel",
+            "C. Rajagopalachari",
+            "Bhagat Singh"
+          ],
+          "correctIndex": 1,
+          "explanation": "Sardar Vallabhbhai Patel, India's first Deputy Prime Minister and Home Minister, achieved the historic unification of India.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-88",
+          "categoryId": "gk-personalities",
+          "categoryName": "Important Personalities",
+          "questionNumber": 3,
+          "globalNumber": 88,
+          "questionText": "Dr. Vikram Sarabhai is internationally celebrated as the father of which scientific institution in India?",
+          "options": [
+            "Indian Nuclear Program",
+            "Indian Space Program (ISRO)",
+            "Defense Research (DRDO)",
+            "Green Revolution"
+          ],
+          "correctIndex": 1,
+          "explanation": "Dr. Vikram Sarabhai established the Physical Research Laboratory (PRL) and founded the Indian Space Research Organisation (ISRO).",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-89",
+          "categoryId": "gk-personalities",
+          "categoryName": "Important Personalities",
+          "questionNumber": 4,
+          "globalNumber": 89,
+          "questionText": "Who is known as the 'Father of the Green Revolution in India' for introducing high-yielding varieties of wheat and rice?",
+          "options": [
+            "Verghese Kurien",
+            "M.S. Swaminathan",
+            "Norman Borlaug",
+            "Homi Bhabha"
+          ],
+          "correctIndex": 1,
+          "explanation": "M.S. Swaminathan led the development and adoption of semi-dwarf, high-yield wheat and rice varieties in the 1960s.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-90",
+          "categoryId": "gk-personalities",
+          "categoryName": "Important Personalities",
+          "questionNumber": 5,
+          "globalNumber": 90,
+          "questionText": "Who was the renowned social reformer who founded the Brahmo Samaj in 1828 and campaigned vigorously against Sati?",
+          "options": [
+            "Swami Vivekananda",
+            "Raja Ram Mohan Roy",
+            "Ishwar Chandra Vidyasagar",
+            "Dayananda Saraswati"
+          ],
+          "correctIndex": 1,
+          "explanation": "Raja Ram Mohan Roy's advocacy led to the British administration enacting the Sati Regulation XVII in 1829.",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-computers",
+      "slug": "computers-technology",
+      "name": "Computers and Technology",
+      "description": "Computer hardware, internet protocols, artificial intelligence, cybersecurity, and cloud computing.",
+      "iconName": "Cpu",
+      "color": "#0284C7",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-91",
+          "categoryId": "gk-computers",
+          "categoryName": "Computers and Technology",
+          "questionNumber": 1,
+          "globalNumber": 91,
+          "questionText": "Who is credited with inventing the World Wide Web (WWW) while working at CERN in 1989?",
+          "options": [
+            "Bill Gates",
+            "Tim Berners-Lee",
+            "Vint Cerf",
+            "Alan Turing"
+          ],
+          "correctIndex": 1,
+          "explanation": "Sir Tim Berners-Lee invented HTML, HTTP, and the World Wide Web to facilitate global information sharing among scientists.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-92",
+          "categoryId": "gk-computers",
+          "categoryName": "Computers and Technology",
+          "questionNumber": 2,
+          "globalNumber": 92,
+          "questionText": "What does the acronym 'URL' stand for in web internet navigation?",
+          "options": [
+            "Universal Resource Locator",
+            "Uniform Resource Locator",
+            "Unified Retrieval Link",
+            "Universal Routing Line"
+          ],
+          "correctIndex": 1,
+          "explanation": "URL stands for Uniform Resource Locator, specifying the network address where a resource is stored on the internet.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-93",
+          "categoryId": "gk-computers",
+          "categoryName": "Computers and Technology",
+          "questionNumber": 3,
+          "globalNumber": 93,
+          "questionText": "Which fundamental computer component is commonly regarded as the 'Brain of the Computer'?",
+          "options": [
+            "RAM",
+            "Central Processing Unit (CPU)",
+            "Hard Disk Drive",
+            "Motherboard"
+          ],
+          "correctIndex": 1,
+          "explanation": "The Central Processing Unit (CPU) executes arithmetic, logic, controlling, and input/output instructions specified by programs.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-94",
+          "categoryId": "gk-computers",
+          "categoryName": "Computers and Technology",
+          "questionNumber": 4,
+          "globalNumber": 94,
+          "questionText": "In cybersecurity, what type of malicious software encrypts a victim's files and demands financial payment for the decryption key?",
+          "options": [
+            "Trojan Horse",
+            "Spyware",
+            "Ransomware",
+            "Worm"
+          ],
+          "correctIndex": 2,
+          "explanation": "Ransomware holds computer systems or data hostage by cryptographic encryption until an extortion fee is remitted.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-95",
+          "categoryId": "gk-computers",
+          "categoryName": "Computers and Technology",
+          "questionNumber": 5,
+          "globalNumber": 95,
+          "questionText": "How many bits constitute a single Byte in modern digital computing?",
+          "options": [
+            "4 bits",
+            "8 bits",
+            "16 bits",
+            "32 bits"
+          ],
+          "correctIndex": 1,
+          "explanation": "By universal consensus in digital systems, 1 Byte equals exactly 8 bits (a group of 4 bits is called a nibble).",
+          "difficulty": "Easy"
+        }
+      ]
+    },
+    {
+      "id": "gk-gen-awareness",
+      "slug": "general-awareness",
+      "name": "General Awareness",
+      "description": "National symbols, international observances, headquarters, mottoes, and common civic literacy.",
+      "iconName": "Sparkles",
+      "color": "#14B8A6",
+      "questionCount": 5,
+      "questions": [
+        {
+          "id": "gk-q-96",
+          "categoryId": "gk-gen-awareness",
+          "categoryName": "General Awareness",
+          "questionNumber": 1,
+          "globalNumber": 96,
+          "questionText": "The national motto of India, 'Satyameva Jayate' (Truth Alone Triumphs), is inscribed below the National Emblem from which Upanishad?",
+          "options": [
+            "Katha Upanishad",
+            "Mundaka Upanishad",
+            "Chandogya Upanishad",
+            "Kena Upanishad"
+          ],
+          "correctIndex": 1,
+          "explanation": "The phrase 'Satyameva Jayate' originates from the sacred text Mundaka Upanishad (Mundaka 3, Khanda 1, Verse 6).",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-97",
+          "categoryId": "gk-gen-awareness",
+          "categoryName": "General Awareness",
+          "questionNumber": 2,
+          "globalNumber": 97,
+          "questionText": "Where are the permanent headquarters of the United Nations (UN) situated?",
+          "options": [
+            "Geneva, Switzerland",
+            "New York City, USA",
+            "Vienna, Austria",
+            "London, UK"
+          ],
+          "correctIndex": 1,
+          "explanation": "The United Nations is headquartered along the East River in Manhattan, New York City, functioning on extraterritorial soil.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-98",
+          "categoryId": "gk-gen-awareness",
+          "categoryName": "General Awareness",
+          "questionNumber": 3,
+          "globalNumber": 98,
+          "questionText": "What is the ratio of width to length of the National Flag of India (Tiranga)?",
+          "options": [
+            "1 : 2",
+            "2 : 3",
+            "3 : 4",
+            "3 : 5"
+          ],
+          "correctIndex": 1,
+          "explanation": "According to the Flag Code of India, the ratio of the width (height) to the length of the tricolor flag must be 2:3.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-99",
+          "categoryId": "gk-gen-awareness",
+          "categoryName": "General Awareness",
+          "questionNumber": 4,
+          "globalNumber": 99,
+          "questionText": "Which national park in India was the very first to be established (in 1936 as Hailey National Park)?",
+          "options": [
+            "Kaziranga",
+            "Jim Corbett National Park",
+            "Kanha National Park",
+            "Gir National Park"
+          ],
+          "correctIndex": 1,
+          "explanation": "Jim Corbett National Park in Nainital district, Uttarakhand, was founded in 1936 to protect the endangered Bengal tiger.",
+          "difficulty": "Easy"
+        },
+        {
+          "id": "gk-q-100",
+          "categoryId": "gk-gen-awareness",
+          "categoryName": "General Awareness",
+          "questionNumber": 5,
+          "globalNumber": 100,
+          "questionText": "Which day is officially commemorated in India every year as 'National Science Day' to honor the discovery of the Raman Effect?",
+          "options": [
+            "January 12",
+            "February 28",
+            "August 15",
+            "October 2"
+          ],
+          "correctIndex": 1,
+          "explanation": "February 28 marks the day Sir C.V. Raman discovered the Raman Effect in 1928, for which he received the 1930 Nobel Prize in Physics.",
+          "difficulty": "Easy"
+        }
+      ]
+    }
+  ],
+  "currentAffairs": [
+    {
+      "id": "ca-1",
+      "title": "India Expands Unified Payments Interface (UPI) Global Linkages Across 7 Nations",
+      "summary": "Cross-border real-time retail payment linkages established with Singapore, UAE, France, Mauritius, Nepal, Bhutan, and Sri Lanka.",
+      "content": "The Reserve Bank of India (RBI) and National Payments Corporation of India (NPCI International) have expanded instant cross-border retail payment linkages. Indian travelers and expatriates can now execute QR-code transactions and remittances using native rupee settlements, cutting transaction fees by over 60%.",
+      "period": "daily",
+      "category": "Economy",
+      "publishedDate": "2026-11-24",
+      "sourceName": "Reserve Bank of India & Press Information Bureau",
+      "sourceUrl": "https://pib.gov.in",
+      "importantHighlights": [
+        "Real-time rupee-based retail payment settlement in 7 partner nations",
+        "Over 14 billion monthly domestic transactions processed on UPI network",
+        "Eliminates high forex markup charges on standard debit/credit cards",
+        "Integrates with Singapore's PayNow and UAE's AANI payment systems"
+      ],
+      "isBookmarked": true,
+      "isPublished": true,
+      "quiz": {
+        "question": "Which Indian organization operates and oversees the Unified Payments Interface (UPI)?",
+        "options": [
+          "Reserve Bank of India directly",
+          "National Payments Corporation of India (NPCI)",
+          "NITI Aayog",
+          "State Bank of India"
+        ],
+        "correctIndex": 1,
+        "explanation": "NPCI is an umbrella organization created by RBI and the Indian Banks' Association (IBA) to operate retail payments and settlement systems."
+      }
+    },
+    {
+      "id": "ca-2",
+      "title": "ISRO Completes Key Flight Acceptance Testing for Gaganyaan Human Spaceflight Mission",
+      "summary": "Human-rated CE20 cryogenic engine and environmental life support system pass rigorous thermal-vacuum endurance protocols.",
+      "content": "ISRO's Liquid Propulsion Systems Centre (LPSC) successfully qualified the human-rated CE20 cryogenic engine powering the upper stage of the LVM3 launch vehicle. The uncrewed orbital flight test will carry humanoid robot 'Vyommitra' to evaluate capsule life support, deceleration parachutes, and sea recovery procedures.",
+      "period": "daily",
+      "category": "Science & Tech",
+      "publishedDate": "2026-11-23",
+      "sourceName": "Indian Space Research Organisation (ISRO)",
+      "sourceUrl": "https://www.isro.gov.in",
+      "importantHighlights": [
+        "Human-rated LVM3 (HLVM3) rocket tested for crew safety factors",
+        "Vyommitra female humanoid robot designed for uncrewed telemetry validation",
+        "Module planned for 400 km low Earth orbit (LEO) 3-day mission",
+        "Crew escape system (CES) validated through high-altitude pad abort tests"
+      ],
+      "isBookmarked": false,
+      "isPublished": true,
+      "quiz": {
+        "question": "What is the name of the female humanoid robot developed by ISRO for the Gaganyaan test flights?",
+        "options": [
+          "Mitra",
+          "Vyommitra",
+          "Gagandoot",
+          "Pragyan"
+        ],
+        "correctIndex": 1,
+        "explanation": "Vyommitra (Sanskrit for 'space friend') is designed to mimic crew functions and monitor environmental capsule parameters."
+      }
+    },
+    {
+      "id": "ca-3",
+      "title": "UN Climate Summit Reaffirms Global Renewable Energy Tripling Target by 2030",
+      "summary": "Over 190 countries pledge unified commitment to reach 11,000 GW of global renewable capacity with a dedicated climate finance facility.",
+      "content": "At the global climate conference, parties ratified the operational framework for the Loss and Damage Fund while committing to double global energy efficiency improvements and triple installed renewable generation. India showcased its achievement of exceeding 45% non-fossil installed electric capacity well ahead of 2030 targets.",
+      "period": "weekly",
+      "category": "Environment",
+      "publishedDate": "2026-11-20",
+      "sourceName": "United Nations Framework Convention on Climate Change (UNFCCC)",
+      "sourceUrl": "https://unfccc.int",
+      "importantHighlights": [
+        "Global target to reach 11,000 GW of renewable energy by 2030",
+        "Operationalization of the Loss and Damage climate finance mechanism",
+        "India crossed 190 GW non-fossil capacity led by solar and wind",
+        "Focus on green hydrogen, long-duration battery storage, and smart grids"
+      ],
+      "isBookmarked": true,
+      "isPublished": true,
+      "quiz": {
+        "question": "Where are the permanent administrative headquarters of the UNFCCC located?",
+        "options": [
+          "Geneva, Switzerland",
+          "Bonn, Germany",
+          "Nairobi, Kenya",
+          "Paris, France"
+        ],
+        "correctIndex": 1,
+        "explanation": "The UNFCCC secretariat is based at the UN campus in Bonn, Germany."
+      }
+    },
+    {
+      "id": "ca-4",
+      "title": "India-European Free Trade Association (EFTA) Signs Historic Trade and Economic Partnership Agreement (TEPA)",
+      "summary": "$100 billion investment commitment secured over 15 years in return for tariff-free industrial access across Switzerland, Norway, Iceland, and Liechtenstein.",
+      "content": "The landmark Trade and Economic Partnership Agreement (TEPA) between India and the four EFTA member states creates legally binding commitments for $100 billion in direct foreign investment, boosting domestic manufacturing in precision engineering, medical devices, pharmaceuticals, and green technologies.",
+      "period": "weekly",
+      "category": "International",
+      "publishedDate": "2026-11-18",
+      "sourceName": "Ministry of Commerce and Industry, Government of India",
+      "sourceUrl": "https://commerce.gov.in",
+      "importantHighlights": [
+        "Four EFTA members: Switzerland, Norway, Iceland, Liechtenstein",
+        "$100 billion investment commitment over 15 years into India",
+        "Tariff concessions on over 98% of Indian exports to EFTA nations",
+        "Excludes sensitive agricultural goods to safeguard domestic farmers"
+      ],
+      "isBookmarked": false,
+      "isPublished": true,
+      "quiz": {
+        "question": "Which of the following countries is NOT a member of the European Free Trade Association (EFTA)?",
+        "options": [
+          "Norway",
+          "Switzerland",
+          "Germany",
+          "Iceland"
+        ],
+        "correctIndex": 2,
+        "explanation": "Germany is a member of the European Union (EU), not EFTA. EFTA comprises Switzerland, Norway, Iceland, and Liechtenstein."
+      }
+    },
+    {
+      "id": "ca-5",
+      "title": "National Quantum Mission (NQM): India Establishes Four Thematic Hubs (T-Hubs)",
+      "summary": "₹6,003 crore mission advances Quantum Computing, Quantum Communication, Quantum Sensing, and Quantum Materials.",
+      "content": "The Department of Science and Technology (DST) formalized the technical framework for the National Quantum Mission. Four specialized thematic hubs were established at premier research institutions to develop intermediate-scale quantum computers (50-1000 physical qubits) and secure satellite quantum key distribution (QKD).",
+      "period": "monthly",
+      "category": "Science & Tech",
+      "publishedDate": "2026-11-10",
+      "sourceName": "Department of Science and Technology, Govt of India",
+      "sourceUrl": "https://dst.gov.in",
+      "importantHighlights": [
+        "Total budgetary outlay of ₹6,003.65 crore over 8 years",
+        "Four thematic pillars: Computing, Communication, Sensing, Materials",
+        "Target of 2,000 km ground-to-satellite quantum key distribution network",
+        "Spurs domestic semiconductor fabrication for superconducting qubits"
+      ],
+      "isBookmarked": false,
+      "isPublished": true,
+      "quiz": {
+        "question": "Which property allows quantum particles to exist simultaneously in multiple probabilistic states until measured?",
+        "options": [
+          "Quantum Tunneling",
+          "Superposition",
+          "Entanglement",
+          "Decoherence"
+        ],
+        "correctIndex": 1,
+        "explanation": "Superposition is the fundamental quantum principle where a physical system exists across linear combinations of states."
+      }
+    },
+    {
+      "id": "ca-6",
+      "title": "Election Commission of India Upgrades Accessible Voting Facilities and Home Voting for Senior Citizens",
+      "summary": "Expansion of Form 12D postal ballot facilities and Saksham app features for 85+ seniors and Persons with Disabilities (PwDs).",
+      "content": "The Election Commission of India (ECI) expanded its home-voting protocol under statutory election conduct rules. Citizens aged 85 and above, alongside benchmark disabled voters, can opt for home balloting supervised by bipartite poll teams with end-to-end videography and political agent scrutiny.",
+      "period": "monthly",
+      "category": "Governance",
+      "publishedDate": "2026-11-05",
+      "sourceName": "Election Commission of India (ECI)",
+      "sourceUrl": "https://eci.gov.in",
+      "importantHighlights": [
+        "Optional home voting through Form 12D for citizens aged 85+",
+        "Videographed dual-official visits preserving secret ballot integrity",
+        "Enhanced Saksham app for braille ballot and wheelchair reservations",
+        "Strengthens voter turnout across marginalized demographic groups"
+      ],
+      "isBookmarked": false,
+      "isPublished": true,
+      "quiz": {
+        "question": "Which Article of the Indian Constitution provides for an independent Election Commission of India?",
+        "options": [
+          "Article 280",
+          "Article 324",
+          "Article 352",
+          "Article 370"
+        ],
+        "correctIndex": 1,
+        "explanation": "Article 324 vests the superintendence, direction, and control of elections in an autonomous Election Commission."
+      }
+    }
+  ],
+  "liveSessions": [
+    {
+      "id": "AK-2025",
+      "childId": "acc-01",
+      "childName": "Leo Jenkins",
+      "childAvatar": "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
+      "parentAccountId": "usr-admin",
+      "parentName": "Dr. Sarah Jenkins",
+      "requestedBy": "Dr. Sarah Jenkins (admin)",
+      "cameraStatus": "active",
+      "audioStatus": "active",
+      "locationStatus": "active",
+      "connectionQuality": "excellent",
+      "status": "active",
+      "startTime": "2026-11-25T06:36:44.087Z",
+      "maxDurationMinutes": 15,
+      "elapsedSeconds": 142,
+      "reason": "Scheduled routine examination check-in",
+      "sessionNotes": "Authorized live check-in active with bilateral consent."
+    }
+  ],
+  "consentAuditEvents": [
+    {
+      "id": "aud-1796141698684-994",
+      "timestamp": "2026-12-01T16:14:58.685Z",
+      "accountId": "cand-7386",
+      "accountName": "Karthik Invited",
+      "permissionType": "recording",
+      "action": "RECORDING_STOPPED",
+      "previousStatus": "recording_in_progress",
+      "newStatus": "saved_clip",
+      "consentVersion": "v2.4.0",
+      "sessionId": "sess-3815",
+      "requestSource": "Live Stream Recorder",
+      "ipAddress": "127.0.0.1",
+      "details": "Saved video recording clip of 8s (rec-1796141698624)",
+      "actorRole": "admin",
+      "actorName": "Chief Exam Controller (Admin)"
+    },
+    {
+      "id": "aud-1796129175424-505",
+      "timestamp": "2026-12-01T12:46:15.424Z",
+      "accountId": "ch-c-knoion1",
+      "accountName": "Karthik Raja",
+      "permissionType": "recording",
+      "action": "RECORDING_STOPPED",
+      "previousStatus": "recording_in_progress",
+      "newStatus": "saved_clip",
+      "consentVersion": "v2.4.0",
+      "sessionId": "sess-2113",
+      "requestSource": "Live Stream Recorder",
+      "ipAddress": "127.0.0.1",
+      "details": "Saved video recording clip of 9s (rec-1796129175330)",
+      "actorRole": "admin",
+      "actorName": "Chief Exam Controller (Admin)"
+    },
+    {
+      "id": "aud-1796129071457-611",
+      "timestamp": "2026-12-01T12:44:31.457Z",
+      "accountId": "ch-01",
+      "accountName": "Student",
+      "permissionType": "recording",
+      "action": "RECORDING_STOPPED",
+      "previousStatus": "recording_in_progress",
+      "newStatus": "saved_clip",
+      "consentVersion": "v2.4.0",
+      "sessionId": "sess-9225",
+      "requestSource": "Live Stream Recorder",
+      "ipAddress": "127.0.0.1",
+      "details": "Saved video recording clip of 7s (rec-1796129071431)",
+      "actorRole": "admin",
+      "actorName": "Chief Exam Controller (Admin)"
+    },
+    {
+      "id": "aud-1796129070206-739",
+      "timestamp": "2026-12-01T12:44:30.206Z",
+      "accountId": "ch-01",
+      "accountName": "Student",
+      "permissionType": "recording",
+      "action": "RECORDING_STOPPED",
+      "previousStatus": "recording_in_progress",
+      "newStatus": "saved_clip",
+      "consentVersion": "v2.4.0",
+      "sessionId": "sess-9225",
+      "requestSource": "Live Stream Recorder",
+      "ipAddress": "127.0.0.1",
+      "details": "Saved video recording clip of 5s (rec-1796129070165)",
+      "actorRole": "admin",
+      "actorName": "Chief Exam Controller (Admin)"
+    },
+    {
+      "id": "aud-001",
+      "accountId": "acc-01",
+      "accountName": "Leo Jenkins",
+      "permissionType": "disclaimer",
+      "action": "DISCLAIMER_ACCEPTED",
+      "previousStatus": "not_acknowledged",
+      "newStatus": "acknowledged",
+      "consentVersion": "v2.4.0",
+      "timestamp": "2026-10-15T08:32:00Z",
+      "requestSource": "Web Disclaimer Dialog",
+      "ipAddress": "192.168.1.104",
+      "details": "Accepted Privacy Policy, Terms & Conditions, and Device Sensor Policy.",
+      "actorRole": "user",
+      "actorName": "Leo Jenkins"
+    },
+    {
+      "id": "aud-002",
+      "accountId": "acc-01",
+      "accountName": "Leo Jenkins",
+      "permissionType": "camera",
+      "action": "CAMERA_PERMISSION_GRANTED",
+      "previousStatus": "prompt",
+      "newStatus": "granted",
+      "consentVersion": "v2.4.0",
+      "timestamp": "2026-10-15T08:35:10Z",
+      "requestSource": "Individual Permission Onboarding",
+      "ipAddress": "192.168.1.104",
+      "details": "User explicitly allowed camera access during authorized live sessions.",
+      "actorRole": "user",
+      "actorName": "Leo Jenkins"
+    },
+    {
+      "id": "aud-003",
+      "accountId": "acc-01",
+      "accountName": "Leo Jenkins",
+      "permissionType": "microphone",
+      "action": "MIC_PERMISSION_GRANTED",
+      "previousStatus": "prompt",
+      "newStatus": "granted",
+      "consentVersion": "v2.4.0",
+      "timestamp": "2026-10-15T08:35:18Z",
+      "requestSource": "Individual Permission Onboarding",
+      "ipAddress": "192.168.1.104",
+      "details": "User explicitly allowed two-way microphone access.",
+      "actorRole": "user",
+      "actorName": "Leo Jenkins"
+    },
+    {
+      "id": "aud-004",
+      "accountId": "acc-01",
+      "accountName": "Leo Jenkins",
+      "permissionType": "location",
+      "action": "LOCATION_PERMISSION_GRANTED",
+      "previousStatus": "prompt",
+      "newStatus": "granted",
+      "consentVersion": "v2.4.0",
+      "timestamp": "2026-10-15T08:35:25Z",
+      "requestSource": "Individual Permission Onboarding",
+      "ipAddress": "192.168.1.104",
+      "details": "User permitted sharing verified device safe zone coordinates.",
+      "actorRole": "user",
+      "actorName": "Leo Jenkins"
+    },
+    {
+      "id": "aud-005",
+      "accountId": "acc-01",
+      "accountName": "Leo Jenkins",
+      "permissionType": "live_session",
+      "action": "LIVE_SESSION_APPROVED",
+      "previousStatus": "pending",
+      "newStatus": "active",
+      "consentVersion": "v2.4.0",
+      "timestamp": "2026-11-25T06:34:22.088Z",
+      "sessionId": "AK-2025",
+      "requestSource": "Student Check-in Room",
+      "ipAddress": "192.168.1.104",
+      "details": "Student reviewed 4-point consent checkmarks and joined live session AK-2025.",
+      "actorRole": "user",
+      "actorName": "Leo Jenkins"
+    }
+  ],
+  "recordings": [],
+  "supportConversations": [
+    {
+      "id": "sup-01",
+      "userId": "usr-student",
+      "userName": "Leo Jenkins",
+      "userEmail": "leo.jenkins@studycenter.safe",
+      "status": "open",
+      "createdAt": "2026-11-24T11:00:00Z",
+      "updatedAt": "2026-11-24T11:05:00Z",
+      "messages": [
+        {
+          "id": "msg-1",
+          "senderId": "usr-student",
+          "senderName": "Leo Jenkins",
+          "senderRole": "user",
+          "content": "Hello! Could you clarify when the next All India Mock Test rankings will be refreshed?",
+          "timestamp": "2026-11-24T11:00:00Z",
+          "isRead": true
+        },
+        {
+          "id": "msg-2",
+          "senderId": "ai-support",
+          "senderName": "StudyCenter AI Assistant",
+          "senderRole": "support_ai",
+          "content": "Hello Leo! Mock test rankings and subject-wise percentile calculations refresh immediately after you submit your 100-mark paper. If you would like an administrator to verify previous test audit logs, I can hand you over to human support.",
+          "timestamp": "2026-11-24T11:01:00Z",
+          "isRead": true
+        }
+      ]
+    }
+  ],
+  "aiChatHistory": {
+    "usr-student": [
+      {
+        "id": "ai-msg-1",
+        "role": "assistant",
+        "content": "Welcome to StudyCenter! I am your AI Learning Assistant. You can ask me to explain constitutional doctrines, clarify mock test answers, or recommend topics to revise.",
+        "timestamp": "2026-11-25T06:36:44.088Z",
+        "suggestedFollowUps": [
+          "Explain the Basic Structure Doctrine",
+          "Why is total internal reflection responsible for diamond brilliance?",
+          "What is the difference between Money Bill and Financial Bill?"
+        ]
+      }
+    ]
+  },
+  "webrtcSignals": {}
+}

@@ -1,0 +1,126 @@
+@font-face {
+  font-family: 'BL Melody';
+  src: url('/fonts/BLMelody-ExtraLight.otf') format('opentype');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BL Melody';
+  src: url('/fonts/BLMelody-Light.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BL Melody';
+  src: url('/fonts/BLMelody-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BL Melody';
+  src: url('/fonts/BLMelody-Medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BL Melody';
+  src: url('/fonts/BLMelody-SemiBold.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BL Melody';
+  src: url('/fonts/BLMelody-Bold.otf') format('opentype');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --child-primary: #3478D4;
+  --child-secondary: #64B5F6;
+  --child-bg: #F5F9FF;
+  --child-surface: #FFFFFF;
+  --child-text: #24354B;
+  --child-accent: #FFCB66;
+  --child-success: #31A879;
+
+  --admin-primary: #17345C;
+  --admin-secondary: #3478D4;
+  --admin-bg: #F5F7FA;
+  --admin-surface: #FFFFFF;
+  --admin-danger: #D9363E;
+  --admin-success: #249B70;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  h1,
+  h2,
+  button,
+  [type="button"],
+  [type="submit"],
+  [type="reset"],
+  [role="button"] {
+    font-family: 'BL Melody', var(--font-inter), 'Inter', sans-serif;
+  }
+}
+
+body {
+  color: #24354B;
+  background-color: #F8FAFC;
+  overflow-x: hidden;
+}
+
+.font-child {
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Custom soundwave animation */
+@keyframes soundwave-pulse {
+  0%, 100% {
+    transform: scaleY(0.2);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-soundwave {
+  animation: soundwave-pulse 1.2s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
