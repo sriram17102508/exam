@@ -557,7 +557,7 @@ export default function MockTestRunnerPage() {
                     {currentIndex + 1}
                   </span>
                   <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    {currentQuestion?.subject} {currentQuestion?.topic && `&bull; ${currentQuestion.topic}`}
+                    {currentQuestion?.subject} {currentQuestion?.topic && `• ${currentQuestion.topic}`}
                   </span>
                 </div>
 

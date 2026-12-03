@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { MainNavbar } from "@/components/navigation/MainNavbar";
 import { MainFooter } from "@/components/navigation/MainFooter";
 import { useStore } from "@/lib/store";
@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 function ConsentContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const inviteToken = searchParams.get("invite") || "";
 
@@ -122,6 +123,27 @@ function ConsentContent() {
   };
 
   const anyActive = cameraActive || micActive || liveLocation?.source === "gps" || activeSession?.isRecording;
+  const allGranted =
+    devicePermissions.camera === "granted" &&
+    devicePermissions.microphone === "granted" &&
+    devicePermissions.location === "granted" &&
+    devicePermissions.recording === "granted";
+  const anyGranted =
+    devicePermissions.camera === "granted" ||
+    devicePermissions.microphone === "granted" ||
+    devicePermissions.location === "granted" ||
+    devicePermissions.recording === "granted";
+  const overallStatus = allGranted
+    ? "granted"
+    : anyGranted
+    ? "partial"
+    : devicePermissions.camera === "revoked" ||
+      devicePermissions.microphone === "revoked" ||
+      devicePermissions.location === "revoked"
+    ? "revoked"
+    : "prompt";
+  const isBusy = busySensor !== null;
+  const canProceed = allGranted && !isBusy && isAuthenticated;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-800 font-sans">
@@ -218,79 +240,54 @@ function ConsentContent() {
             </span>
           </div>
 
-          {(() => {
-            const allGranted =
-              devicePermissions.camera === "granted" &&
-              devicePermissions.microphone === "granted" &&
-              devicePermissions.location === "granted" &&
-              devicePermissions.recording === "granted";
-            const anyGranted =
-              devicePermissions.camera === "granted" ||
-              devicePermissions.microphone === "granted" ||
-              devicePermissions.location === "granted" ||
-              devicePermissions.recording === "granted";
-            const overallStatus = allGranted
-              ? "granted"
-              : anyGranted
-              ? "partial"
-              : devicePermissions.camera === "revoked" ||
-                devicePermissions.microphone === "revoked" ||
-                devicePermissions.location === "revoked"
-              ? "revoked"
-              : "prompt";
-            const isBusy = busySensor !== null;
+          <label
+            title="Camera, Microphone, Location & Disclosed Recording — collected only during active authorized sessions for StudyCenter Admin (ID: 82208)."
+            className={`flex items-center justify-between gap-3 py-3 px-3 rounded-2xl border border-slate-100 bg-slate-50/60 transition ${
+              !isAuthenticated
+                ? "opacity-60 cursor-not-allowed"
+                : "cursor-pointer hover:bg-blue-50/40 hover:border-blue-200"
+            }`}
+          >
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <input
+                type="checkbox"
+                checked={allGranted}
+                disabled={isBusy || !isAuthenticated}
+                onChange={(e) => {
+                  void handleToggleAllPermissions(e.target.checked);
+                }}
+                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0 cursor-pointer"
+              />
 
-            return (
-              <label
-                title="Camera, Microphone, Location & Disclosed Recording — collected only during active authorized sessions for StudyCenter Admin (ID: 82208)."
-                className={`flex items-center justify-between gap-3 py-3 px-3 rounded-2xl border border-slate-100 bg-slate-50/60 transition ${
-                  !isAuthenticated
-                    ? "opacity-60 cursor-not-allowed"
-                    : "cursor-pointer hover:bg-blue-50/40 hover:border-blue-200"
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <input
-                    type="checkbox"
-                    checked={allGranted}
-                    disabled={isBusy || !isAuthenticated}
-                    onChange={(e) => {
-                      void handleToggleAllPermissions(e.target.checked);
-                    }}
-                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0 cursor-pointer"
-                  />
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center">
-                      <Video className="w-3.5 h-3.5 text-blue-600" />
-                    </span>
-                    <span className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center">
-                      <Mic className="w-3.5 h-3.5 text-indigo-600" />
-                    </span>
-                    <span className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                    </span>
-                    <span className="w-7 h-7 rounded-lg bg-purple-50 border border-purple-100 flex items-center justify-center">
-                      <Film className="w-3.5 h-3.5 text-purple-600" />
-                    </span>
-                  </div>
-
-                  <div className="min-w-0 flex-1 text-xs sm:text-sm truncate font-bold text-slate-900">
-                    Sralya will monitor your work and give the report
-                    {liveLocation && devicePermissions.location === "granted" && (
-                      <span className="font-normal text-xs text-emerald-700 ml-2">
-                        ({liveLocation.shortAddress || liveLocation.address})
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border shrink-0 ${getBadgeStyle(overallStatus)}`}>
-                  {isBusy ? "UPDATING..." : overallStatus}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center">
+                  <Video className="w-3.5 h-3.5 text-blue-600" />
                 </span>
-              </label>
-            );
-          })()}
+                <span className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center">
+                  <Mic className="w-3.5 h-3.5 text-indigo-600" />
+                </span>
+                <span className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center">
+                  <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+                </span>
+                <span className="w-7 h-7 rounded-lg bg-purple-50 border border-purple-100 flex items-center justify-center">
+                  <Film className="w-3.5 h-3.5 text-purple-600" />
+                </span>
+              </div>
+
+              <div className="min-w-0 flex-1 text-xs sm:text-sm truncate font-bold text-slate-900">
+                Sralya will monitor your work and give the report
+                {liveLocation && devicePermissions.location === "granted" && (
+                  <span className="font-normal text-xs text-emerald-700 ml-2">
+                    ({liveLocation.shortAddress || liveLocation.address})
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border shrink-0 ${getBadgeStyle(overallStatus)}`}>
+              {isBusy ? "UPDATING..." : overallStatus}
+            </span>
+          </label>
         </div>
 
         {/* Prominent Proceed Banner with Large Continue CTA */}
@@ -298,23 +295,33 @@ function ConsentContent() {
           <div className="space-y-1.5 text-center md:text-left">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-blue-100 text-[11px] font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              Ready to Proceed
+              {canProceed ? "Ready to Proceed" : "Consent Required"}
             </span>
             <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
               Your Permission Preferences Are Saved for This Device
             </h2>
             <p className="text-xs sm:text-sm text-blue-100/90 max-w-xl">
-              You can return anytime to review, enable, or revoke individual device permissions. Click the button below to enter your StudyCenter dashboard.
+              {canProceed
+                ? "You can return anytime to review, enable, or revoke individual device permissions. Click the button below to enter your StudyCenter dashboard."
+                : "Please click the consent checkbox above to grant device permissions and enable the Continue to User Dashboard button."}
             </p>
           </div>
 
-          <Link
-            href="/"
-            className="font-melody w-full md:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 sm:py-5 rounded-2xl bg-white hover:bg-blue-50 text-[#17345C] font-black text-base sm:text-lg shadow-lg hover:scale-[1.02] active:scale-[0.99] transition-all shrink-0"
+          <button
+            type="button"
+            disabled={!canProceed}
+            onClick={() => {
+              if (canProceed) router.push("/");
+            }}
+            className={`font-melody w-full md:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 sm:py-5 rounded-2xl font-black text-base sm:text-lg transition-all shrink-0 ${
+              canProceed
+                ? "bg-white hover:bg-blue-50 text-[#17345C] shadow-lg hover:scale-[1.02] active:scale-[0.99] cursor-pointer"
+                : "bg-white/20 text-white/55 border border-white/20 shadow-none cursor-not-allowed"
+            }`}
           >
             <span>Continue to User Dashboard</span>
             <ArrowRight className="w-5 h-5" />
-          </Link>
+          </button>
         </div>
 
         {/* Multi-Device Active Sessions Table */}

@@ -1020,7 +1020,7 @@ const generate100Questions = (): MockQuestion[] => {
       questionNumber: 91,
       subject: "Reasoning",
       questionText: "In a certain code language, 'ROSE' is written as 'ILHV'. How will 'MIND' be written in that code?",
-      options: ["NRMW", "NRMW", "NRMW", "NLMW"],
+      options: ["NRMW", "NRMV", "MRMW", "NLMW"],
       correctIndex: 0,
       marks: 1,
       negativeMarks: 0.25,

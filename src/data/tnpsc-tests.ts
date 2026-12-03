@@ -1,3 +1,19 @@
+import { buildAptitudeQuestionBank } from "./question-banks/aptitude-bank";
+import { UNIT8_QUESTION_BANK, UNIT9_QUESTION_BANK } from "./question-banks/tn-units-bank";
+import { TAMIL_QUESTION_BANK, ENGLISH_QUESTION_BANK } from "./question-banks/languages-bank";
+import {
+  POLITY_QUESTION_BANK,
+  HISTORY_QUESTION_BANK,
+  GEOGRAPHY_QUESTION_BANK,
+} from "./question-banks/gs-bank-1";
+import {
+  ECONOMY_QUESTION_BANK,
+  SCIENCE_QUESTION_BANK,
+  CA_2026_QUESTION_BANK,
+} from "./question-banks/gs-bank-2";
+import { SEED_MOCK_TESTS } from "@/lib/db/mock-tests-seed";
+import { TNPSC_GK_QUESTIONS } from "./tnpsc-gk";
+
 export interface Question {
   id: string;
   questionNumber: number;
@@ -55,7 +71,7 @@ export const TNPSC_SUBJECT_CATEGORIES = [
 ];
 
 // Rich Bilingual Question Pool categorized across all 10 subjects + Current Affairs 2026
-export const TNPSC_MOCK_QUESTIONS_POOL: Question[] = [
+const BASE_MOCK_QUESTIONS: Question[] = [
   // --- Indian History & National Movement ---
   {
     id: "q-hist-1",
@@ -499,30 +515,205 @@ export const TNPSC_MOCK_QUESTIONS_POOL: Question[] = [
   }
 ];
 
-// Helper to generate test questions with optional subject filter
-export function generateTestQuestions(count: number = 100, subjectFilter?: string): Question[] {
-  let pool = TNPSC_MOCK_QUESTIONS_POOL;
+function normalizeQuestionStem(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[?!,;:'"()[\]]/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\.+$/g, "")
+    .trim();
+}
+
+function deduplicateQuestions(raw: Question[]): Question[] {
+  const seen = new Set<string>();
+  const unique: Question[] = [];
+  for (const q of raw) {
+    const key = normalizeQuestionStem(q.questionText);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    unique.push({
+      ...q,
+      questionNumber: unique.length + 1,
+    });
+  }
+  return unique;
+}
+
+const HARVESTED_SEED_QUESTIONS: Question[] = SEED_MOCK_TESTS.flatMap((test) =>
+  test.questions.map((q) => ({
+    id: `seed-${test.id}-${q.questionNumber}`,
+    questionNumber: q.questionNumber,
+    questionText: q.questionText,
+    options: [...q.options],
+    correctAnswer: q.correctIndex,
+    explanation: q.explanation,
+    subject: q.subject,
+    difficulty: "Medium" as const,
+  }))
+);
+
+const HARVESTED_GK_QUESTIONS: Question[] = TNPSC_GK_QUESTIONS.map((q, idx) => ({
+  id: `gk-${q.id}`,
+  questionNumber: idx + 1,
+  questionText: q.questionEn,
+  questionTextTamil: q.questionTa,
+  options: [...q.optionsEn],
+  optionsTamil: [...q.optionsTa],
+  correctAnswer: q.correctAnswer,
+  explanation: q.explanationEn,
+  explanationTamil: q.explanationTa,
+  subject: q.subject,
+  topic: q.topic,
+  difficulty: "Medium" as const,
+}));
+
+export const TNPSC_MOCK_QUESTIONS_POOL: Question[] = deduplicateQuestions([
+  ...BASE_MOCK_QUESTIONS,
+  ...POLITY_QUESTION_BANK,
+  ...HISTORY_QUESTION_BANK,
+  ...GEOGRAPHY_QUESTION_BANK,
+  ...ECONOMY_QUESTION_BANK,
+  ...SCIENCE_QUESTION_BANK,
+  ...buildAptitudeQuestionBank(),
+  ...UNIT8_QUESTION_BANK,
+  ...UNIT9_QUESTION_BANK,
+  ...TAMIL_QUESTION_BANK,
+  ...ENGLISH_QUESTION_BANK,
+  ...CA_2026_QUESTION_BANK,
+  ...HARVESTED_SEED_QUESTIONS,
+  ...HARVESTED_GK_QUESTIONS,
+]);
+
+function mulberry32(seed: number): () => number {
+  let t = seed >>> 0;
+  return () => {
+    t += 0x6d2b79f5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function deterministicOrder<T>(items: T[], seed: number): T[] {
+  const arr = [...items];
+  const rand = mulberry32(seed + 1337);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function interleaveBySubject(items: Question[], seedOffset: number): Question[] {
+  const buckets = new Map<string, Question[]>();
+  for (const q of items) {
+    const key = q.subject || "General";
+    const bucket = buckets.get(key);
+    if (bucket) bucket.push(q);
+    else buckets.set(key, [q]);
+  }
+  const subjectKeys = deterministicOrder(Array.from(buckets.keys()), seedOffset + 17);
+  const orderedBuckets = subjectKeys.map((k, idx) =>
+    deterministicOrder(buckets.get(k) || [], seedOffset + (idx + 1) * 31)
+  );
+  const result: Question[] = [];
+  let maxLen = 0;
+  for (const b of orderedBuckets) if (b.length > maxLen) maxLen = b.length;
+  for (let i = 0; i < maxLen; i++) {
+    for (const b of orderedBuckets) {
+      if (i < b.length) result.push(b[i]);
+    }
+  }
+  return result;
+}
+
+function rotateQuestionOptions(q: Question, rotationSeed: number): Question {
+  const opts = q.options;
+  if (!Array.isArray(opts) || opts.length !== 4) return q;
+  if (q.correctAnswer < 0 || q.correctAnswer >= 4) return q;
+
+  const hasPositionalText = opts.some((opt) =>
+    /\b(all|none|both)\b.*\b(above|these|correct)\b|\boption\s*[abcd]\b|\([abcd]\)\s*and\s*\([abcd]\)/i.test(
+      opt
+    )
+  );
+  if (hasPositionalText) return q;
+
+  const shift = ((rotationSeed % 4) + 4) % 4;
+  if (shift === 0) return q;
+
+  const rotatedOptions = [0, 1, 2, 3].map((j) => opts[(j + shift) % 4]);
+  const rotatedOptionsTamil =
+    q.optionsTamil && q.optionsTamil.length === 4
+      ? [0, 1, 2, 3].map((j) => q.optionsTamil![(j + shift) % 4])
+      : q.optionsTamil;
+  const newCorrectAnswer = (q.correctAnswer - shift + 4) % 4;
+
+  return {
+    ...q,
+    options: rotatedOptions,
+    optionsTamil: rotatedOptionsTamil,
+    correctAnswer: newCorrectAnswer,
+  };
+}
+
+// Helper to generate unique, non-repeating test questions with optional subject filter & deterministic seed
+export function generateTestQuestions(
+  count: number = 100,
+  subjectFilter?: string,
+  seedOffset: number = 0
+): Question[] {
+  let orderedCandidates: Question[];
+
   if (subjectFilter) {
     const cleanFilter = subjectFilter.trim().toLowerCase();
-    const filtered = pool.filter((q) =>
-      q.subject.toLowerCase().includes(cleanFilter) ||
-      (q.topic && q.topic.toLowerCase().includes(cleanFilter))
+    const filtered = TNPSC_MOCK_QUESTIONS_POOL.filter(
+      (q) =>
+        q.subject.toLowerCase().includes(cleanFilter) ||
+        (q.topic && q.topic.toLowerCase().includes(cleanFilter))
     );
-    if (filtered.length > 0) {
-      pool = filtered;
+    const primary = filtered.length > 0 ? filtered : TNPSC_MOCK_QUESTIONS_POOL;
+    orderedCandidates = deterministicOrder(primary, seedOffset + cleanFilter.length * 97);
+  } else {
+    orderedCandidates = interleaveBySubject(TNPSC_MOCK_QUESTIONS_POOL, seedOffset);
+  }
+
+  const seenStems = new Set<string>();
+  const selected: Question[] = [];
+
+  const pushUnique = (q: Question) => {
+    const stemKey = normalizeQuestionStem(q.questionText);
+    if (seenStems.has(stemKey)) return false;
+    seenStems.add(stemKey);
+    const rotated = rotateQuestionOptions(
+      q,
+      selected.length + seedOffset * 7 + Math.floor(selected.length / 4) * 3
+    );
+    selected.push({
+      ...rotated,
+      id: `q-${subjectFilter ? subjectFilter.slice(0, 3).toLowerCase() : "all"}-${seedOffset}-${selected.length + 1}`,
+      questionNumber: selected.length + 1,
+    });
+    return true;
+  };
+
+  for (const q of orderedCandidates) {
+    if (selected.length >= count) break;
+    pushUnique(q);
+  }
+
+  // Fallback only if a single subject filter has fewer than `count` items: never repeat an already-picked question
+  if (selected.length < count) {
+    const remaining = deterministicOrder(TNPSC_MOCK_QUESTIONS_POOL, seedOffset + 999);
+    for (const q of remaining) {
+      if (selected.length >= count) break;
+      pushUnique(q);
     }
   }
 
-  const questions: Question[] = [];
-  for (let i = 0; i < count; i++) {
-    const base = pool[i % pool.length];
-    questions.push({
-      ...base,
-      id: `q-${subjectFilter ? subjectFilter.slice(0, 3) : "all"}-${i + 1}`,
-      questionNumber: i + 1,
-    });
-  }
-  return questions;
+  return selected;
 }
 
 // Complete Catalog of Tests structured by User's 4 explicit categories:
@@ -552,7 +743,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "Bilingual options available for every question (English & Tamil).",
       "Immediate score, percentile, and question-wise answer explanations generated on submission."
     ],
-    questions: generateTestQuestions(100)
+    questions: generateTestQuestions(100, undefined, 1)
   },
   {
     id: "test-group2-100m",
@@ -571,7 +762,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "Question palette to navigate, answer, or mark questions for review.",
       "Detailed answer key with explanations revealed after submission."
     ],
-    questions: generateTestQuestions(100)
+    questions: generateTestQuestions(100, undefined, 2)
   },
   {
     id: "test-group3-100m",
@@ -589,7 +780,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "100 Questions, 100 Marks. 90 Minutes countdown.",
       "Autosave enabled across all questions."
     ],
-    questions: generateTestQuestions(100)
+    questions: generateTestQuestions(100, undefined, 3)
   },
   {
     id: "test-group4-100m",
@@ -607,7 +798,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "100 Questions, 100 Marks total. Timer: 90 Minutes.",
       "Designed to match genuine TNPSC exam difficulty."
     ],
-    questions: generateTestQuestions(100)
+    questions: generateTestQuestions(100, undefined, 4)
   },
 
   // =========================================================================
@@ -629,7 +820,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "50 Marks total, 45 Minutes duration.",
       "Perfect for lunch-break practice or daily revision."
     ],
-    questions: generateTestQuestions(50)
+    questions: generateTestQuestions(50, undefined, 5)
   },
   {
     id: "test-short-tamil-50",
@@ -646,7 +837,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "50 Questions covering இலக்கணம் (Grammar), இலக்கியம் (Literature), and தமிழ் அறிஞர்கள்.",
       "50 Marks total, 45 Minutes duration."
     ],
-    questions: generateTestQuestions(50, "General Tamil")
+    questions: generateTestQuestions(50, "General Tamil", 11)
   },
   {
     id: "test-short-english-50",
@@ -663,7 +854,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "50 Questions on Grammar, Synonyms, Antonyms, Idioms, Figures of Speech, and Literature.",
       "50 Marks total, 45 Minutes duration."
     ],
-    questions: generateTestQuestions(50, "General English")
+    questions: generateTestQuestions(50, "General English", 12)
   },
   {
     id: "test-short-aptitude-50",
@@ -680,7 +871,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "50 Questions on LCM, HCF, Percentages, Ratio, Simple & Compound Interest, Time & Work, Reasoning.",
       "50 Marks total, 45 Minutes duration."
     ],
-    questions: generateTestQuestions(50, "Aptitude")
+    questions: generateTestQuestions(50, "Aptitude", 13)
   },
   {
     id: "test-short-g1g2-50",
@@ -697,7 +888,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "50 Degree standard questions combining Unit 8, Unit 9, Polity, and Current Affairs.",
       "50 Marks total, 45 Minutes duration."
     ],
-    questions: generateTestQuestions(50)
+    questions: generateTestQuestions(50, undefined, 6)
   },
   {
     id: "test-short-g4-50",
@@ -714,7 +905,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "50 SSLC standard high-yield questions for Group 4 revision.",
       "50 Marks total, 45 Minutes duration."
     ],
-    questions: generateTestQuestions(50)
+    questions: generateTestQuestions(50, undefined, 7)
   },
 
   // =========================================================================
@@ -735,7 +926,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
     totalMarks: 50,
     totalQuestions: 50,
     instructions: ["Strictly 50 Questions on Indus Valley, Mauryas, Guptas, Mughals, 1857 Revolt, and Freedom Movement."],
-    questions: generateTestQuestions(50, "Indian History")
+    questions: generateTestQuestions(50, "Indian History", 21)
   },
   {
     id: "test-sub-history-100",
@@ -767,7 +958,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
     totalMarks: 50,
     totalQuestions: 50,
     instructions: ["50 Questions covering Preamble, Fundamental Rights, Directive Principles, Parliament, and Judiciary."],
-    questions: generateTestQuestions(50, "Indian Polity")
+    questions: generateTestQuestions(50, "Indian Polity", 22)
   },
   {
     id: "test-sub-polity-100",
@@ -799,7 +990,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
     totalMarks: 50,
     totalQuestions: 50,
     instructions: ["50 Questions on Physical Geography, Monsoons, Rivers of TN, Mineral Resources, and Wild Life."],
-    questions: generateTestQuestions(50, "Geography")
+    questions: generateTestQuestions(50, "Geography", 23)
   },
   {
     id: "test-sub-geography-100",
@@ -831,7 +1022,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
     totalMarks: 50,
     totalQuestions: 50,
     instructions: ["50 Questions on NITI Aayog, Five Year Plans, RBI, Banking, GST, Poverty, and Employment."],
-    questions: generateTestQuestions(50, "Indian Economy")
+    questions: generateTestQuestions(50, "Indian Economy", 24)
   },
   {
     id: "test-sub-economy-100",
@@ -863,7 +1054,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
     totalMarks: 50,
     totalQuestions: 50,
     instructions: ["50 Questions covering Laws of Motion, Elements, Compounds, Human Nutrition, and Diseases."],
-    questions: generateTestQuestions(50, "General Science")
+    questions: generateTestQuestions(50, "General Science", 25)
   },
   {
     id: "test-sub-science-100",
@@ -895,7 +1086,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
     totalMarks: 50,
     totalQuestions: 50,
     instructions: ["50 Questions covering Simplification, HCF, LCM, Percentages, Ratio, Simple Interest, and Mensuration."],
-    questions: generateTestQuestions(50, "Aptitude")
+    questions: generateTestQuestions(50, "Aptitude", 26)
   },
   {
     id: "test-sub-aptitude-100",
@@ -927,7 +1118,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
     totalMarks: 50,
     totalQuestions: 50,
     instructions: ["50 Questions on Keezhadi, Sangam Age, Thirukkural couplets, Freedom fighters of TN, and Justice Party."],
-    questions: generateTestQuestions(50, "Tamil Nadu History")
+    questions: generateTestQuestions(50, "Tamil Nadu History", 27)
   },
   {
     id: "test-sub-unit8-100",
@@ -959,7 +1150,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
     totalMarks: 50,
     totalQuestions: 50,
     instructions: ["50 Questions on Human Development Indicators (HDI), Social Justice, Reservation policy, and TN Govt Schemes."],
-    questions: generateTestQuestions(50, "Development Administration")
+    questions: generateTestQuestions(50, "Development Administration", 28)
   },
   {
     id: "test-sub-unit9-100",
@@ -991,7 +1182,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
     totalMarks: 50,
     totalQuestions: 50,
     instructions: ["50 Questions on தமிழ் இலக்கணம், ஐம்பெருங்காப்பியங்கள், சிற்றிலக்கியங்கள், மற்றும் பாரதியார், பாரதிதாசன் கவிதைகள்."],
-    questions: generateTestQuestions(50, "General Tamil")
+    questions: generateTestQuestions(50, "General Tamil", 29)
   },
   {
     id: "test-sub-tamil-100",
@@ -1023,7 +1214,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
     totalMarks: 50,
     totalQuestions: 50,
     instructions: ["50 Questions on Parts of Speech, Active/Passive voice, Direct/Indirect speech, Prepositions, and Poems."],
-    questions: generateTestQuestions(50, "General English")
+    questions: generateTestQuestions(50, "General English", 30)
   },
   {
     id: "test-sub-english-100",
@@ -1077,7 +1268,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "50 Fast-paced questions on latest 2026 summits, treaties, appointments, awards, and breakthroughs.",
       "50 Marks total. Timer: 45 Minutes."
     ],
-    questions: generateTestQuestions(50, "Current Affairs")
+    questions: generateTestQuestions(50, "Current Affairs", 14)
   },
 
   // =========================================================================
@@ -1098,7 +1289,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "20 Questions testing high-frequency TNPSC topics in Tamil, GS, and Aptitude.",
       "1 Mark per correct answer. No negative marking."
     ],
-    questions: generateTestQuestions(20)
+    questions: generateTestQuestions(20, undefined, 8)
   },
   {
     id: "test-pyq-g4-2022",
@@ -1115,7 +1306,7 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "Exact questions from the TNPSC Group 4 official examination.",
       "100 Questions, 100 Marks. Evaluate your preparedness with genuine past papers."
     ],
-    questions: generateTestQuestions(100)
+    questions: generateTestQuestions(100, undefined, 9)
   },
   {
     id: "test-pyq-g2-2022",
@@ -1132,6 +1323,6 @@ export const TNPSC_MOCK_TESTS: MockTestItem[] = [
       "100 Questions from official TNPSC Group 2 preliminary examination.",
       "Complete explanations provided for every past question."
     ],
-    questions: generateTestQuestions(100)
+    questions: generateTestQuestions(100, undefined, 10)
   }
 ];
