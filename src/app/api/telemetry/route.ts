@@ -230,7 +230,16 @@ export async function POST(req: NextRequest) {
 
     if (action === "account_delete") {
       const db = await getDb();
+      const targetAcc = db.accounts.find((a) => a.id === body.accountId || a.userId === body.accountId);
       db.accounts = db.accounts.filter((a) => a.id !== body.accountId && a.userId !== body.accountId);
+      db.users = (db.users || []).filter(
+        (u) =>
+          u.role === "admin" ||
+          u.loginId === "82208" ||
+          (u.id !== body.accountId &&
+            u.id !== targetAcc?.userId &&
+            (!targetAcc?.email || (u.email || "").toLowerCase() !== targetAcc.email.toLowerCase()))
+      );
       await saveDb(db);
       delete liveMap[body.accountId];
       return NextResponse.json({ success: true });

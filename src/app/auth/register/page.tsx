@@ -35,6 +35,7 @@ function UserRegisterContent() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [invitation, setInvitation] = useState<Invitation | null>(null);
 
@@ -45,22 +46,26 @@ function UserRegisterContent() {
       .then((d) => {
         if (d?.invitation) {
           setInvitation(d.invitation);
-          if (d.invitation.invitedName && !fullName) setFullName(d.invitation.invitedName);
-          if (d.invitation.invitedEmail && !email) setEmail(d.invitation.invitedEmail);
+          if (d.invitation.invitedName) setFullName((prev) => prev || d.invitation.invitedName);
+          if (d.invitation.invitedEmail) setEmail((prev) => prev || d.invitation.invitedEmail);
         }
       })
       .catch(() => {});
-  }, [inviteToken, fullName, email]);
+  }, [inviteToken]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setError("");
 
-    if (!fullName.trim()) {
+    const cleanName = fullName.trim();
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!cleanName) {
       setError("Please enter your full name.");
       return;
     }
-    if (!email.trim() || !email.includes("@")) {
+    if (!cleanEmail || !cleanEmail.includes("@")) {
       setError("Please enter a valid email address.");
       return;
     }
@@ -77,6 +82,7 @@ function UserRegisterContent() {
       return;
     }
 
+    setIsSubmitting(true);
     let serverUser: any = null;
     try {
       const res = await fetch("/api/auth", {
@@ -84,8 +90,10 @@ function UserRegisterContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "register",
-          name: fullName.trim(),
-          email: email.trim(),
+          name: cleanName,
+          email: cleanEmail,
+          phone: phone.trim(),
+          targetExam,
           password,
           role: "user",
         }),
@@ -95,12 +103,15 @@ function UserRegisterContent() {
         serverUser = data.user;
       } else {
         const errData = await res.json().catch(() => null);
-        if (errData?.error) {
-          setError(errData.error);
-          return;
-        }
+        setError(errData?.error || "Unable to create account right now. Please try again.");
+        setIsSubmitting(false);
+        return;
       }
-    } catch {}
+    } catch {
+      setError("Network error while creating account. Please try again.");
+      setIsSubmitting(false);
+      return;
+    }
 
     const userId = serverUser?.id || `usr-${Date.now()}`;
     if (inviteToken) {
@@ -112,14 +123,15 @@ function UserRegisterContent() {
             action: "accept",
             token: inviteToken,
             userId,
-            name: fullName.trim(),
-            email: email.trim().toLowerCase(),
+            name: cleanName,
+            email: cleanEmail,
           }),
         });
         if (!invRes.ok) {
           const invErr = await invRes.json().catch(() => null);
-          if (invErr?.error) {
+          if (invErr?.error && invErr?.invitation?.status === "revoked") {
             setError(invErr.error);
+            setIsSubmitting(false);
             return;
           }
         }
@@ -127,8 +139,8 @@ function UserRegisterContent() {
     }
 
     // Register & enroll user on server + initialize fresh per-device session
-    login(email.trim(), "user", password, {
-      name: fullName.trim(),
+    login(cleanEmail, "user", password, {
+      name: cleanName,
       targetExam,
       userId,
     });
@@ -137,7 +149,7 @@ function UserRegisterContent() {
 
     setTimeout(() => {
       router.push(inviteToken ? `/consent?invite=${encodeURIComponent(inviteToken)}` : "/consent");
-    }, 500);
+    }, 450);
   };
 
   return (
@@ -343,14 +355,14 @@ function UserRegisterContent() {
 
             <button
               type="submit"
-              disabled={!agreeTerms}
+              disabled={!agreeTerms || isSubmitting}
               className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-white font-bold text-sm shadow-md transition-all ${
-                agreeTerms
+                agreeTerms && !isSubmitting
                   ? "bg-blue-600 hover:bg-blue-700 hover:scale-[1.01]"
                   : "bg-slate-300 cursor-not-allowed"
               }`}
             >
-              <span>Create Account &amp; Continue</span>
+              <span>{isSubmitting ? "Creating Account..." : "Create Account & Continue"}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>

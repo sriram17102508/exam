@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-03T11:19:45.214Z",
+  "lastUpdated": "2026-12-03T12:35:37.151Z",
   "users": [
     {
       "id": "usr-admin",
@@ -16,9 +16,79 @@
       "disclaimerAccepted": true,
       "disclaimerAcceptedAt": "2026-09-01T10:02:00Z",
       "disclaimerVersion": "2.4.0"
+    },
+    {
+      "id": "usr-1796301056300",
+      "name": "Probe Test",
+      "email": "probe_test_1796301055784@example.com",
+      "role": "user",
+      "is2FAEnabled": true,
+      "createdAt": "2026-12-03T12:30:56.300Z",
+      "lastLogin": "2026-12-03T12:30:56.348Z",
+      "disclaimerAccepted": true,
+      "disclaimerAcceptedAt": "2026-12-03T12:30:56.348Z",
+      "disclaimerVersion": "2.4.0"
+    },
+    {
+      "id": "usr-1796301336539",
+      "name": "Diag User",
+      "email": "diag_1796301336449@example.com",
+      "role": "user",
+      "is2FAEnabled": true,
+      "createdAt": "2026-12-03T12:35:36.539Z",
+      "lastLogin": "2026-12-03T12:35:36.539Z",
+      "disclaimerAccepted": true,
+      "disclaimerAcceptedAt": "2026-12-03T12:35:36.539Z",
+      "disclaimerVersion": "2.4.0"
     }
   ],
-  "accounts": [],
+  "accounts": [
+    {
+      "id": "acc-1796301056349",
+      "userId": "usr-1796301056300",
+      "name": "Probe Test",
+      "email": "probe_test_1796301055784@example.com",
+      "avatarUrl": "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
+      "gradeOrTargetExam": "General Competitive Examination Prep",
+      "schoolOrCenter": "StudyCenter Learning Platform",
+      "role": "user",
+      "connectionStatus": "online",
+      "lastActive": "Just now",
+      "lastLogin": "2026-12-03T12:30:56.349Z",
+      "registeredDevices": 1,
+      "completedTopicsCount": 0,
+      "testsAttemptedCount": 0,
+      "averageScorePercentage": 0,
+      "cameraStatus": "not_requested",
+      "micStatus": "not_requested",
+      "locationStatus": "not_requested",
+      "liveSessionConsent": "pending",
+      "recordingConsent": "not_requested"
+    },
+    {
+      "id": "acc-1796301336539",
+      "userId": "usr-1796301336539",
+      "name": "Diag User",
+      "email": "diag_1796301336449@example.com",
+      "avatarUrl": "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
+      "gradeOrTargetExam": "TNPSC Group 4 & VAO",
+      "schoolOrCenter": "StudyCenter Learning Platform",
+      "role": "user",
+      "connectionStatus": "online",
+      "lastActive": "Just now",
+      "lastLogin": "2026-12-03T12:35:36.629Z",
+      "registeredDevices": 1,
+      "completedTopicsCount": 0,
+      "testsAttemptedCount": 0,
+      "averageScorePercentage": 0,
+      "cameraStatus": "not_requested",
+      "micStatus": "not_requested",
+      "locationStatus": "not_requested",
+      "liveSessionConsent": "pending",
+      "recordingConsent": "not_requested",
+      "createdAt": "2026-12-03T12:35:36.570Z"
+    }
+  ],
   "devices": [],
   "subjects": [
     {
@@ -4453,7 +4523,40 @@
     }
   ],
   "liveSessions": [],
-  "consentAuditEvents": [],
+  "consentAuditEvents": [
+    {
+      "id": "aud-1796301336545-525",
+      "timestamp": "2026-12-03T12:35:36.545Z",
+      "accountId": "usr-1796301336539",
+      "accountName": "Diag User",
+      "permissionType": "disclaimer",
+      "action": "DISCLAIMER_ACCEPTED",
+      "previousStatus": "none",
+      "newStatus": "acknowledged",
+      "consentVersion": "v2.4.0",
+      "requestSource": "Registration Flow",
+      "ipAddress": "127.0.0.1",
+      "details": "User registered and acknowledged terms, privacy, and sensor policies.",
+      "actorRole": "user",
+      "actorName": "Diag User"
+    },
+    {
+      "id": "aud-1796301056373-281",
+      "timestamp": "2026-12-03T12:30:56.373Z",
+      "accountId": "usr-1796301056300",
+      "accountName": "Probe Test",
+      "permissionType": "disclaimer",
+      "action": "DISCLAIMER_ACCEPTED",
+      "previousStatus": "none",
+      "newStatus": "acknowledged",
+      "consentVersion": "v2.4.0",
+      "requestSource": "Registration Flow",
+      "ipAddress": "127.0.0.1",
+      "details": "User registered and acknowledged terms, privacy, and sensor policies.",
+      "actorRole": "user",
+      "actorName": "Probe Test"
+    }
+  ],
   "recordings": [],
   "supportConversations": [
     {
@@ -4503,11 +4606,58 @@
   },
   "webrtcSignals": {},
   "invitations": [],
-  "deviceSessions": [],
-  "studySessions": [],
+  "deviceSessions": [
+    {
+      "id": "devsess-mx7jfpwt-kkjd",
+      "userId": "usr-1796301336539",
+      "accountId": "acc-1796301336539",
+      "userName": "Diag User",
+      "userEmail": "diag_1796301336449@example.com",
+      "deviceName": "Microsoft Edge on Windows",
+      "browser": "Microsoft Edge",
+      "os": "Windows",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+      "status": "active",
+      "cameraPermission": "prompt",
+      "micPermission": "prompt",
+      "locationPermission": "prompt",
+      "recordingConsent": "prompt",
+      "createdAt": "2026-12-03T12:35:36.635Z",
+      "lastActive": "2026-12-03T12:35:36.635Z"
+    }
+  ],
+  "studySessions": [
+    {
+      "id": "ssess-1796301336618-kd6r",
+      "userId": "usr-1796301336539",
+      "accountId": "usr-1796301336539",
+      "userName": "Diag User",
+      "userEmail": "diag_1796301336449@example.com",
+      "deviceSessionId": "devsess-mx7jfpwt-kkjd",
+      "startedAt": "2026-12-03T12:35:36.618Z",
+      "lastActiveAt": "2026-12-03T12:35:37.150Z",
+      "activeDurationSeconds": 0,
+      "status": "active",
+      "pageRoute": "/consent"
+    }
+  ],
   "studyActivity": [],
   "studyReports": [],
-  "loginHistory": [],
+  "loginHistory": [
+    {
+      "id": "login-1796301336649-ubic",
+      "userId": "usr-1796301336539",
+      "accountId": "acc-1796301336539",
+      "userName": "Diag User",
+      "userEmail": "diag_1796301336449@example.com",
+      "deviceSessionId": "devsess-mx7jfpwt-kkjd",
+      "loginAt": "2026-12-03T12:35:36.649Z",
+      "deviceName": "Microsoft Edge on Windows",
+      "browser": "Microsoft Edge",
+      "os": "Windows",
+      "status": "active"
+    }
+  ],
   "sralyaSettings": {
     "usr-1796276404535": {
       "userId": "usr-1796276404535",

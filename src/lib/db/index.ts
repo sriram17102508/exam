@@ -316,6 +316,36 @@ const getInitialDatabase = (): DatabaseSchema => {
 
 // In-memory cache for ultra-fast response
 let cache: DatabaseSchema | null = null;
+let writeQueue: Promise<void> = Promise.resolve();
+
+// Save Database atomically & serially to prevent Windows .tmp rename races
+export const saveDb = async (data: DatabaseSchema): Promise<void> => {
+  data.lastUpdated = new Date().toISOString();
+  cache = data;
+
+  const task = writeQueue.then(() => {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const uniqueSuffix = `${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}`;
+    const tempFile = `${DB_FILE}.${uniqueSuffix}.tmp`;
+    try {
+      fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), "utf-8");
+      fs.renameSync(tempFile, DB_FILE);
+    } finally {
+      if (fs.existsSync(tempFile)) {
+        try {
+          fs.unlinkSync(tempFile);
+        } catch {
+          // Ignore cleanup errors
+        }
+      }
+    }
+  });
+
+  writeQueue = task.catch(() => {});
+  return task;
+};
 
 // Read Database
 export const getDb = async (): Promise<DatabaseSchema> => {
@@ -350,20 +380,6 @@ export const getDb = async (): Promise<DatabaseSchema> => {
     cache = initial;
     return cache;
   }
-};
-
-// Save Database atomically
-export const saveDb = async (data: DatabaseSchema): Promise<void> => {
-  data.lastUpdated = new Date().toISOString();
-  cache = data;
-
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-
-  const tempFile = `${DB_FILE}.tmp`;
-  fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), "utf-8");
-  fs.renameSync(tempFile, DB_FILE);
 };
 
 // -------------------------------------------------------------

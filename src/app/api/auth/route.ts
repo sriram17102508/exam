@@ -5,61 +5,72 @@ import { User } from "@/types";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { action, email, password, name, role = "user" } = body;
+    const { action, email, password, name, phone, targetExam, role = "user" } = body;
 
     const db = await getDb();
 
     if (action === "register") {
-      const existing = db.users.find((u) => u.email.toLowerCase() === email.toLowerCase());
-      if (existing) {
-        return NextResponse.json({ error: "An account with this email already exists." }, { status: 400 });
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      const cleanName = String(name || "").trim() || "Student Participant";
+      if (!cleanEmail || !cleanEmail.includes("@")) {
+        return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
       }
 
-      const newUser: User = {
-        id: `usr-${Date.now()}`,
-        name: name || "Student Participant",
-        email: email.toLowerCase(),
-        role: (role === "admin" ? "admin" : "user") as any,
-        is2FAEnabled: true,
-        createdAt: new Date().toISOString(),
-        lastLogin: new Date().toISOString(),
-        disclaimerAccepted: true,
-        disclaimerAcceptedAt: new Date().toISOString(),
-        disclaimerVersion: "2.4.0",
-      };
+      const nowIso = new Date().toISOString();
+      const existing = db.users.find(
+        (u) => (u.email || "").trim().toLowerCase() === cleanEmail || (u.loginId || "").trim().toLowerCase() === cleanEmail
+      );
 
-      db.users.push(newUser);
+      if (existing && (existing.role === "admin" || existing.loginId === "82208")) {
+        return NextResponse.json({ error: "This account is reserved for administrator access." }, { status: 400 });
+      }
 
-      // Create corresponding account profile
-      db.accounts.push({
-        id: `acc-${Date.now()}`,
-        userId: newUser.id,
-        name: newUser.name,
-        email: newUser.email,
-        avatarUrl: "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=150&auto=format&fit=crop&q=80",
-        gradeOrTargetExam: "General Competitive Examination Prep",
-        schoolOrCenter: "StudyCenter Learning Platform",
-        role: newUser.role,
-        connectionStatus: "online",
-        lastActive: "Just now",
-        lastLogin: new Date().toISOString(),
-        registeredDevices: 1,
-        completedTopicsCount: 0,
-        testsAttemptedCount: 0,
-        averageScorePercentage: 0,
-        cameraStatus: "not_requested",
-        micStatus: "not_requested",
-        locationStatus: "not_requested",
-        liveSessionConsent: "pending",
-        recordingConsent: "not_requested",
-      });
+      let activeUser: User;
+      if (existing) {
+        existing.name = cleanName || existing.name;
+        existing.email = cleanEmail;
+        if (phone && String(phone).trim()) existing.phone = String(phone).trim();
+        existing.lastLogin = nowIso;
+        existing.disclaimerAccepted = true;
+        existing.disclaimerAcceptedAt = nowIso;
+        existing.disclaimerVersion = "2.4.0";
+        activeUser = existing;
+      } else {
+        activeUser = {
+          id: `usr-${Date.now()}`,
+          name: cleanName,
+          email: cleanEmail,
+          loginId: cleanEmail,
+          phone: phone ? String(phone).trim() : undefined,
+          role: "user",
+          is2FAEnabled: false,
+          createdAt: nowIso,
+          lastLogin: nowIso,
+          disclaimerAccepted: true,
+          disclaimerAcceptedAt: nowIso,
+          disclaimerVersion: "2.4.0",
+        };
+        db.users.push(activeUser);
+      }
 
       await saveDb(db);
 
+      const account = await upsertCandidateAccount(
+        {
+          userId: activeUser.id,
+          name: activeUser.name,
+          email: activeUser.email,
+          gradeOrTargetExam: String(targetExam || "").trim() || "TNPSC Combined Civil Services",
+          schoolOrCenter: "StudyCenter Online Candidate",
+          connectionStatus: "online",
+        },
+        true
+      );
+
       // Log consent audit event for disclaimer acceptance
       await logConsentAuditEvent({
-        accountId: newUser.id,
-        accountName: newUser.name,
+        accountId: account?.id || activeUser.id,
+        accountName: activeUser.name,
         permissionType: "disclaimer",
         action: "DISCLAIMER_ACCEPTED",
         previousStatus: "none",
@@ -68,11 +79,11 @@ export async function POST(req: NextRequest) {
         requestSource: "Registration Flow",
         ipAddress: "127.0.0.1",
         details: "User registered and acknowledged terms, privacy, and sensor policies.",
-        actorRole: newUser.role,
-        actorName: newUser.name,
+        actorRole: activeUser.role,
+        actorName: activeUser.name,
       });
 
-      return NextResponse.json({ success: true, user: newUser });
+      return NextResponse.json({ success: true, user: activeUser, account });
     }
 
     if (action === "login") {
@@ -95,7 +106,7 @@ export async function POST(req: NextRequest) {
       const user = db.users.find(
         (u) =>
           u.role !== "admin" &&
-          (u.email.toLowerCase() === cleanEmail || u.loginId?.toLowerCase() === cleanEmail)
+          ((u.email || "").toLowerCase() === cleanEmail || u.loginId?.toLowerCase() === cleanEmail)
       );
 
       let activeUser = user;
