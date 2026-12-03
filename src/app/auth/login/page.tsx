@@ -14,7 +14,6 @@ import {
   EyeOff,
   ShieldCheck,
   Shield,
-  UserPlus,
   LogIn,
   Sparkles,
 } from "lucide-react";
@@ -42,13 +41,13 @@ function UserLoginContent() {
       .then((d) => {
         if (d?.invitation) {
           setInvitation(d.invitation);
-          if (d.invitation.invitedEmail && !emailOrId) {
-            setEmailOrId(d.invitation.invitedEmail);
+          if (d.invitation.invitedEmail) {
+            setEmailOrId((prev) => prev || d.invitation.invitedEmail);
           }
         }
       })
       .catch(() => {});
-  }, [inviteToken, emailOrId]);
+  }, [inviteToken]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,7 +55,7 @@ function UserLoginContent() {
 
     const trimmed = emailOrId.trim();
     if (!trimmed) {
-      setError("Please enter your email or Candidate ID.");
+      setError("Please enter your email.");
       return;
     }
     if (!password.trim()) {
@@ -81,16 +80,17 @@ function UserLoginContent() {
         serverUser = data.user;
       } else {
         const errData = await res.json().catch(() => null);
-        if (errData?.error) {
-          setError(errData.error);
-          return;
-        }
+        setError(errData?.error || "Invalid email or password.");
+        return;
       }
-    } catch {}
+    } catch {
+      setError("Unable to reach authentication service. Please try again.");
+      return;
+    }
 
-    const userId = serverUser?.id || `usr-${trimmed.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12) || Date.now()}`;
-    const userName = serverUser?.name || (trimmed.includes("@") ? trimmed.split("@")[0].replace(/[._-]+/g, " ") : trimmed);
-    const userEmail = serverUser?.email || (trimmed.includes("@") ? trimmed.toLowerCase() : `${trimmed.toLowerCase()}@studycenter.org`);
+    const userId = serverUser?.id || "usr-akalya-16";
+    const userName = serverUser?.name || "Akalya";
+    const userEmail = serverUser?.email || "akalya@16.in";
 
     // Associate invitation with signed-in user if arriving via invite link
     if (inviteToken) {
@@ -117,10 +117,14 @@ function UserLoginContent() {
     }
 
     // Authenticate candidate & initialize independent per-device session (no sensors activated automatically)
-    login(trimmed, "user", password, {
+    const ok = login(trimmed, "user", password, {
       name: userName,
       userId,
     });
+    if (!ok) {
+      setError("Invalid email or password.");
+      return;
+    }
 
     setIsSuccess(true);
 
@@ -131,7 +135,7 @@ function UserLoginContent() {
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 font-sans">
-      {/* 3-Page Switcher Bar */}
+      {/* 2-Page Switcher Bar */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md mb-6">
         <div className="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between gap-1 text-center">
           <Link
@@ -147,13 +151,6 @@ function UserLoginContent() {
           >
             <LogIn className="w-3.5 h-3.5 text-blue-300" />
             <span>User Login</span>
-          </Link>
-          <Link
-            href={inviteToken ? `/auth/register?invite=${encodeURIComponent(inviteToken)}` : "/auth/register"}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all"
-          >
-            <UserPlus className="w-3.5 h-3.5 text-slate-400" />
-            <span>User Signup</span>
           </Link>
         </div>
       </div>
@@ -211,14 +208,14 @@ function UserLoginContent() {
           <form onSubmit={handleSignIn} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Candidate Email / Registration ID
+                Email Address
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
-                  placeholder="Enter your email or Candidate ID"
+                  placeholder="Enter your email"
                   value={emailOrId}
                   onChange={(e) => setEmailOrId(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -289,15 +286,6 @@ function UserLoginContent() {
           </form>
 
           <div className="mt-6 pt-5 border-t border-slate-100 flex flex-col gap-2 text-center text-xs text-slate-500">
-            <div>
-              Don&apos;t have a candidate account yet?{" "}
-              <Link
-                href={inviteToken ? `/auth/register?invite=${encodeURIComponent(inviteToken)}` : "/auth/register"}
-                className="font-bold text-blue-600 hover:underline"
-              >
-                Create Free Account &rarr;
-              </Link>
-            </div>
             <div>
               Exam Administrator or Staff?{" "}
               <Link href="/admin/login" className="font-bold text-slate-700 hover:text-blue-600 hover:underline">

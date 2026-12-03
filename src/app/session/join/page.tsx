@@ -551,16 +551,10 @@ function JoinSessionContent() {
               {(!isAuthenticated || isAdminAuthorized || currentUser.role !== "user") && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <Link
-                    href={`/auth/register?invite=${encodeURIComponent(invitation.token)}`}
+                    href={`/auth/login?invite=${encodeURIComponent(invitation.token)}`}
                     className="font-melody px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs"
                   >
-                    Create New Account &rarr;
-                  </Link>
-                  <Link
-                    href={`/auth/login?invite=${encodeURIComponent(invitation.token)}`}
-                    className="font-melody px-3.5 py-2 rounded-xl bg-white border border-blue-200 text-blue-900 font-bold text-xs hover:bg-blue-100/60"
-                  >
-                    Log In with Existing Account
+                    Sign In to Continue &rarr;
                   </Link>
                 </div>
               )}

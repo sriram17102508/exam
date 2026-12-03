@@ -13,7 +13,6 @@ import {
   Eye,
   EyeOff,
   ShieldCheck,
-  UserPlus,
   LogIn,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -74,7 +73,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 font-sans">
-      {/* 3-Page Switcher Bar */}
+      {/* 2-Page Switcher Bar */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md mb-6">
         <div className="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between gap-1 text-center">
           <Link
@@ -90,13 +89,6 @@ export default function AdminLoginPage() {
           >
             <LogIn className="w-3.5 h-3.5 text-slate-400" />
             <span>User Login</span>
-          </Link>
-          <Link
-            href="/auth/register"
-            className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all"
-          >
-            <UserPlus className="w-3.5 h-3.5 text-slate-400" />
-            <span>User Signup</span>
           </Link>
         </div>
       </div>
@@ -226,12 +218,6 @@ export default function AdminLoginPage() {
               Looking for student portal?{" "}
               <Link href="/auth/login" className="font-bold text-blue-600 hover:underline">
                 Candidate Sign In &rarr;
-              </Link>
-            </div>
-            <div>
-              New student?{" "}
-              <Link href="/auth/register" className="font-bold text-blue-600 hover:underline">
-                Create Candidate Account &rarr;
               </Link>
             </div>
           </div>

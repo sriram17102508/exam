@@ -383,6 +383,7 @@ const getInitialDatabase = (): DatabaseSchema => {
 
 // In-memory cache for ultra-fast response
 let cache: DatabaseSchema | null = null;
+let cacheMtimeMs = -1;
 let writeQueue: Promise<void> = Promise.resolve();
 
 // Save Database atomically & serially to prevent Windows .tmp rename races and EROFS failures
@@ -394,10 +395,16 @@ export const saveDb = async (data: DatabaseSchema): Promise<void> => {
     const dbFile = resolveWritableDbFile();
     try {
       writeDbAtomic(dbFile, data);
+      try {
+        cacheMtimeMs = fs.statSync(dbFile).mtimeMs;
+      } catch {}
     } catch (err: any) {
       if ((err?.code === "EROFS" || err?.code === "EACCES" || err?.code === "EPERM") && dbFile !== TMP_DB_FILE) {
         activeDbFile = TMP_DB_FILE;
         writeDbAtomic(TMP_DB_FILE, data);
+        try {
+          cacheMtimeMs = fs.statSync(TMP_DB_FILE).mtimeMs;
+        } catch {}
         return;
       }
       if (err?.code === "EROFS") {
@@ -413,9 +420,17 @@ export const saveDb = async (data: DatabaseSchema): Promise<void> => {
 
 // Read Database
 export const getDb = async (): Promise<DatabaseSchema> => {
-  if (cache) return cache;
-
   const dbFile = resolveWritableDbFile();
+  if (cache) {
+    try {
+      if (!fs.existsSync(dbFile) || fs.statSync(dbFile).mtimeMs === cacheMtimeMs) {
+        return cache;
+      }
+    } catch {
+      return cache;
+    }
+  }
+
   const readCandidate = fs.existsSync(dbFile)
     ? dbFile
     : fs.existsSync(BUNDLED_DB_FILE)
@@ -426,6 +441,7 @@ export const getDb = async (): Promise<DatabaseSchema> => {
     const initial = getInitialDatabase();
     try {
       writeDbAtomic(dbFile, initial);
+      cacheMtimeMs = fs.statSync(dbFile).mtimeMs;
     } catch {
       // In-memory cache still preserves initialized schema if filesystem is strictly read-only
     }
@@ -434,8 +450,10 @@ export const getDb = async (): Promise<DatabaseSchema> => {
   }
 
   try {
+    const stat = fs.statSync(readCandidate);
     const raw = fs.readFileSync(readCandidate, "utf-8");
     cache = JSON.parse(raw);
+    cacheMtimeMs = stat.mtimeMs;
     if (!Array.isArray(cache!.invitations)) cache!.invitations = [];
     if (!Array.isArray(cache!.deviceSessions)) cache!.deviceSessions = [];
     if (!Array.isArray(cache!.studySessions)) cache!.studySessions = [];
@@ -449,6 +467,7 @@ export const getDb = async (): Promise<DatabaseSchema> => {
     const initial = getInitialDatabase();
     try {
       writeDbAtomic(dbFile, initial);
+      cacheMtimeMs = fs.statSync(dbFile).mtimeMs;
     } catch {
       // Ignore write error on read-only fallback
     }

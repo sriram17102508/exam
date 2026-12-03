@@ -58,15 +58,9 @@ export function MainNavbar() {
                 <div className="flex items-center gap-2">
                   <Link
                     href="/auth/login"
-                    className="font-melody px-4 py-2 text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all"
-                  >
-                    Log In
-                  </Link>
-                  <Link
-                    href="/auth/register"
                     className="font-melody px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs transition-all hover:scale-105"
                   >
-                    Sign Up
+                    Log In
                   </Link>
                 </div>
               )}

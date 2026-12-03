@@ -463,18 +463,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return true;
     }
 
-    const displayName =
-      profile?.name?.trim() ||
-      (clean.includes("@") ? clean.split("@")[0].replace(/[._-]+/g, " ") : trimmed) ||
-      "Student Candidate";
-    const resolvedEmail = clean.includes("@") ? clean : `${clean.replace(/\s+/g, ".")}@studycenter.org`;
-    const emailSlug = resolvedEmail.replace(/[^a-z0-9]/g, "").slice(0, 16) || String(Date.now());
+    // Strict candidate sign-in gate: ONLY Akalya@16.in with password Akalya16
+    if (clean !== "akalya@16.in" || (password || "").trim() !== "Akalya16") {
+      return false;
+    }
 
+    const displayName =
+      profile?.name?.trim() || "Akalya";
+    const resolvedEmail = "akalya@16.in";
     const matched: User = {
-      id: profile?.userId || `usr-${emailSlug}`,
+      id: profile?.userId || "usr-akalya-16",
       name: displayName,
       email: resolvedEmail,
-      loginId: clean,
+      loginId: resolvedEmail,
       role: "user" as UserRole,
       is2FAEnabled: false,
       createdAt: new Date().toISOString(),

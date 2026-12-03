@@ -156,7 +156,7 @@ function ConsentContent() {
             <div className="flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div className="text-xs sm:text-sm text-amber-950">
-                <strong>Candidate sign-in required:</strong> Please sign in or create a candidate account to manage per-device permissions and consent records.
+                <strong>Candidate sign-in required:</strong> Please sign in with your authorized user credentials to manage per-device permissions and consent records.
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -165,12 +165,6 @@ function ConsentContent() {
                 className="font-melody px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs"
               >
                 Log In
-              </Link>
-              <Link
-                href={inviteToken ? `/auth/register?invite=${encodeURIComponent(inviteToken)}` : "/auth/register"}
-                className="font-melody px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold text-xs hover:bg-slate-50"
-              >
-                Sign Up
               </Link>
             </div>
           </div>

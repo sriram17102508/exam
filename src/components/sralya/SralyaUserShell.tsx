@@ -400,13 +400,6 @@ export function SralyaUserShell() {
                 >
                   Candidate Sign In
                 </Link>
-                <Link
-                  href="/auth/register"
-                  onClick={() => setIsOpen(false)}
-                  className="px-5 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold"
-                >
-                  Create Account
-                </Link>
               </div>
             </div>
           ) : (

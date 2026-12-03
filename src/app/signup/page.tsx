@@ -1,5 +1,5 @@
-import UserRegisterPage from "@/app/auth/register/page";
+import { redirect } from "next/navigation";
 
-export default function SignupPageAlias() {
-  return <UserRegisterPage />;
+export default function SignupPageRedirect() {
+  redirect("/auth/login");
 }
