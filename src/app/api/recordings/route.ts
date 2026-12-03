@@ -1,15 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { getRecordings, saveRecordingClip, deleteRecordingClip, logConsentAuditEvent } from "@/lib/db";
 import { RecordingClip } from "@/types";
 
-const RECORDINGS_DIR = path.join(process.cwd(), "data", "recordings");
+const BUNDLED_RECORDINGS_DIR = path.join(process.cwd(), "data", "recordings");
+const TMP_RECORDINGS_DIR = path.join(os.tmpdir(), "studycenter-recordings");
 
-function ensureRecordingsDir() {
-  if (!fs.existsSync(RECORDINGS_DIR)) {
-    fs.mkdirSync(RECORDINGS_DIR, { recursive: true });
+function resolveWritableRecordingsDir(): string {
+  if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    try {
+      if (!fs.existsSync(BUNDLED_RECORDINGS_DIR)) {
+        fs.mkdirSync(BUNDLED_RECORDINGS_DIR, { recursive: true });
+      }
+      const probe = path.join(BUNDLED_RECORDINGS_DIR, `.probe-${process.pid}-${Date.now()}`);
+      fs.writeFileSync(probe, "1");
+      fs.unlinkSync(probe);
+      return BUNDLED_RECORDINGS_DIR;
+    } catch {
+      // Read-only filesystem: fall through to os.tmpdir()
+    }
   }
+  if (!fs.existsSync(TMP_RECORDINGS_DIR)) {
+    fs.mkdirSync(TMP_RECORDINGS_DIR, { recursive: true });
+  }
+  return TMP_RECORDINGS_DIR;
+}
+
+function findRecordingFile(safeName: string): string | null {
+  const candidates = [
+    path.join(TMP_RECORDINGS_DIR, safeName),
+    path.join(BUNDLED_RECORDINGS_DIR, safeName),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
 }
 
 function sanitizeFilename(name: string): string {
@@ -25,8 +52,8 @@ export async function GET(req: NextRequest) {
     // Stream video/audio file with byte-range support for HTML5 <video>
     if (playFile) {
       const safeName = sanitizeFilename(playFile);
-      const filePath = path.join(RECORDINGS_DIR, safeName);
-      if (!fs.existsSync(filePath)) {
+      const filePath = findRecordingFile(safeName);
+      if (!filePath) {
         return NextResponse.json({ error: "Recording file not found." }, { status: 404 });
       }
 
@@ -130,12 +157,12 @@ export async function POST(req: NextRequest) {
       clipId = String(formData.get("id") || clipId);
 
       if (uploadedFile && uploadedFile.size > 0) {
-        ensureRecordingsDir();
+        const recordingsDir = resolveWritableRecordingsDir();
         const arrayBuf = await uploadedFile.arrayBuffer();
         const buffer = Buffer.from(arrayBuf);
         const origExt = uploadedFile.type?.includes("mp4") ? ".mp4" : ".webm";
         filename = sanitizeFilename(`${clipId}_${sessionId}${origExt}`);
-        const destPath = path.join(RECORDINGS_DIR, filename);
+        const destPath = path.join(recordingsDir, filename);
         fs.writeFileSync(destPath, buffer);
         fileUrl = `/api/recordings?play=${encodeURIComponent(filename)}`;
         fileSizeBytes = buffer.length;

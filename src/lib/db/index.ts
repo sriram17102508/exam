@@ -2,6 +2,7 @@
 // Thread-safe, atomic file-backed JSON database with initial seed integration.
 
 import fs from "fs";
+import os from "os";
 import path from "path";
 import {
   User,
@@ -58,8 +59,74 @@ export interface DatabaseSchema {
   sralyaSettings: Record<string, SralyaUserSettings>;
 }
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const DB_FILE = path.join(DATA_DIR, "studycenter_db.json");
+const BUNDLED_DATA_DIR = path.join(process.cwd(), ".data");
+const BUNDLED_DB_FILE = path.join(BUNDLED_DATA_DIR, "studycenter_db.json");
+const TMP_DATA_DIR = path.join(os.tmpdir(), "studycenter-data");
+const TMP_DB_FILE = path.join(TMP_DATA_DIR, "studycenter_db.json");
+
+let activeDbFile: string | null = null;
+
+function canWriteDir(dirPath: string): boolean {
+  try {
+    if (!fs.existsSync(dirPath)) {
+      fs.mkdirSync(dirPath, { recursive: true });
+    }
+    const probe = path.join(dirPath, `.write-probe-${process.pid}-${Date.now()}`);
+    fs.writeFileSync(probe, "1", "utf-8");
+    fs.unlinkSync(probe);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function resolveWritableDbFile(): string {
+  if (activeDbFile) return activeDbFile;
+
+  const isReadOnlyRuntime =
+    Boolean(process.env.VERCEL) ||
+    Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME) ||
+    !canWriteDir(BUNDLED_DATA_DIR);
+
+  if (!isReadOnlyRuntime) {
+    activeDbFile = BUNDLED_DB_FILE;
+    return activeDbFile;
+  }
+
+  try {
+    if (!fs.existsSync(TMP_DATA_DIR)) {
+      fs.mkdirSync(TMP_DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(TMP_DB_FILE) && fs.existsSync(BUNDLED_DB_FILE)) {
+      fs.copyFileSync(BUNDLED_DB_FILE, TMP_DB_FILE);
+    }
+  } catch {
+    // Fallback cleanly to in-memory cache if tmp seed copy fails
+  }
+  activeDbFile = TMP_DB_FILE;
+  return activeDbFile;
+}
+
+function writeDbAtomic(targetFile: string, data: DatabaseSchema): void {
+  const dir = path.dirname(targetFile);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  const uniqueSuffix = `${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}`;
+  const tempFile = `${targetFile}.${uniqueSuffix}.tmp`;
+  try {
+    fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), "utf-8");
+    fs.renameSync(tempFile, targetFile);
+  } finally {
+    if (fs.existsSync(tempFile)) {
+      try {
+        fs.unlinkSync(tempFile);
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+  }
+}
 
 // Helper to identify legacy demo profiles that should never appear as real users
 export const isLegacyAccount = (name?: string, email?: string): boolean => {
@@ -318,28 +385,25 @@ const getInitialDatabase = (): DatabaseSchema => {
 let cache: DatabaseSchema | null = null;
 let writeQueue: Promise<void> = Promise.resolve();
 
-// Save Database atomically & serially to prevent Windows .tmp rename races
+// Save Database atomically & serially to prevent Windows .tmp rename races and EROFS failures
 export const saveDb = async (data: DatabaseSchema): Promise<void> => {
   data.lastUpdated = new Date().toISOString();
   cache = data;
 
   const task = writeQueue.then(() => {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    const uniqueSuffix = `${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}`;
-    const tempFile = `${DB_FILE}.${uniqueSuffix}.tmp`;
+    const dbFile = resolveWritableDbFile();
     try {
-      fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), "utf-8");
-      fs.renameSync(tempFile, DB_FILE);
-    } finally {
-      if (fs.existsSync(tempFile)) {
-        try {
-          fs.unlinkSync(tempFile);
-        } catch {
-          // Ignore cleanup errors
-        }
+      writeDbAtomic(dbFile, data);
+    } catch (err: any) {
+      if ((err?.code === "EROFS" || err?.code === "EACCES" || err?.code === "EPERM") && dbFile !== TMP_DB_FILE) {
+        activeDbFile = TMP_DB_FILE;
+        writeDbAtomic(TMP_DB_FILE, data);
+        return;
       }
+      if (err?.code === "EROFS") {
+        return;
+      }
+      throw err;
     }
   });
 
@@ -351,19 +415,26 @@ export const saveDb = async (data: DatabaseSchema): Promise<void> => {
 export const getDb = async (): Promise<DatabaseSchema> => {
   if (cache) return cache;
 
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
+  const dbFile = resolveWritableDbFile();
+  const readCandidate = fs.existsSync(dbFile)
+    ? dbFile
+    : fs.existsSync(BUNDLED_DB_FILE)
+    ? BUNDLED_DB_FILE
+    : null;
 
-  if (!fs.existsSync(DB_FILE)) {
+  if (!readCandidate) {
     const initial = getInitialDatabase();
-    fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), "utf-8");
+    try {
+      writeDbAtomic(dbFile, initial);
+    } catch {
+      // In-memory cache still preserves initialized schema if filesystem is strictly read-only
+    }
     cache = initial;
     return cache;
   }
 
   try {
-    const raw = fs.readFileSync(DB_FILE, "utf-8");
+    const raw = fs.readFileSync(readCandidate, "utf-8");
     cache = JSON.parse(raw);
     if (!Array.isArray(cache!.invitations)) cache!.invitations = [];
     if (!Array.isArray(cache!.deviceSessions)) cache!.deviceSessions = [];
@@ -376,7 +447,11 @@ export const getDb = async (): Promise<DatabaseSchema> => {
   } catch (err) {
     console.error("Error reading database file, re-initializing:", err);
     const initial = getInitialDatabase();
-    fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), "utf-8");
+    try {
+      writeDbAtomic(dbFile, initial);
+    } catch {
+      // Ignore write error on read-only fallback
+    }
     cache = initial;
     return cache;
   }
@@ -658,6 +733,12 @@ export const deleteRecordingClip = async (id: string): Promise<boolean> => {
       if (fs.existsSync(dataPath)) {
         try {
           fs.unlinkSync(dataPath);
+        } catch {}
+      }
+      const tmpDataPath = path.join(os.tmpdir(), "studycenter-recordings", safeName);
+      if (fs.existsSync(tmpDataPath)) {
+        try {
+          fs.unlinkSync(tmpDataPath);
         } catch {}
       }
     } else if (clip.fileUrl) {
