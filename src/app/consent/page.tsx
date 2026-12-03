@@ -8,18 +8,14 @@ import { MainFooter } from "@/components/navigation/MainFooter";
 import { useStore } from "@/lib/store";
 import { DeviceSession, Invitation } from "@/types";
 import {
-  ShieldCheck,
   Video,
   Mic,
   MapPin,
   Smartphone,
   AlertCircle,
-  CheckCircle2,
-  XCircle,
   ArrowRight,
   Radio,
   Film,
-  Ban,
   Info,
   Sparkles,
 } from "lucide-react";
@@ -92,6 +88,28 @@ function ConsentContent() {
     }
   };
 
+  const handleToggleAllPermissions = async (checked: boolean) => {
+    setBusySensor("all");
+    try {
+      const sensors: Array<"camera" | "microphone" | "location" | "recording"> = [
+        "camera",
+        "microphone",
+        "location",
+        "recording",
+      ];
+      for (const s of sensors) {
+        if (checked) {
+          await grantSensorPermission(s);
+        } else {
+          await revokeSensorPermission(s);
+        }
+      }
+      await loadContext();
+    } finally {
+      setBusySensor(null);
+    }
+  };
+
   const handleRevokeDevice = async (id: string) => {
     await revokeRemoteDeviceSession(id);
     await loadContext();
@@ -110,30 +128,6 @@ function ConsentContent() {
       <MainNavbar />
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold uppercase tracking-wider mb-2">
-              <ShieldCheck className="w-4 h-4" />
-              Transparent Permission &amp; Consent Controls
-            </div>
-            <h1 className="text-3xl font-black text-[#17345C] tracking-tight">
-              Privacy &amp; Device Sensor Preferences
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl">
-              Each permission below is optional and independent for this device. No camera, microphone, location tracking, or recording ever starts without your explicit consent.
-            </p>
-          </div>
-
-          <Link
-            href="/"
-            className="font-melody inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#17345C] hover:bg-[#1f4375] text-white font-bold text-xs sm:text-sm shadow-sm transition-all shrink-0"
-          >
-            <span>Continue to User Dashboard</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
         {/* Auth Gate if not signed in as user */}
         {(!isAuthenticated || isAdminAuthorized || currentUser.role !== "user") && (
           <div className="p-6 rounded-3xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -208,200 +202,119 @@ function ConsentContent() {
           </div>
         )}
 
-        {/* 4 Individual Permission Cards (NEVER combined into one button) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* 1. Camera Access */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
-                    <Video className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-base font-black text-slate-900">Camera Access</h2>
-                    <span className="text-[11px] text-slate-500">Video verification &amp; live sessions</span>
-                  </div>
-                </div>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${getBadgeStyle(devicePermissions.camera)}`}>
-                  {devicePermissions.camera}
-                </span>
-              </div>
-
-              <div className="space-y-1.5 text-xs text-slate-600 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <div><strong>What is collected:</strong> Live webcam video frames strictly while a live session is active.</div>
-                <div><strong>Why:</strong> Identity verification during authorized live check-in sessions.</div>
-                <div><strong>Who can access:</strong> Authorized StudyCenter Admin (ID: 82208) only.</div>
-              </div>
+        {/* Single Line & Single Checkbox Permission Card */}
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 className="text-lg font-black text-[#17345C]">
+                Device Permission Consent
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Check the single box below to grant all 4 device permissions via your browser, or uncheck anytime to revoke.
+              </p>
             </div>
-
-            <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-              <button
-                type="button"
-                disabled={busySensor === "camera" || !isAuthenticated}
-                onClick={() => void handleGrant("camera")}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition disabled:opacity-50"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{devicePermissions.camera === "granted" ? "Camera Allowed" : "Allow Camera"}</span>
-              </button>
-              <button
-                type="button"
-                disabled={busySensor === "camera" || devicePermissions.camera !== "granted"}
-                onClick={() => void handleRevoke("camera")}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition disabled:opacity-40"
-              >
-                <Ban className="w-3.5 h-3.5" />
-                <span>Revoke</span>
-              </button>
-            </div>
+            <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full self-start sm:self-auto">
+              Single Opt-In Control
+            </span>
           </div>
 
-          {/* 2. Microphone Access */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
-                    <Mic className="w-5 h-5" />
+          {(() => {
+            const allGranted =
+              devicePermissions.camera === "granted" &&
+              devicePermissions.microphone === "granted" &&
+              devicePermissions.location === "granted" &&
+              devicePermissions.recording === "granted";
+            const anyGranted =
+              devicePermissions.camera === "granted" ||
+              devicePermissions.microphone === "granted" ||
+              devicePermissions.location === "granted" ||
+              devicePermissions.recording === "granted";
+            const overallStatus = allGranted
+              ? "granted"
+              : anyGranted
+              ? "partial"
+              : devicePermissions.camera === "revoked" ||
+                devicePermissions.microphone === "revoked" ||
+                devicePermissions.location === "revoked"
+              ? "revoked"
+              : "prompt";
+            const isBusy = busySensor !== null;
+
+            return (
+              <label
+                title="Camera, Microphone, Location & Disclosed Recording — collected only during active authorized sessions for StudyCenter Admin (ID: 82208)."
+                className={`flex items-center justify-between gap-3 py-3 px-3 rounded-2xl border border-slate-100 bg-slate-50/60 transition ${
+                  !isAuthenticated
+                    ? "opacity-60 cursor-not-allowed"
+                    : "cursor-pointer hover:bg-blue-50/40 hover:border-blue-200"
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <input
+                    type="checkbox"
+                    checked={allGranted}
+                    disabled={isBusy || !isAuthenticated}
+                    onChange={(e) => {
+                      void handleToggleAllPermissions(e.target.checked);
+                    }}
+                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0 cursor-pointer"
+                  />
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center">
+                      <Video className="w-3.5 h-3.5 text-blue-600" />
+                    </span>
+                    <span className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center">
+                      <Mic className="w-3.5 h-3.5 text-indigo-600" />
+                    </span>
+                    <span className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+                    </span>
+                    <span className="w-7 h-7 rounded-lg bg-purple-50 border border-purple-100 flex items-center justify-center">
+                      <Film className="w-3.5 h-3.5 text-purple-600" />
+                    </span>
                   </div>
-                  <div>
-                    <h2 className="text-base font-black text-slate-900">Microphone Access</h2>
-                    <span className="text-[11px] text-slate-500">Live audio &amp; disclosed recordings</span>
+
+                  <div className="min-w-0 flex-1 text-xs sm:text-sm truncate font-bold text-slate-900">
+                    Sralya will monitor your work and give the report
+                    {liveLocation && devicePermissions.location === "granted" && (
+                      <span className="font-normal text-xs text-emerald-700 ml-2">
+                        ({liveLocation.shortAddress || liveLocation.address})
+                      </span>
+                    )}
                   </div>
                 </div>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${getBadgeStyle(devicePermissions.microphone)}`}>
-                  {devicePermissions.microphone}
+
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border shrink-0 ${getBadgeStyle(overallStatus)}`}>
+                  {isBusy ? "UPDATING..." : overallStatus}
                 </span>
-              </div>
+              </label>
+            );
+          })()}
+        </div>
 
-              <div className="space-y-1.5 text-xs text-slate-600 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <div><strong>What is collected:</strong> Live audio input levels and spoken audio during authorized sessions.</div>
-                <div><strong>Why:</strong> Two-way audio check-ins and explicitly authorized voice verification.</div>
-                <div><strong>Who can access:</strong> Authorized StudyCenter Admin (ID: 82208) only.</div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-              <button
-                type="button"
-                disabled={busySensor === "microphone" || !isAuthenticated}
-                onClick={() => void handleGrant("microphone")}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition disabled:opacity-50"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{devicePermissions.microphone === "granted" ? "Microphone Allowed" : "Allow Microphone"}</span>
-              </button>
-              <button
-                type="button"
-                disabled={busySensor === "microphone" || devicePermissions.microphone !== "granted"}
-                onClick={() => void handleRevoke("microphone")}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition disabled:opacity-40"
-              >
-                <Ban className="w-3.5 h-3.5" />
-                <span>Revoke</span>
-              </button>
-            </div>
+        {/* Prominent Proceed Banner with Large Continue CTA */}
+        <div className="rounded-3xl bg-gradient-to-r from-[#0F1E36] via-[#17345C] to-[#2563EB] text-white p-6 sm:p-8 shadow-xl border border-blue-800/40 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-1.5 text-center md:text-left">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-blue-100 text-[11px] font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              Ready to Proceed
+            </span>
+            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+              Your Permission Preferences Are Saved for This Device
+            </h2>
+            <p className="text-xs sm:text-sm text-blue-100/90 max-w-xl">
+              You can return anytime to review, enable, or revoke individual device permissions. Click the button below to enter your StudyCenter dashboard.
+            </p>
           </div>
 
-          {/* 3. Location Access */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
-                    <MapPin className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-base font-black text-slate-900">Location Access</h2>
-                    <span className="text-[11px] text-slate-500">Live GPS zone verification</span>
-                  </div>
-                </div>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${getBadgeStyle(devicePermissions.location)}`}>
-                  {devicePermissions.location}
-                </span>
-              </div>
-
-              <div className="space-y-1.5 text-xs text-slate-600 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <div><strong>What is collected:</strong> Latitude, longitude, and street/city address only while active.</div>
-                <div><strong>Why:</strong> Confirm authorized examination center / testing region compliance.</div>
-                <div><strong>Who can access:</strong> Authorized StudyCenter Admin (ID: 82208) only.</div>
-                {liveLocation && devicePermissions.location === "granted" && (
-                  <div className="text-emerald-700 font-semibold pt-1">
-                    Current Live Location: {liveLocation.shortAddress || liveLocation.address}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-              <button
-                type="button"
-                disabled={busySensor === "location" || !isAuthenticated}
-                onClick={() => void handleGrant("location")}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition disabled:opacity-50"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{devicePermissions.location === "granted" ? "Location Allowed" : "Allow Location"}</span>
-              </button>
-              <button
-                type="button"
-                disabled={busySensor === "location" || devicePermissions.location !== "granted"}
-                onClick={() => void handleRevoke("location")}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition disabled:opacity-40"
-              >
-                <Ban className="w-3.5 h-3.5" />
-                <span>Revoke</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 4. Explicit Recording Consent & Device Information */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center border border-purple-100">
-                    <Film className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-base font-black text-slate-900">Disclosed Session Recording &amp; Device Info</h2>
-                    <span className="text-[11px] text-slate-500">Explicitly disclosed clips + technical session ID</span>
-                  </div>
-                </div>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${getBadgeStyle(devicePermissions.recording)}`}>
-                  {devicePermissions.recording}
-                </span>
-              </div>
-
-              <div className="space-y-1.5 text-xs text-slate-600 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <div><strong>What is collected:</strong> Technical browser/OS/device session ID, plus audio/video clips ONLY during explicitly initiated recording sessions.</div>
-                <div><strong>Why:</strong> Multi-device security isolation &amp; auditable exam review clips.</div>
-                <div><strong>Zero background recording:</strong> General account login never records media automatically.</div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-              <button
-                type="button"
-                disabled={busySensor === "recording" || !isAuthenticated}
-                onClick={() => void handleGrant("recording")}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition disabled:opacity-50"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{devicePermissions.recording === "granted" ? "Recording Consent Active" : "Allow Disclosed Recording"}</span>
-              </button>
-              <button
-                type="button"
-                disabled={busySensor === "recording" || devicePermissions.recording !== "granted"}
-                onClick={() => void handleRevoke("recording")}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition disabled:opacity-40"
-              >
-                <Ban className="w-3.5 h-3.5" />
-                <span>Revoke</span>
-              </button>
-            </div>
-          </div>
+          <Link
+            href="/"
+            className="font-melody w-full md:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 sm:py-5 rounded-2xl bg-white hover:bg-blue-50 text-[#17345C] font-black text-base sm:text-lg shadow-lg hover:scale-[1.02] active:scale-[0.99] transition-all shrink-0"
+          >
+            <span>Continue to User Dashboard</span>
+            <ArrowRight className="w-5 h-5" />
+          </Link>
         </div>
 
         {/* Multi-Device Active Sessions Table */}

@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { MainNavbar } from "@/components/navigation/MainNavbar";
 import { MainFooter } from "@/components/navigation/MainFooter";
-import { SralyaMonitoringNotification } from "@/components/sralya/SralyaMonitoringNotification";
 import { useStore } from "@/lib/store";
 import { TNPSC_EXAM_CATEGORIES } from "@/data/tnpsc-exams";
 import { TNPSC_SUBJECTS } from "@/data/tnpsc-subjects";
@@ -160,7 +159,6 @@ export default function HomePage() {
       )}
 
       <main className="flex-1 space-y-16 pb-16">
-        <SralyaMonitoringNotification />
         
         {/* ========================================================================= */}
         {/* SECTION 1: HERO SECTION                                                   */}
