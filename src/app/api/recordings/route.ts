@@ -61,7 +61,13 @@ export async function GET(req: NextRequest) {
       const fileSize = stat.size;
       const ext = path.extname(safeName).toLowerCase();
       const contentType =
-        ext === ".mp4" ? "video/mp4" : ext === ".ogg" ? "video/ogg" : "video/webm";
+        ext === ".mp4"
+          ? "video/mp4"
+          : ext === ".ogg"
+            ? "audio/ogg"
+            : ext === ".wav"
+              ? "audio/wav"
+              : "video/webm";
 
       const rangeHeader = req.headers.get("range");
       if (rangeHeader) {
@@ -149,7 +155,7 @@ export async function POST(req: NextRequest) {
       accountId = String(formData.get("accountId") || accountId);
       accountName = String(formData.get("accountName") || accountName);
       type = formData.get("type") === "audio" ? "audio" : "video";
-      duration = Math.max(1, Math.min(Number(formData.get("durationSeconds") || 5), 30));
+      duration = Math.max(1, Math.min(Number(formData.get("durationSeconds") || 5), 3600));
       title = String(
         formData.get("title") || `Session ${sessionId} (${duration}s Video Clip)`
       );
@@ -160,7 +166,13 @@ export async function POST(req: NextRequest) {
         const recordingsDir = resolveWritableRecordingsDir();
         const arrayBuf = await uploadedFile.arrayBuffer();
         const buffer = Buffer.from(arrayBuf);
-        const origExt = uploadedFile.type?.includes("mp4") ? ".mp4" : ".webm";
+        const origExt = uploadedFile.type?.includes("wav") || uploadedFile.name?.endsWith(".wav")
+          ? ".wav"
+          : uploadedFile.type?.includes("ogg") || uploadedFile.name?.endsWith(".ogg")
+            ? ".ogg"
+            : uploadedFile.type?.includes("mp4")
+              ? ".mp4"
+              : ".webm";
         filename = sanitizeFilename(`${clipId}_${sessionId}${origExt}`);
         const destPath = path.join(recordingsDir, filename);
         fs.writeFileSync(destPath, buffer);

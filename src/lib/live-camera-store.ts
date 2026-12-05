@@ -198,3 +198,169 @@ export function clearWebRTCSignalsFast(roomId: string): void {
   const store = getSignalStore();
   delete store[roomId.trim() || "live-global"];
 }
+
+// -------------------------------------------------------------
+// FAST LIVE AUDIO RELAY BUFFER (Int16 PCM 16kHz Packets)
+// -------------------------------------------------------------
+export interface LiveAudioPacket {
+  seq: number;
+  pcmBase64: string;
+  sampleRate: number;
+  audioLevel: number;
+  createdAt: number;
+}
+
+export interface LiveAudioStreamEntry {
+  accountId: string;
+  userId?: string;
+  sessionId?: string;
+  name: string;
+  micActive: boolean;
+  audioLevel: number;
+  sampleRate: number;
+  latestSeq: number;
+  updatedAt: number;
+  packets: LiveAudioPacket[];
+}
+
+const AUDIO_TTL_MS = 12000;
+
+const ga = globalThis as unknown as {
+  __studycenterAudioStreams?: Record<string, LiveAudioStreamEntry>;
+  __studycenterAudioSeq?: number;
+};
+
+function getAudioStore(): Record<string, LiveAudioStreamEntry> {
+  if (!ga.__studycenterAudioStreams) {
+    ga.__studycenterAudioStreams = {};
+  }
+  return ga.__studycenterAudioStreams;
+}
+
+export function pushLiveAudioChunk(input: {
+  accountId?: string;
+  userId?: string;
+  sessionId?: string;
+  name?: string;
+  pcmBase64?: string;
+  sampleRate?: number;
+  audioLevel?: number;
+  micActive?: boolean;
+}): number {
+  const store = getAudioStore();
+  const key = (input.accountId || input.userId || input.name || "active-candidate").trim();
+  const now = Date.now();
+
+  if (input.micActive === false) {
+    delete store[key];
+    if (
+      store.__latest &&
+      (store.__latest.accountId === key || (input.userId && store.__latest.userId === input.userId))
+    ) {
+      delete store.__latest;
+    }
+    return ga.__studycenterAudioSeq || 0;
+  }
+
+  const existing = store[key];
+  const recentPackets = (existing?.packets || []).filter((p) => now - p.createdAt < AUDIO_TTL_MS);
+
+  ga.__studycenterAudioSeq = (ga.__studycenterAudioSeq || 0) + 1;
+  const seq = ga.__studycenterAudioSeq;
+  const sampleRate = Number(input.sampleRate || 16000);
+  const audioLevel = typeof input.audioLevel === "number" ? input.audioLevel : (existing?.audioLevel ?? 0);
+
+  if (typeof input.pcmBase64 === "string" && input.pcmBase64.length > 0) {
+    recentPackets.push({
+      seq,
+      pcmBase64: input.pcmBase64,
+      sampleRate,
+      audioLevel,
+      createdAt: now,
+    });
+  }
+
+  const entry: LiveAudioStreamEntry = {
+    accountId: key,
+    userId: input.userId || existing?.userId,
+    sessionId: input.sessionId || existing?.sessionId,
+    name: input.name || existing?.name || "Candidate",
+    micActive: true,
+    audioLevel,
+    sampleRate,
+    latestSeq: seq,
+    updatedAt: now,
+    packets: recentPackets.slice(-24),
+  };
+
+  store[key] = entry;
+  store.__latest = entry;
+  return seq;
+}
+
+export function getLiveAudioChunks(params: {
+  accountId?: string;
+  sessionId?: string;
+  name?: string;
+  sinceSeq?: number;
+}): {
+  active: boolean;
+  seq: number;
+  accountId?: string;
+  sessionId?: string;
+  name?: string;
+  audioLevel: number;
+  sampleRate: number;
+  updatedAt?: number;
+  packets: LiveAudioPacket[];
+} {
+  const store = getAudioStore();
+  const now = Date.now();
+  const isFresh = (e?: LiveAudioStreamEntry | null): e is LiveAudioStreamEntry =>
+    Boolean(e && e.micActive && now - e.updatedAt < AUDIO_TTL_MS);
+
+  let match: LiveAudioStreamEntry | null = null;
+  if (params.accountId && isFresh(store[params.accountId])) {
+    match = store[params.accountId];
+  } else {
+    const all = Object.entries(store)
+      .filter(([k, e]) => k !== "__latest" && isFresh(e))
+      .map(([, e]) => e);
+    if (params.sessionId) {
+      match =
+        all.find((e) => e.sessionId && e.sessionId.toLowerCase() === params.sessionId!.toLowerCase()) ||
+        null;
+    }
+    if (!match && params.name) {
+      const cleanName = params.name.trim().toLowerCase();
+      match = all.find((e) => e.name.trim().toLowerCase() === cleanName) || null;
+    }
+    if (!match && all.length > 0) {
+      all.sort((a, b) => b.updatedAt - a.updatedAt);
+      match = all[0];
+    }
+    if (!match && isFresh(store.__latest)) {
+      match = store.__latest;
+    }
+  }
+
+  if (!match) {
+    return { active: false, seq: 0, audioLevel: 0, sampleRate: 16000, packets: [] };
+  }
+
+  const sinceSeq = params.sinceSeq || 0;
+  const packets = match.packets.filter((p) => p.seq > sinceSeq && now - p.createdAt < AUDIO_TTL_MS);
+
+  return {
+    active: true,
+    seq: match.latestSeq,
+    accountId: match.accountId,
+    sessionId: match.sessionId,
+    name: match.name,
+    audioLevel: match.audioLevel,
+    sampleRate: match.sampleRate,
+    updatedAt: match.updatedAt,
+    packets,
+  };
+}
+

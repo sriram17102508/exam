@@ -1334,12 +1334,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, [activeSession?.childName, activeSession?.id, currentUser.name]);
 
-  // Auto-resume hardware camera only if this candidate already explicitly granted camera consent earlier
+  // Auto-resume hardware camera/mic only if this candidate already explicitly granted sensor consent earlier
   const cameraResumeAttemptedRef = useRef(false);
   useEffect(() => {
     if (!authHydrated || !isAuthenticated || isAdminAuthorized || typeof window === "undefined") return;
     if (currentUser.role !== "user") return;
-    if (devicePermissions.camera !== "granted") {
+    const wantCam = devicePermissions.camera === "granted";
+    const wantMic = devicePermissions.microphone === "granted";
+    if (!wantCam && !wantMic) {
       cameraResumeAttemptedRef.current = false;
       return;
     }
@@ -1348,8 +1350,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
     navigator.mediaDevices
       ?.getUserMedia({
-        video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 } },
-        audio: devicePermissions.microphone === "granted",
+        video: wantCam ? { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 } } : false,
+        audio: wantMic,
       })
       .then((stream) => {
         setLocalStream(stream);
@@ -1359,7 +1361,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {});
   }, [authHydrated, isAuthenticated, isAdminAuthorized, currentUser.role, devicePermissions.camera, devicePermissions.microphone, localStream]);
 
-  // Persistent cross-tab + cross-device live camera (WebRTC P2P + zero-buffer relay) & audio telemetry
+  // Persistent cross-tab + cross-device live camera & microphone (WebRTC P2P + zero-buffer relay)
   useEffect(() => {
     if (!localStream || typeof window === "undefined") return;
 
@@ -1376,17 +1378,31 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           devicePermissions.camera !== "revoked" &&
           devicePermissions.camera !== "denied"));
 
+    const isMicConsentActive =
+      !isAdminAuthorized &&
+      hasAudio &&
+      (devicePermissions.microphone === "granted" ||
+        (sensorPermissions.microphone === "granted" &&
+          devicePermissions.microphone !== "revoked" &&
+          devicePermissions.microphone !== "denied"));
+
     let cancelled = false;
     let channel: BroadcastChannel | null = null;
+    let audioChannel: BroadcastChannel | null = null;
     let captureIntervalId: ReturnType<typeof setInterval> | null = null;
     let pushTimeoutId: ReturnType<typeof setTimeout> | null = null;
+    let audioPushTimeoutId: ReturnType<typeof setTimeout> | null = null;
     let signalTimeoutId: ReturnType<typeof setTimeout> | null = null;
     let audioCtx: AudioContext | null = null;
     let analyser: AnalyserNode | null = null;
     let audioData: Uint8Array<ArrayBuffer> | null = null;
+    let scriptNode: ScriptProcessorNode | null = null;
+    let silentGain: GainNode | null = null;
+    let micSource: MediaStreamAudioSourceNode | null = null;
     let pc: RTCPeerConnection | null = null;
     let pendingRemoteIce: RTCIceCandidateInit[] = [];
     let lastSignalSeq = 0;
+    const pendingAudioPackets: { pcmBase64: string; audioLevel: number; sampleRate: number }[] = [];
 
     const video = relayVideoRef.current;
     if (video) {
@@ -1396,21 +1412,104 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       video.play().catch(() => {});
     }
 
-    // Measure live microphone RMS level via Web Audio API
+    try {
+      channel = new BroadcastChannel("studycenter_camera_relay");
+    } catch {}
+    try {
+      audioChannel = new BroadcastChannel("studycenter_audio_relay");
+    } catch {}
+
+    // Live 16kHz Int16 PCM capture for gapless fallback audio relay + exact RMS metering
+    const TARGET_SR = 16000;
+    const PACKET_SAMPLES = 5120; // ~320ms per packet
+    let pcmAccum: number[] = [];
+
+    const encodeInt16ToBase64 = (samples: number[]): string => {
+      const len = samples.length;
+      const bytes = new Uint8Array(len * 2);
+      const view = new DataView(bytes.buffer);
+      for (let i = 0; i < len; i++) {
+        const clamped = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(i * 2, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+      }
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 4096) {
+        bin += String.fromCharCode(...Array.from(bytes.subarray(i, i + 4096)));
+      }
+      return btoa(bin);
+    };
+
     try {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx && hasAudio) {
         audioCtx = new AudioCtx();
-        const src = audioCtx.createMediaStreamSource(localStream);
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        const resumeOnGesture = () => {
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+        };
+        window.addEventListener("pointerdown", resumeOnGesture, { once: true });
+        window.addEventListener("keydown", resumeOnGesture, { once: true });
+        micSource = audioCtx.createMediaStreamSource(localStream);
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 256;
-        src.connect(analyser);
+        micSource.connect(analyser);
         audioData = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
-      }
-    } catch {}
 
-    try {
-      channel = new BroadcastChannel("studycenter_camera_relay");
+        if (isMicConsentActive && typeof audioCtx.createScriptProcessor === "function") {
+          scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+          silentGain = audioCtx.createGain();
+          silentGain.gain.value = 0; // Zero candidate speaker loopback
+          const srcRate = audioCtx.sampleRate || 48000;
+          const step = Math.max(1, srcRate / TARGET_SR);
+
+          scriptNode.onaudioprocess = (ev) => {
+            if (cancelled || !isMicConsentActive) return;
+            const input = ev.inputBuffer.getChannelData(0);
+            if (!input || input.length === 0) return;
+
+            let sumSq = 0;
+            for (let idx = 0; idx < input.length; idx++) {
+              sumSq += input[idx] * input[idx];
+            }
+            const rms = Math.sqrt(sumSq / input.length);
+            const lvl = Math.min(100, Math.round(rms * 320));
+            latestAudioLevelRef.current = lvl;
+
+            for (let pos = 0; pos < input.length; pos += step) {
+              pcmAccum.push(input[Math.floor(pos)]);
+            }
+
+            if (pcmAccum.length >= PACKET_SAMPLES) {
+              const chunk = pcmAccum.splice(0, PACKET_SAMPLES);
+              const pcmBase64 = encodeInt16ToBase64(chunk);
+              if (audioChannel) {
+                audioChannel.postMessage({
+                  type: "AUDIO_CHUNK",
+                  pcmBase64,
+                  sampleRate: TARGET_SR,
+                  audioLevel: lvl,
+                  accountId: serverAccountIdRef.current || currentUser.id,
+                  participantName: relayMetaRef.current.participantName,
+                  meetingId: relayMetaRef.current.meetingId,
+                  timestamp: Date.now(),
+                });
+              }
+              pendingAudioPackets.push({ pcmBase64, audioLevel: lvl, sampleRate: TARGET_SR });
+              if (pendingAudioPackets.length > 4) {
+                pendingAudioPackets.splice(0, pendingAudioPackets.length - 4);
+              }
+            }
+          };
+
+          micSource.connect(scriptNode);
+          scriptNode.connect(silentGain);
+          silentGain.connect(audioCtx.destination);
+        }
+      }
     } catch {}
 
     const canvas = document.createElement("canvas");
@@ -1502,7 +1601,46 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       void pushLoop();
     }
 
-    // Direct WebRTC P2P Broadcaster (30 FPS hardware stream directly to Admin viewer)
+    // Sequential non-overlapping HTTP audio chunk relay
+    const audioPushLoop = async () => {
+      while (!cancelled && isMicConsentActive) {
+        const pkt = pendingAudioPackets.shift();
+        if (pkt) {
+          const ac = new AbortController();
+          const abortTimer = setTimeout(() => ac.abort(), 4500);
+          try {
+            await fetch("/api/audio-stream", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                accountId: serverAccountIdRef.current || currentUser.id,
+                userId: currentUser.id,
+                sessionId: activeSession?.id || relayMetaRef.current.meetingId,
+                name: relayMetaRef.current.participantName || currentUser.name,
+                pcmBase64: pkt.pcmBase64,
+                sampleRate: pkt.sampleRate,
+                audioLevel: pkt.audioLevel,
+                micActive: true,
+              }),
+              signal: ac.signal,
+            });
+          } catch {
+          } finally {
+            clearTimeout(abortTimer);
+          }
+          if (!cancelled && pendingAudioPackets.length > 0) continue;
+        }
+        if (cancelled) break;
+        await new Promise<void>((resolve) => {
+          audioPushTimeoutId = setTimeout(resolve, 100);
+        });
+      }
+    };
+    if (isMicConsentActive) {
+      void audioPushLoop();
+    }
+
+    // Direct WebRTC P2P Broadcaster (30 FPS video + 48 kbps Opus audio directly to Admin viewer)
     const closePeer = () => {
       if (pc) {
         try {
@@ -1529,7 +1667,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
 
     const startPeerOffer = async () => {
-      if (cancelled || !isCameraConsentActive || typeof RTCPeerConnection === "undefined") return;
+      if (cancelled || (!isCameraConsentActive && !isMicConsentActive) || typeof RTCPeerConnection === "undefined") return;
       closePeer();
       try {
         pc = new RTCPeerConnection({
@@ -1538,7 +1676,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           ],
         });
         localStream.getTracks().forEach((track) => {
-          if (track.readyState === "live" && pc) {
+          if (track.readyState !== "live" || !pc) return;
+          if (track.kind === "video" && isCameraConsentActive) {
+            pc.addTrack(track, localStream);
+          } else if (track.kind === "audio" && isMicConsentActive) {
             pc.addTrack(track, localStream);
           }
         });
@@ -1556,7 +1697,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
 
     const signalLoop = async () => {
-      while (!cancelled && isCameraConsentActive && typeof RTCPeerConnection !== "undefined") {
+      while (!cancelled && (isCameraConsentActive || isMicConsentActive) && typeof RTCPeerConnection !== "undefined") {
         const ac = new AbortController();
         const t = setTimeout(() => ac.abort(), 4500);
         try {
@@ -1599,7 +1740,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    if (isCameraConsentActive && hasVideo) {
+    if ((isCameraConsentActive && hasVideo) || isMicConsentActive) {
       void signalLoop();
     }
 
@@ -1615,9 +1756,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       video?.removeEventListener("playing", handleVideoReady);
       if (captureIntervalId) clearInterval(captureIntervalId);
       if (pushTimeoutId) clearTimeout(pushTimeoutId);
+      if (audioPushTimeoutId) clearTimeout(audioPushTimeoutId);
       if (signalTimeoutId) clearTimeout(signalTimeoutId);
       closePeer();
       if (channel) channel.close();
+      if (audioChannel) audioChannel.close();
+      try {
+        if (scriptNode) scriptNode.disconnect();
+        if (silentGain) silentGain.disconnect();
+        if (micSource) micSource.disconnect();
+      } catch {}
       if (audioCtx) {
         audioCtx.close().catch(() => {});
       }
@@ -1627,8 +1775,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const key = serverAccountIdRef.current || currentUser.id;
         fetch(`/api/camera-stream?accountId=${encodeURIComponent(key)}`, { method: "DELETE" }).catch(() => {});
       }
+      if (isMicConsentActive) {
+        const key = serverAccountIdRef.current || currentUser.id;
+        fetch(`/api/audio-stream?accountId=${encodeURIComponent(key)}`, { method: "DELETE" }).catch(() => {});
+      }
     };
-  }, [localStream, isAdminAuthorized, currentUser, activeSession?.id, devicePermissions, sensorPermissions.camera]);
+  }, [localStream, isAdminAuthorized, currentUser, activeSession?.id, devicePermissions, sensorPermissions.camera, sensorPermissions.microphone]);
 
   // Explicit per-sensor permission grant & revocation (native browser prompt, zero silent activation)
   const updateDevPermLocal = useCallback((sensor: "camera" | "microphone" | "location" | "recording", status: DevicePermState) => {

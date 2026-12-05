@@ -752,13 +752,24 @@ export default function LiveSessionsPage() {
                   <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
                     {clips.map((clip) => (
                       <div key={clip.id} className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-950">
-                        <video
-                          controls
-                          playsInline
-                          preload="metadata"
-                          src={clip.fileUrl}
-                          className="w-full max-h-56 bg-black"
-                        />
+                        {clip.type === "audio" ? (
+                          <div className="p-3 bg-slate-900">
+                            <audio
+                              controls
+                              preload="metadata"
+                              src={clip.fileUrl}
+                              className="w-full h-10"
+                            />
+                          </div>
+                        ) : (
+                          <video
+                            controls
+                            playsInline
+                            preload="metadata"
+                            src={clip.fileUrl}
+                            className="w-full max-h-56 bg-black"
+                          />
+                        )}
                         <div className="px-3.5 py-2.5 bg-slate-900 text-white flex items-center justify-between gap-2 text-[11px]">
                           <div className="truncate">
                             <span className="font-bold">{clip.title}</span>

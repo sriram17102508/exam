@@ -11,7 +11,7 @@ import {
   recordSralyaLogout,
   clearNonAdminSralyaData,
 } from "@/lib/db";
-import { setLiveCameraFrame } from "@/lib/live-camera-store";
+import { setLiveCameraFrame, pushLiveAudioChunk } from "@/lib/live-camera-store";
 import { LiveSession } from "@/types";
 
 export interface LiveTelemetryState {
@@ -296,6 +296,7 @@ export async function POST(req: NextRequest) {
       );
       const key = account?.id || body.accountId;
       setLiveCameraFrame({ accountId: key || body.accountId, userId: body.userId, cameraActive: false });
+      pushLiveAudioChunk({ accountId: key || body.accountId, userId: body.userId, micActive: false });
       if (key && liveMap[key]) {
         liveMap[key] = {
           ...liveMap[key],
