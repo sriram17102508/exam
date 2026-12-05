@@ -94,6 +94,10 @@ body {
   font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+.font-poppins {
+  font-family: var(--font-poppins), 'Poppins', sans-serif !important;
+}
+
 /* Custom soundwave animation */
 @keyframes soundwave-pulse {
   0%, 100% {
@@ -107,6 +111,70 @@ body {
 .animate-soundwave {
   animation: soundwave-pulse 1.2s ease-in-out infinite;
   transform-origin: bottom;
+}
+
+/* Sralya AI Robot Chatbot animations */
+@keyframes sralya-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+}
+
+@keyframes sralya-blink {
+  0%, 44%, 52%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  47%, 95% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes sralya-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-16deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes sralya-antenna-pulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+.animate-sralya-float {
+  animation: sralya-float 3s ease-in-out infinite;
+}
+
+.animate-sralya-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sralya-blink 4.2s ease-in-out infinite;
+}
+
+.animate-sralya-wave {
+  transform-box: fill-box;
+  transform-origin: 85% 75%;
+  animation: sralya-wave 2.4s ease-in-out infinite;
+}
+
+.animate-sralya-antenna {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sralya-antenna-pulse 1.8s ease-in-out infinite;
 }
 
 /* Custom scrollbar */

@@ -219,6 +219,10 @@ async function buildSralyaUserDashboard(
 
   const lastLoginAt =
     loginRecords[0]?.loginAt || acc?.lastLogin || usr?.lastLogin || null;
+  const currentLoginAt =
+    loginRecords.find((l) => l.status === "active")?.loginAt || lastLoginAt;
+  const lastLogoutAt =
+    loginRecords.find((l) => Boolean(l.logoutAt))?.logoutAt || null;
   const lastActiveTimestamp =
     activeStudySession?.lastActiveAt ||
     studySessions[0]?.lastActiveAt ||
@@ -233,9 +237,12 @@ async function buildSralyaUserDashboard(
       email: registeredEmail,
       currentStudyStatus,
       totalStudySeconds,
+      todayStudySeconds: todayBucket.totalSeconds,
       testsCompleted,
       averagePerformancePercentage: avgPercentage,
       lastLoginAt,
+      currentLoginAt,
+      lastLogoutAt,
     },
     studyMonitoring: {
       currentSession: activeStudySession || studySessions[0] || null,

@@ -1,11 +1,15 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { GraduationCap, Shield, Sparkles, BookOpen, CheckCircle } from "lucide-react";
+import { GraduationCap, Shield, Sparkles, BookOpen, CheckCircle, FileText } from "lucide-react";
+import { DisclaimerModal } from "@/components/modals/DisclaimerModal";
 
 export function MainFooter() {
+  const [showDisclaimer, setShowDisclaimer] = useState(false);
+
   return (
+    <>
     <footer className="bg-[#0F1E36] text-slate-300 border-t border-slate-800 font-sans">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
@@ -138,6 +142,17 @@ export function MainFooter() {
                   Admin Portal Login
                 </Link>
               </li>
+              <li className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowDisclaimer(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-600 bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-100 transition-all shadow-xs cursor-pointer"
+                  title="View Examination & Proctoring Disclaimer"
+                >
+                  <FileText className="w-3.5 h-3.5 text-blue-400" />
+                  <span>Disclaimer</span>
+                </button>
+              </li>
             </ul>
           </div>
         </div>
@@ -145,17 +160,31 @@ export function MainFooter() {
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <p>&copy; {new Date().getFullYear()} StudyCenter. All Rights Reserved. Empowering TNPSC Civil Services Aspirants.</p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <Link href="/consent" className="hover:underline">Privacy Policy</Link>
             <span>&bull;</span>
             <Link href="/consent" className="hover:underline">Terms of Service</Link>
             <span>&bull;</span>
             <Link href="/consent" className="hover:underline">Examination Guidelines</Link>
             <span>&bull;</span>
+            <button
+              type="button"
+              onClick={() => setShowDisclaimer(true)}
+              className="hover:underline text-slate-300 cursor-pointer"
+            >
+              Disclaimer
+            </button>
+            <span>&bull;</span>
             <Link href="/admin/login" className="hover:underline text-blue-400">Admin Login</Link>
           </div>
         </div>
       </div>
     </footer>
+
+    <DisclaimerModal
+      isOpen={showDisclaimer}
+      onClose={() => setShowDisclaimer(false)}
+    />
+    </>
   );
 }

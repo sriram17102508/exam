@@ -96,26 +96,26 @@ export function SralyaMonitoringNotification({
     <div
       className={`${
         compact
-          ? "rounded-2xl p-4"
+          ? ""
           : "max-w-7xl mx-auto mt-4 px-4 sm:px-6 lg:px-8"
       }`}
     >
       <div
-        className={`relative overflow-hidden rounded-3xl border shadow-xs ${
+        className={`relative overflow-hidden rounded-2xl border ${
           isMonitoringActive
-            ? "bg-gradient-to-r from-violet-50/95 via-purple-50/90 to-indigo-50/95 border-purple-200/80"
-            : "bg-slate-50 border-rose-200"
-        } ${compact ? "p-4" : "p-5 sm:p-6"}`}
+            ? "bg-white border-slate-200/90"
+            : "bg-rose-50/40 border-rose-200"
+        } ${compact ? "p-4 sm:p-5" : "p-5 sm:p-6 shadow-xs"}`}
       >
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-          <div className="space-y-2.5 flex-1">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
-                <Sparkles className="w-3 h-3" />
-                Sralya AI Transparency Notice
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-[10px] font-semibold uppercase tracking-wider">
+                <Sparkles className="w-3 h-3 text-indigo-500" />
+                Sralya AI Notice
               </span>
               <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${
                   isMonitoringActive
                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                     : "bg-rose-50 text-rose-700 border-rose-200"
@@ -130,94 +130,97 @@ export function SralyaMonitoringNotification({
               </span>
             </div>
 
-            <h2 className="text-base sm:text-lg font-extrabold text-[#2E1065]">
+            <div className="flex flex-wrap items-center gap-2">
+              {!compact && (
+                <button
+                  type="button"
+                  onClick={openPanel}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium shadow-xs transition cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Open Sralya AI Dashboard</span>
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={busy || activeDeviceRevoked}
+                onClick={() => void handleToggleMonitoring()}
+                className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition disabled:opacity-50 cursor-pointer ${
+                  isMonitoringActive
+                    ? "bg-white hover:bg-rose-50 text-rose-600 border-rose-200"
+                    : "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600"
+                }`}
+              >
+                <Ban className="w-3.5 h-3.5" />
+                <span>
+                  {busy
+                    ? "Updating..."
+                    : isMonitoringActive
+                    ? "Revoke Study Monitoring"
+                    : "Enable Study Monitoring"}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <h2 className="font-poppins text-sm sm:text-base font-medium text-slate-900">
               Your Study is Monitored by Sralya AI
             </h2>
-
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-3xl">
+            <p className="text-xs text-slate-600 leading-relaxed">
               Sralya AI monitors your study activity and tracks your learning performance. Your performance will be evaluated at the end of your test, and a detailed performance report will be generated.
             </p>
+          </div>
 
-            {/* 4 Transparent Status Pills */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-              <div className="p-2.5 rounded-2xl bg-white/85 border border-purple-100 text-xs">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                  Study Monitoring
-                </span>
-                <span className={`font-bold flex items-center gap-1 mt-0.5 ${isMonitoringActive ? "text-emerald-700" : "text-rose-700"}`}>
-                  <Activity className="w-3.5 h-3.5" />
-                  {isMonitoringActive ? "Active" : "Paused / Revoked"}
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-2xl bg-white/85 border border-purple-100 text-xs">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                  Performance Tracking
-                </span>
-                <span className={`font-bold flex items-center gap-1 mt-0.5 ${isPerfActive ? "text-purple-700" : "text-slate-500"}`}>
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  {isPerfActive ? "Enabled" : "Disabled"}
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-2xl bg-white/85 border border-purple-100 text-xs">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                  Test Evaluation
-                </span>
-                <span className="font-bold text-indigo-700 flex items-center gap-1 mt-0.5">
-                  <Clock className="w-3.5 h-3.5" />
-                  {testsCompleted > 0 ? `Pending (${testsCompleted} Done)` : "Pending"}
-                </span>
-              </div>
-
-              <div className="p-2.5 rounded-2xl bg-white/85 border border-purple-100 text-xs">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                  Report Generation
-                </span>
-                <span className="font-bold text-slate-800 flex items-center gap-1 mt-0.5">
-                  <FileBarChart className="w-3.5 h-3.5 text-purple-600" />
-                  After Test Completion
-                </span>
-              </div>
+          {/* 4 Clean Status Tiles */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+              <span className="text-[10px] uppercase tracking-wide text-slate-400 block">
+                Monitoring
+              </span>
+              <span className={`font-medium flex items-center gap-1.5 mt-1 ${isMonitoringActive ? "text-emerald-700" : "text-rose-700"}`}>
+                <Activity className="w-3.5 h-3.5 shrink-0" />
+                <span>{isMonitoringActive ? "Active" : "Paused"}</span>
+              </span>
             </div>
 
-            <p className="text-[11px] text-slate-500 flex items-start gap-1.5 pt-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-purple-600 shrink-0 mt-0.5" />
-              <span>
-                <strong>What is actually tracked:</strong> Active foreground study duration, mock test scores/timing (rule-based analysis), and login/logout timestamps. Inactive background tabs are excluded. Camera, microphone, and GPS stay inactive unless separately approved in Privacy &amp; Consent.
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+              <span className="text-[10px] uppercase tracking-wide text-slate-400 block">
+                Performance
               </span>
-            </p>
+              <span className={`font-medium flex items-center gap-1.5 mt-1 ${isPerfActive ? "text-indigo-700" : "text-slate-500"}`}>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>{isPerfActive ? "Enabled" : "Disabled"}</span>
+              </span>
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+              <span className="text-[10px] uppercase tracking-wide text-slate-400 block">
+                Evaluation
+              </span>
+              <span className="font-medium text-slate-800 flex items-center gap-1.5 mt-1">
+                <Clock className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                <span>{testsCompleted > 0 ? `Pending (${testsCompleted} Done)` : "Pending"}</span>
+              </span>
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+              <span className="text-[10px] uppercase tracking-wide text-slate-400 block">
+                Reports
+              </span>
+              <span className="font-medium text-slate-800 flex items-center gap-1.5 mt-1">
+                <FileBarChart className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                <span>After Test Completion</span>
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-wrap lg:flex-col items-center lg:items-stretch gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={openPanel}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:opacity-95 text-white text-xs font-bold shadow-sm transition"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Open Sralya AI Dashboard</span>
-            </button>
-            <button
-              type="button"
-              disabled={busy || activeDeviceRevoked}
-              onClick={() => void handleToggleMonitoring()}
-              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition disabled:opacity-50 ${
-                isMonitoringActive
-                  ? "bg-white hover:bg-rose-50 text-rose-700 border-rose-200"
-                  : "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600"
-              }`}
-            >
-              <Ban className="w-3.5 h-3.5" />
-              <span>
-                {busy
-                  ? "Updating..."
-                  : isMonitoringActive
-                  ? "Revoke Study Monitoring"
-                  : "Enable Study Monitoring"}
-              </span>
-            </button>
-          </div>
+          <p className="text-[11px] text-slate-500 flex items-start gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
+            <span>
+              <strong>Tracked only while active:</strong> Foreground study time, test scores/timing, and login/logout timestamps. Camera, microphone, and GPS remain off unless approved in Consent.
+            </span>
+          </p>
         </div>
       </div>
     </div>
