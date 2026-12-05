@@ -500,7 +500,7 @@ export function SralyaUserShell() {
   return (
     <>
       {/* Floating Bottom-Right Sralya AI Robot Chatbot Trigger */}
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
+      <div className="fixed bottom-[26px] right-4 sm:bottom-[34px] sm:right-6 z-50">
         <div className="relative group">
           {/* Outer orbital glowing ring */}
           <div
@@ -561,7 +561,7 @@ export function SralyaUserShell() {
 
       {/* Floating Sralya AI Dashboard Panel (Clean Minimal Student UI) */}
       {isOpen && (
-        <div className="fixed inset-0 sm:inset-auto sm:bottom-24 sm:right-6 z-50 flex flex-col w-full h-full sm:w-[740px] sm:max-w-[94vw] sm:h-[84vh] sm:max-h-[780px] bg-white sm:rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200">
+        <div className="fixed inset-0 sm:inset-auto sm:bottom-[106px] sm:right-6 z-50 flex flex-col w-full h-full sm:w-[740px] sm:max-w-[94vw] sm:h-[84vh] sm:max-h-[780px] bg-white sm:rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200">
           {/* Minimal Header */}
           <div className="bg-gradient-to-r from-[#1E1B4B] via-[#312E81] to-[#3730A3] text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
