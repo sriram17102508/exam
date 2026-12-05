@@ -63,12 +63,13 @@ export default function AdminAccountDetailPage() {
   const [actionBusy, setActionBusy] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [audioPlaybackClip, setAudioPlaybackClip] = useState<RecordingClip | null>(null);
+  const [streamFrame, setStreamFrame] = useState<string | null>(null);
 
   const loadAccountData = useCallback(async () => {
     if (!accountId) return;
     try {
       const [telRes, recRes, auditRes] = await Promise.all([
-        fetch("/api/telemetry", { cache: "no-store" }),
+        fetch("/api/telemetry?includeFrames=0", { cache: "no-store" }),
         fetch("/api/recordings", { cache: "no-store" }),
         fetch(`/api/consent-audit?accountId=${encodeURIComponent(accountId)}`, {
           cache: "no-store",
@@ -178,8 +179,69 @@ export default function AdminAccountDetailPage() {
       )
     : undefined;
 
-  const isSessionLive = activeMonitoringSession?.status === "active" || Boolean(live?.cameraActive);
+  const isSessionLive = activeMonitoringSession?.status === "active" || Boolean(live?.cameraActive) || Boolean(streamFrame);
   const isRecordingActive = Boolean(activeMonitoringSession?.isRecording || live?.isRecording);
+
+  // Fast sequential camera frame listener for Candidate Detail view (no heavy telemetry polling)
+  useEffect(() => {
+    if (!camAuthorized || typeof window === "undefined") {
+      setStreamFrame(null);
+      return;
+    }
+    let cancelled = false;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    let sinceSeq = 0;
+    let ch: BroadcastChannel | null = null;
+    try {
+      ch = new BroadcastChannel("studycenter_camera_relay");
+      ch.onmessage = (ev) => {
+        if (ev.data?.type === "CAMERA_FRAME" && ev.data.frame) {
+          setStreamFrame(ev.data.frame);
+        }
+      };
+    } catch {}
+
+    const pullFrame = async () => {
+      while (!cancelled) {
+        const ac = new AbortController();
+        const t = setTimeout(() => ac.abort(), 5000);
+        let delay = 350;
+        try {
+          const res = await fetch(
+            `/api/camera-stream?accountId=${encodeURIComponent(account?.id || accountId)}&sinceSeq=${sinceSeq}`,
+            { cache: "no-store", signal: ac.signal }
+          );
+          if (res.ok && !cancelled) {
+            const data = await res.json();
+            if (data.active && !data.unchanged && data.frame) {
+              sinceSeq = data.seq || 0;
+              setStreamFrame(data.frame);
+              delay = 140;
+            } else if (!data.active) {
+              delay = 500;
+            } else {
+              delay = 140;
+            }
+          }
+        } catch {
+          delay = 600;
+        } finally {
+          clearTimeout(t);
+        }
+        if (cancelled) break;
+        await new Promise<void>((r) => {
+          timerId = setTimeout(r, delay);
+        });
+      }
+    };
+
+    void pullFrame();
+    return () => {
+      cancelled = true;
+      if (timerId) clearTimeout(timerId);
+      if (ch) ch.close();
+    };
+  }, [camAuthorized, account?.id, accountId]);
 
   const handleStartLiveSession = async () => {
     if (!account) return;
@@ -561,11 +623,12 @@ export default function AdminAccountDetailPage() {
           </div>
 
           <div className="relative rounded-2xl overflow-hidden bg-slate-950 aspect-video border border-slate-800 flex items-center justify-center">
-            {camAuthorized && live?.cameraFrameUrl ? (
+            {camAuthorized && (streamFrame || live?.frame || live?.cameraFrameUrl) ? (
               <>
                 <img
-                  src={live.cameraFrameUrl}
+                  src={streamFrame || live?.frame || live?.cameraFrameUrl}
                   alt={`Authorized live camera preview for ${account.name}`}
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute top-3 left-3 flex items-center gap-2">

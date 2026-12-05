@@ -102,22 +102,57 @@ export default function CameraModulePage() {
   const [remoteFrame, setRemoteFrame] = useState<string | null>(null);
   const [remoteParticipant, setRemoteParticipant] = useState<string | null>(null);
   const [remoteMeetingId, setRemoteMeetingId] = useState<string | null>(null);
+  const [remoteWebRtcStream, setRemoteWebRtcStream] = useState<MediaStream | null>(null);
+  const [webrtcState, setWebrtcState] = useState<"idle" | "connecting" | "connected" | "relay">("idle");
+  const [streamLatencyMs, setStreamLatencyMs] = useState<number>(38);
+  const [streamFps, setStreamFps] = useState<number>(0);
+  const [reconnectTick, setReconnectTick] = useState<number>(0);
   const [isRecordingClip, setIsRecordingClip] = useState(false);
   const [recordCountdown, setRecordCountdown] = useState(0);
   const [savedClipUrl, setSavedClipUrl] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const remoteImgRef = useRef<HTMLImageElement | null>(null);
+  const lastRemoteSeqRef = useRef<number>(0);
+  const lastFrameAtRef = useRef<number>(0);
+  const fpsCounterRef = useRef<{ count: number; windowStart: number }>({ count: 0, windowStart: Date.now() });
 
-  // Cross-tab real-time camera relay: receive live webcam frames broadcasted from candidate (/session/join)
+  const matchedServerAccountForStream =
+    serverAccounts.find((a) => a.id === selectedChildId) || serverAccounts[0] || null;
+  const signalRoomId =
+    matchedServerAccountForStream?.userId ||
+    matchedServerAccountForStream?.id ||
+    selectedChildId ||
+    "usr-akalya-16";
+
+  // Attach native WebRTC remote MediaStream (30 FPS P2P) when connected
+  useEffect(() => {
+    if (remoteVideoRef.current && remoteWebRtcStream) {
+      remoteVideoRef.current.srcObject = remoteWebRtcStream;
+      remoteVideoRef.current.play().catch(() => {});
+    }
+  }, [remoteWebRtcStream, isMuted]);
+
+  // Cross-tab real-time camera relay: receive live webcam frames broadcasted from candidate
   useEffect(() => {
     let channel: BroadcastChannel | null = null;
     try {
       channel = new BroadcastChannel("studycenter_camera_relay");
       channel.onmessage = (event) => {
         if (event.data?.type === "CAMERA_FRAME" && event.data.frame) {
+          const now = Date.now();
           setRemoteFrame(event.data.frame);
+          lastFrameAtRef.current = now;
+          if (typeof event.data.timestamp === "number") {
+            setStreamLatencyMs(Math.max(8, Math.min(250, now - event.data.timestamp)));
+          }
+          fpsCounterRef.current.count += 1;
+          if (now - fpsCounterRef.current.windowStart >= 1000) {
+            setStreamFps(fpsCounterRef.current.count);
+            fpsCounterRef.current = { count: 0, windowStart: now };
+          }
           if (event.data.participantName) {
             setRemoteParticipant(event.data.participantName);
           }
@@ -133,6 +168,189 @@ export default function CameraModulePage() {
       if (channel) channel.close();
     };
   }, []);
+
+  // Dedicated sequential non-blocking camera stream poller (zero request pileup or buffering)
+  useEffect(() => {
+    if (typeof window === "undefined" || viewMode === "simulated") return;
+    let cancelled = false;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    lastRemoteSeqRef.current = 0;
+
+    const pollCameraStream = async () => {
+      while (!cancelled) {
+        const ac = new AbortController();
+        const abortTimer = setTimeout(() => ac.abort(), 5000);
+        const startedAt = performance.now();
+        let nextDelay = 300;
+        try {
+          const url = `/api/camera-stream?accountId=${encodeURIComponent(selectedChildId || "")}&sessionId=${encodeURIComponent(activeLiveSession?.id || "")}&sinceSeq=${lastRemoteSeqRef.current}`;
+          const res = await fetch(url, { cache: "no-store", signal: ac.signal });
+          if (res.ok && !cancelled) {
+            const data = await res.json();
+            const rtt = Math.max(8, Math.round(performance.now() - startedAt));
+            if (data.active) {
+              setStreamLatencyMs(rtt);
+              if (!data.unchanged && data.frame) {
+                const now = Date.now();
+                lastRemoteSeqRef.current = data.seq || 0;
+                lastFrameAtRef.current = now;
+                setRemoteFrame(data.frame);
+                if (data.name) setRemoteParticipant(data.name);
+                if (data.sessionId) setRemoteMeetingId(data.sessionId);
+                fpsCounterRef.current.count += 1;
+                if (now - fpsCounterRef.current.windowStart >= 1000) {
+                  setStreamFps(fpsCounterRef.current.count);
+                  fpsCounterRef.current = { count: 0, windowStart: now };
+                }
+              }
+              nextDelay = 110;
+            } else {
+              // Clear stale server frame only if BroadcastChannel also stopped updating
+              if (Date.now() - lastFrameAtRef.current > 8000) {
+                setRemoteFrame(null);
+                setStreamFps(0);
+              }
+              nextDelay = 450;
+            }
+          }
+        } catch {
+          nextDelay = 600;
+        } finally {
+          clearTimeout(abortTimer);
+        }
+        if (cancelled) break;
+        await new Promise<void>((resolve) => {
+          timerId = setTimeout(resolve, nextDelay);
+        });
+      }
+    };
+
+    void pollCameraStream();
+    return () => {
+      cancelled = true;
+      if (timerId) clearTimeout(timerId);
+    };
+  }, [selectedChildId, activeLiveSession?.id, viewMode, reconnectTick]);
+
+  // Direct WebRTC P2P Viewer (RTCPeerConnection) for smooth 30 FPS cross-device video
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof RTCPeerConnection === "undefined" || viewMode === "simulated") {
+      return;
+    }
+
+    let cancelled = false;
+    let pollTimerId: ReturnType<typeof setTimeout> | null = null;
+    let pc: RTCPeerConnection | null = null;
+    let lastSigSeq = 0;
+    let pendingIce: RTCIceCandidateInit[] = [];
+
+    const closePeer = () => {
+      if (pc) {
+        try {
+          pc.ontrack = null;
+          pc.onicecandidate = null;
+          pc.onconnectionstatechange = null;
+          pc.close();
+        } catch {}
+        pc = null;
+      }
+      pendingIce = [];
+      setRemoteWebRtcStream(null);
+    };
+
+    const postSignal = async (type: string, payload: any) => {
+      try {
+        await fetch("/api/webrtc/signal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            roomId: signalRoomId,
+            signal: { type, sender: "admin", payload },
+          }),
+        });
+      } catch {}
+    };
+
+    const initViewerHandshake = async () => {
+      setWebrtcState("connecting");
+      await postSignal("viewer-ready", { ts: Date.now() });
+
+      while (!cancelled) {
+        const ac = new AbortController();
+        const t = setTimeout(() => ac.abort(), 5000);
+        try {
+          const res = await fetch(
+            `/api/webrtc/signal?roomId=${encodeURIComponent(signalRoomId)}&excludeSender=admin&sinceSeq=${lastSigSeq}`,
+            { cache: "no-store", signal: ac.signal }
+          );
+          if (res.ok && !cancelled) {
+            const data = await res.json();
+            const signals = Array.isArray(data?.signals) ? data.signals : [];
+            for (const sig of signals) {
+              if (sig.seq && sig.seq > lastSigSeq) lastSigSeq = sig.seq;
+              if (sig.type === "offer" && sig.payload) {
+                closePeer();
+                pc = new RTCPeerConnection({
+                  iceServers: [
+                    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
+                  ],
+                });
+                pc.ontrack = (ev) => {
+                  if (!cancelled && ev.streams?.[0]) {
+                    setRemoteWebRtcStream(ev.streams[0]);
+                    setWebrtcState("connected");
+                  }
+                };
+                pc.onconnectionstatechange = () => {
+                  if (!pc || cancelled) return;
+                  if (pc.connectionState === "connected") {
+                    setWebrtcState("connected");
+                  } else if (pc.connectionState === "failed" || pc.connectionState === "closed" || pc.connectionState === "disconnected") {
+                    setRemoteWebRtcStream(null);
+                    setWebrtcState("relay");
+                  }
+                };
+                pc.onicecandidate = (ev) => {
+                  if (ev.candidate && !cancelled) {
+                    void postSignal("ice", ev.candidate.toJSON());
+                  }
+                };
+                await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
+                for (const ice of pendingIce) {
+                  await pc.addIceCandidate(new RTCIceCandidate(ice)).catch(() => {});
+                }
+                pendingIce = [];
+                const answer = await pc.createAnswer();
+                await pc.setLocalDescription(answer);
+                await postSignal("answer", pc.localDescription);
+              } else if (sig.type === "ice" && sig.payload) {
+                if (pc && pc.remoteDescription) {
+                  await pc.addIceCandidate(new RTCIceCandidate(sig.payload)).catch(() => {});
+                } else {
+                  pendingIce.push(sig.payload);
+                }
+              }
+            }
+          }
+        } catch {
+        } finally {
+          clearTimeout(t);
+        }
+        if (cancelled) break;
+        await new Promise<void>((resolve) => {
+          pollTimerId = setTimeout(resolve, pc?.connectionState === "connected" ? 2500 : 450);
+        });
+      }
+    };
+
+    void initViewerHandshake();
+
+    return () => {
+      cancelled = true;
+      if (pollTimerId) clearTimeout(pollTimerId);
+      closePeer();
+    };
+  }, [signalRoomId, viewMode, reconnectTick]);
 
   const currentSession = activeLiveSession || (uniqueChildren.find((c) => c.id === selectedChildId)
     ? sessions.find(
@@ -378,14 +596,14 @@ export default function CameraModulePage() {
   }, [localStream, viewMode, isMuted, selectedChild?.name]);
 
   const handleStart = async () => {
+    setViewMode("auto");
     if (currentSession) {
       await startSession(currentSession.id);
     } else {
       const newSess = createSessionRequest(selectedChild?.id || "cand-default", 15, "Routine safety visual check-in");
       await startSession(newSess.id);
     }
-    // Attempt webcam
-    handleEnableWebcam();
+    setReconnectTick((n) => n + 1);
   };
 
   const handleEnd = () => {
@@ -396,7 +614,7 @@ export default function CameraModulePage() {
     setIsPaused(false);
   };
 
-  // Capture a playable 5-second WebM clip from live webcam, relayed candidate frames, or active canvas
+  // Capture a playable 5-second WebM clip from live WebRTC video, relayed candidate frames, local test cam, or active canvas
   const handleRecord5sClip = async () => {
     if (isRecordingClip || typeof MediaRecorder === "undefined") return;
     setIsRecordingClip(true);
@@ -406,9 +624,9 @@ export default function CameraModulePage() {
     let captureStream: MediaStream | null = null;
     let relayDrawTimer: ReturnType<typeof setInterval> | null = null;
 
-    if (localStream && viewMode !== "simulated") {
-      captureStream = localStream;
-    } else if (remoteFrame && viewMode !== "simulated") {
+    if (remoteWebRtcStream && viewMode !== "simulated") {
+      captureStream = remoteWebRtcStream;
+    } else if (effectiveRemoteFrame && viewMode !== "simulated") {
       const offCanvas = document.createElement("canvas");
       offCanvas.width = 640;
       offCanvas.height = 360;
@@ -419,6 +637,8 @@ export default function CameraModulePage() {
           ctx.drawImage(remoteImgRef.current, 0, 0, offCanvas.width, offCanvas.height);
         }
       }, 66);
+    } else if (localStream && viewMode !== "simulated") {
+      captureStream = localStream;
     } else if (canvasRef.current) {
       captureStream = canvasRef.current.captureStream(30);
     }
@@ -499,7 +719,10 @@ export default function CameraModulePage() {
 
   const statusLabel = isPaused
     ? "Paused"
-    : currentSession?.status === "active" || Boolean(effectiveRemoteFrame) || Boolean(serverLiveEntry?.cameraActive)
+    : currentSession?.status === "active" ||
+        Boolean(remoteWebRtcStream) ||
+        Boolean(effectiveRemoteFrame) ||
+        Boolean(serverLiveEntry?.cameraActive)
       ? "Active"
       : currentSession?.status === "awaiting_permission"
         ? "Waiting for Browser Permission"
@@ -572,6 +795,7 @@ export default function CameraModulePage() {
 
   const isStreamActive =
     (currentSession?.status === "active" ||
+      Boolean(remoteWebRtcStream) ||
       Boolean(effectiveRemoteFrame) ||
       Boolean(serverLiveEntry?.cameraActive) ||
       Boolean(localStream && cameraActive)) &&
@@ -647,14 +871,18 @@ export default function CameraModulePage() {
           {/* Top Video HUD Overlays */}
           <div className="absolute top-14 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
             <div className="flex items-center gap-2 bg-black/75 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-white/10 text-white text-xs">
-              <span className={`w-2.5 h-2.5 rounded-full ${statusLabel === "Active" || effectiveRemoteFrame || localStream ? "bg-emerald-400 animate-ping" : "bg-slate-400"}`} />
+              <span className={`w-2.5 h-2.5 rounded-full ${statusLabel === "Active" || remoteWebRtcStream || effectiveRemoteFrame || localStream ? "bg-emerald-400 animate-ping" : "bg-slate-400"}`} />
               <span className="font-mono font-bold">
                 {remoteMeetingId || serverLiveEntry?.sessionId || (currentSession ? currentSession.id : "LIVE")}
               </span>
               <span className="text-slate-400">&bull;</span>
               <span className="font-semibold">{remoteParticipant || serverLiveEntry?.name || selectedChild?.name || "Candidate"}</span>
               <span className="text-[10px] bg-emerald-500/30 text-emerald-300 font-mono px-2 py-0.5 rounded border border-emerald-400/30">
-                {localStream || effectiveRemoteFrame ? "LIVE CANDIDATE WEBCAM (ADMIN ONLY)" : "SIMULATED WEBRTC"}
+                {remoteWebRtcStream
+                  ? "LIVE P2P WEBRTC (ADMIN ONLY)"
+                  : effectiveRemoteFrame || localStream
+                    ? "LIVE CANDIDATE WEBCAM (ADMIN ONLY)"
+                    : "STANDBY SIMULATION"}
               </span>
             </div>
 
@@ -670,8 +898,26 @@ export default function CameraModulePage() {
           <div className="relative flex-1 flex items-center justify-center bg-black overflow-hidden min-h-[420px]">
             {isStreamActive ? (
               <>
-                {/* Real WebRTC Local Stream or Relayed Webcam Feed */}
-                {localStream && viewMode !== "simulated" ? (
+                {/* Priority 1: Direct Peer-to-Peer WebRTC Candidate Camera Stream (30 FPS, zero buffering) */}
+                {remoteWebRtcStream && viewMode !== "simulated" ? (
+                  <video
+                    ref={remoteVideoRef}
+                    autoPlay
+                    playsInline
+                    muted={isMuted}
+                    className="w-full h-full object-cover min-h-[420px]"
+                  />
+                ) : effectiveRemoteFrame && viewMode !== "simulated" ? (
+                  /* Priority 2: Low-latency sequential JPEG candidate stream */
+                  <img
+                    ref={remoteImgRef}
+                    src={effectiveRemoteFrame}
+                    alt="Live Candidate Webcam Feed"
+                    decoding="async"
+                    className="w-full h-full object-cover min-h-[420px]"
+                  />
+                ) : localStream && viewMode !== "simulated" ? (
+                  /* Priority 3: Optional Admin Local Test Webcam */
                   <video
                     ref={videoRef}
                     autoPlay
@@ -679,15 +925,8 @@ export default function CameraModulePage() {
                     muted
                     className="w-full h-full object-cover min-h-[420px]"
                   />
-                ) : effectiveRemoteFrame && viewMode !== "simulated" ? (
-                  <img
-                    ref={remoteImgRef}
-                    src={effectiveRemoteFrame}
-                    alt="Live Candidate Webcam Feed"
-                    className="w-full h-full object-cover min-h-[420px]"
-                  />
                 ) : (
-                  /* High-Fidelity Animated Simulation Canvas */
+                  /* Standby / High-Fidelity Animated Simulation Canvas */
                   <canvas
                     ref={canvasRef}
                     width={800}
@@ -697,30 +936,48 @@ export default function CameraModulePage() {
                 )}
 
                 {/* Switch Stream Action Banner Overlay */}
-                <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2">
+                <div className="absolute bottom-4 left-4 z-20 flex flex-wrap items-center gap-2">
                   <button
-                    onClick={handleToggleWebcam}
-                    disabled={isRequestingCamera}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md backdrop-blur-md border ${localStream
-                      ? "bg-emerald-600/90 text-white border-emerald-400 hover:bg-emerald-700"
-                      : "bg-blue-600/90 hover:bg-blue-700 text-white border-blue-400"
-                      }`}
+                    type="button"
+                    onClick={() => {
+                      setViewMode("auto");
+                      setReconnectTick((n) => n + 1);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md backdrop-blur-md border bg-emerald-600/90 hover:bg-emerald-700 text-white border-emerald-400"
                   >
-                    <CameraIcon className="w-3.5 h-3.5" />
-                    <span>
-                      {isRequestingCamera
-                        ? "Connecting..."
-                        : localStream
-                          ? "Using Live Webcam (Click to Disconnect)"
-                          : "Turn On Live Webcam"}
-                    </span>
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Reconnect Live Feed</span>
                   </button>
 
-                  {!localStream && (
-                    <span className="hidden sm:inline-block text-[11px] text-slate-300 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-xl border border-white/10 font-mono">
-                      Showing Animated WebRTC Simulation
-                    </span>
+                  {!remoteWebRtcStream && !effectiveRemoteFrame && (
+                    <button
+                      onClick={handleToggleWebcam}
+                      disabled={isRequestingCamera}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md backdrop-blur-md border ${localStream
+                        ? "bg-amber-600/90 text-white border-amber-400 hover:bg-amber-700"
+                        : "bg-slate-800/90 hover:bg-slate-700 text-white border-slate-600"
+                        }`}
+                    >
+                      <CameraIcon className="w-3.5 h-3.5" />
+                      <span>
+                        {isRequestingCamera
+                          ? "Connecting..."
+                          : localStream
+                            ? "Stop Local Test Cam"
+                            : "Test Admin Local Cam"}
+                      </span>
+                    </button>
                   )}
+
+                  <span className="hidden sm:inline-block text-[11px] text-slate-200 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-xl border border-white/10 font-mono">
+                    {remoteWebRtcStream
+                      ? "Direct P2P WebRTC Live Stream"
+                      : effectiveRemoteFrame
+                        ? `Live Candidate Stream${streamFps > 0 ? ` (${streamFps} fps)` : ""}`
+                        : localStream
+                          ? "Admin Local Preview"
+                          : "Waiting for Candidate Webcam — Showing Standby"}
+                  </span>
                 </div>
               </>
             ) : (
@@ -851,10 +1108,10 @@ export default function CameraModulePage() {
 
             <div className="flex items-center gap-4 text-xs text-slate-400">
               <span className="flex items-center gap-1 font-mono">
-                <Wifi className="w-3.5 h-3.5 text-emerald-400" /> Latency: 38ms
+                <Wifi className="w-3.5 h-3.5 text-emerald-400" /> Latency: {streamLatencyMs}ms
               </span>
               <span className="font-mono bg-slate-800 px-2.5 py-1 rounded text-[11px] text-slate-300 border border-slate-700">
-                1080p @ 30fps
+                {remoteWebRtcStream ? "P2P WebRTC @ 30fps" : effectiveRemoteFrame ? `Live Relay${streamFps > 0 ? ` @ ${streamFps}fps` : ""}` : "Standby"}
               </span>
             </div>
           </div>
@@ -889,7 +1146,13 @@ export default function CameraModulePage() {
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">Camera Feed Mode:</span>
                 <span className="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
-                  {localStream ? "Live Browser Camera" : "High-Res Simulated WebRTC"}
+                  {remoteWebRtcStream
+                    ? "Direct P2P WebRTC (HD)"
+                    : effectiveRemoteFrame
+                      ? "Live Candidate Stream"
+                      : localStream
+                        ? "Admin Test Webcam"
+                        : "Standby Simulation"}
                 </span>
               </div>
               <div className="flex items-center justify-between">

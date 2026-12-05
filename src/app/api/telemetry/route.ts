@@ -11,6 +11,7 @@ import {
   recordSralyaLogout,
   clearNonAdminSralyaData,
 } from "@/lib/db";
+import { setLiveCameraFrame } from "@/lib/live-camera-store";
 import { LiveSession } from "@/types";
 
 export interface LiveTelemetryState {
@@ -48,8 +49,10 @@ function getTelemetryMap(): Record<string, LiveTelemetryState> {
   return g.__studycenterLiveTelemetry;
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const { searchParams } = new URL(req.url);
+    const includeFrames = searchParams.get("includeFrames") !== "0";
     const db = await getDb();
     const accounts = await getRealAccounts();
     const invitations = await getInvitations();
@@ -66,7 +69,10 @@ export async function GET() {
     for (const [key, entry] of Object.entries(liveMap)) {
       const isFresh = now - entry.updatedAt < 15000;
       liveTelemetry[key] = isFresh
-        ? entry
+        ? {
+            ...entry,
+            frame: includeFrames ? entry.frame : undefined,
+          }
         : {
             ...entry,
             cameraActive: false,
@@ -76,15 +82,18 @@ export async function GET() {
           };
     }
 
-    return NextResponse.json({
-      accounts,
-      sessions,
-      liveTelemetry,
-      invitations,
-      deviceSessions,
-      consentAuditEvents,
-      serverTime: now,
-    });
+    return NextResponse.json(
+      {
+        accounts,
+        sessions,
+        liveTelemetry,
+        invitations,
+        deviceSessions,
+        consentAuditEvents,
+        serverTime: now,
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (err: any) {
     return NextResponse.json({ error: err.message || "Failed to load telemetry" }, { status: 500 });
   }
@@ -178,14 +187,18 @@ export async function POST(req: NextRequest) {
 
       const key = account?.id || body.accountId || body.email || body.name || "active-candidate";
       const prev = liveMap[key];
+      const nextFrame = camRevokedOrDenied ? undefined : (typeof body.frame === "string" ? body.frame : prev?.frame);
+      const nextCamActive = camRevokedOrDenied ? false : (typeof body.cameraActive === "boolean" ? body.cameraActive : (prev?.cameraActive ?? false));
+      const nextAudioLevel = micRevokedOrDenied ? 0 : (typeof body.audioLevel === "number" ? body.audioLevel : (prev?.audioLevel ?? 0));
+
       liveMap[key] = {
         accountId: key,
         sessionId: body.sessionId || prev?.sessionId,
         name: account?.name || body.name || prev?.name || "Candidate",
         email: account?.email || body.email || prev?.email || "",
-        frame: camRevokedOrDenied ? undefined : (typeof body.frame === "string" ? body.frame : prev?.frame),
-        audioLevel: micRevokedOrDenied ? 0 : (typeof body.audioLevel === "number" ? body.audioLevel : (prev?.audioLevel ?? 0)),
-        cameraActive: camRevokedOrDenied ? false : (typeof body.cameraActive === "boolean" ? body.cameraActive : (prev?.cameraActive ?? false)),
+        frame: nextFrame,
+        audioLevel: nextAudioLevel,
+        cameraActive: nextCamActive,
         micActive: micRevokedOrDenied ? false : (typeof body.micActive === "boolean" ? body.micActive : (prev?.micActive ?? false)),
         cameraStatus: body.cameraStatus || account?.cameraStatus || prev?.cameraStatus || "not_requested",
         micStatus: body.micStatus || account?.micStatus || prev?.micStatus || "not_requested",
@@ -193,6 +206,21 @@ export async function POST(req: NextRequest) {
         location: locRevokedOrDenied ? undefined : (body.location || prev?.location),
         updatedAt: Date.now(),
       };
+
+      if (camRevokedOrDenied || !nextCamActive) {
+        setLiveCameraFrame({ accountId: key, userId: body.userId, cameraActive: false });
+      } else if (typeof body.frame === "string") {
+        setLiveCameraFrame({
+          accountId: key,
+          userId: body.userId,
+          sessionId: body.sessionId || prev?.sessionId,
+          name: liveMap[key].name,
+          email: liveMap[key].email,
+          frame: body.frame,
+          cameraActive: true,
+          audioLevel: nextAudioLevel,
+        });
+      }
 
       return NextResponse.json({ success: true, accountId: key });
     }
@@ -267,6 +295,7 @@ export async function POST(req: NextRequest) {
         true
       );
       const key = account?.id || body.accountId;
+      setLiveCameraFrame({ accountId: key || body.accountId, userId: body.userId, cameraActive: false });
       if (key && liveMap[key]) {
         liveMap[key] = {
           ...liveMap[key],
