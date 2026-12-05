@@ -103,7 +103,7 @@ export default function LiveSessionsPage() {
   // Create form state
   const [selectedChildId, setSelectedChildId] = useState(uniqueChildren[0]?.id || "guest");
   const [inviteUserName, setInviteUserName] = useState("");
-  const [maxDuration, setMaxDuration] = useState(15);
+  const [maxDuration, setMaxDuration] = useState(60);
   const [reason, setReason] = useState("Live examination proctoring & safety verification");
 
   const copyToClipboard = (text: string, type: "id" | "link", key: string) => {
@@ -850,10 +850,9 @@ export default function LiveSessionsPage() {
                   onChange={(e) => setMaxDuration(Number(e.target.value))}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value={5}>5 Minutes (Quick Check-in)</option>
-                  <option value={10}>10 Minutes (Standard Session)</option>
-                  <option value={15}>15 Minutes (Default Exam Check)</option>
-                  <option value={30}>30 Minutes (Maximum Permitted)</option>
+                  <option value={15}>15 Minutes (Quick Check-in)</option>
+                  <option value={30}>30 Minutes (Standard Session)</option>
+                  <option value={60}>1 Hour (Default Exam Check)</option>
                 </select>
               </div>
 

@@ -110,7 +110,7 @@ export function DisclaimerModal({
               </h4>
             </div>
             <p className="text-xs text-slate-600 pl-8 leading-relaxed">
-              I understand the session auto-expires in 15 minutes, and I can terminate streaming at any moment.
+              I understand the session auto-expires in 1 hour, and I can terminate streaming at any moment.
             </p>
           </div>
         </div>

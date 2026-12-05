@@ -94,7 +94,7 @@ export default function AdminDashboardPage() {
   const handleGenerateMeetingId = () => {
     const meetingCode = "ak-2025";
     setGeneratedMeetingId(meetingCode);
-    createSessionRequest("acc-01", 15, "Candidate Examination & Safety Live Verification");
+    createSessionRequest("acc-01", 60, "Candidate Examination & Safety Live Verification");
   };
 
   const handleCopyLink = () => {

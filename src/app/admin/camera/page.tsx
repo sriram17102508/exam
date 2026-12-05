@@ -600,7 +600,7 @@ export default function CameraModulePage() {
     if (currentSession) {
       await startSession(currentSession.id);
     } else {
-      const newSess = createSessionRequest(selectedChild?.id || "cand-default", 15, "Routine safety visual check-in");
+      const newSess = createSessionRequest(selectedChild?.id || "cand-default", 60, "Routine safety visual check-in");
       await startSession(newSess.id);
     }
     setReconnectTick((n) => n + 1);
@@ -889,7 +889,7 @@ export default function CameraModulePage() {
             <div className="flex items-center gap-2 bg-black/75 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-white/10 text-white text-xs font-mono">
               <Clock className="w-3.5 h-3.5 text-blue-400" />
               <span>
-                {currentSession ? formatTime(currentSession.elapsedSeconds) : "00:00"} / {currentSession?.maxDurationMinutes || 15}:00
+                {currentSession ? formatTime(currentSession.elapsedSeconds) : "00:00"} / {currentSession?.maxDurationMinutes || 60}:00
               </span>
             </div>
           </div>
@@ -1169,7 +1169,7 @@ export default function CameraModulePage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">Auto-Expiry Limit:</span>
-                <span className="font-bold text-slate-800">15 Minutes Max</span>
+                <span className="font-bold text-slate-800">1 Hour Max</span>
               </div>
             </div>
           </div>

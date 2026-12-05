@@ -162,10 +162,10 @@ export default function SettingsAndSecurityPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Default Max Check-in Duration</label>
-            <select className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-              <option value="10">10 Minutes (Recommended)</option>
+            <select defaultValue="60" className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
               <option value="15">15 Minutes</option>
-              <option value="30">30 Minutes (Maximum Permitted)</option>
+              <option value="30">30 Minutes</option>
+              <option value="60">1 Hour (Default)</option>
             </select>
           </div>
 
@@ -382,7 +382,7 @@ export default function SettingsAndSecurityPage() {
             </div>
             <div className="flex items-center justify-between">
               <span className="text-slate-400">Idle Session Expiration:</span>
-              <span className="font-mono font-bold text-slate-800">15 Minutes</span>
+              <span className="font-mono font-bold text-slate-800">1 Hour</span>
             </div>
           </div>
         </div>

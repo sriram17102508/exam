@@ -148,7 +148,7 @@ export default function AudioModulePage() {
     if (currentSession) {
       await startSession(currentSession.id);
     } else {
-      const newSess = createSessionRequest(selectedChild.id, 15, "Two-way voice safety check");
+      const newSess = createSessionRequest(selectedChild.id, 60, "Two-way voice safety check");
       await startSession(newSess.id);
     }
   };

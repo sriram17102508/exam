@@ -322,7 +322,7 @@ function JoinSessionContent() {
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5 font-mono text-xs sm:text-sm bg-black/60 px-3 py-1.5 rounded-xl border border-white/10 text-emerald-400 font-bold">
               <Clock className="w-4 h-4 text-emerald-400" />
-              <span>{formatTime(elapsed)} / 15:00</span>
+              <span>{formatTime(elapsed)} / 60:00</span>
             </div>
 
             <button

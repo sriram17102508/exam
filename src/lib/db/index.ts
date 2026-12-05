@@ -1084,7 +1084,7 @@ export const createInvitation = async (input: {
     invitedName: input.invitedName?.trim() || undefined,
     invitedEmail: input.invitedEmail?.trim().toLowerCase() || undefined,
     purpose: input.purpose?.trim() || "Authorized StudyCenter Monitoring & Verification",
-    maxDurationMinutes: Number(input.maxDurationMinutes || 30),
+    maxDurationMinutes: Number(input.maxDurationMinutes || 60),
     status: "pending",
     createdAt: now.toISOString(),
     expiresAt,
