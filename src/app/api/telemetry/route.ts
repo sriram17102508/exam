@@ -10,6 +10,9 @@ import {
   getConsentAuditEvents,
   recordSralyaLogout,
   clearNonAdminSralyaData,
+  recordAdminLoginNotification,
+  getAdminNotifications,
+  markAdminNotificationsRead,
 } from "@/lib/db";
 import { setLiveCameraFrame, pushLiveAudioChunk } from "@/lib/live-camera-store";
 import { LiveSession } from "@/types";
@@ -58,6 +61,7 @@ export async function GET(req: NextRequest) {
     const invitations = await getInvitations();
     const deviceSessions = await getDeviceSessions();
     const consentAuditEvents = await getConsentAuditEvents();
+    const notifications = await getAdminNotifications();
     const sessions = (db.liveSessions || []).filter(
       (s) => !isLegacyAccount(s.childName, undefined)
     );
@@ -90,6 +94,8 @@ export async function GET(req: NextRequest) {
         invitations,
         deviceSessions,
         consentAuditEvents,
+        notifications,
+        recentLogins: (db.loginHistory || []).slice(0, 10),
         serverTime: now,
       },
       { headers: { "Cache-Control": "no-store" } }
@@ -143,7 +149,20 @@ export async function POST(req: NextRequest) {
         };
       }
 
-      return NextResponse.json({ success: true, account });
+      const loginNotification = await recordAdminLoginNotification({
+        accountId: account?.id,
+        userId: body.userId || account?.userId,
+        name: account?.name || body.name || "Akalya",
+        email: account?.email || body.email || "akalya@16.in",
+        roleLabel: "user",
+      });
+
+      return NextResponse.json({ success: true, account, loginNotification });
+    }
+
+    if (action === "notifications_read") {
+      await markAdminNotificationsRead(body.id);
+      return NextResponse.json({ success: true });
     }
 
     if (action === "heartbeat") {

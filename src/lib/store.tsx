@@ -158,6 +158,9 @@ interface StoreContextType {
   // Notifications
   notifications: NotificationItem[];
   markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+  loginToast: NotificationItem | null;
+  dismissLoginToast: () => void;
 
   // Child Educational Website State
   bookmarkedFacts: string[];
@@ -186,6 +189,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Notifications
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [loginToast, setLoginToast] = useState<NotificationItem | null>(null);
+  const seenToastIdsRef = useRef<Set<string> | null>(null);
+  const loginToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevAccStatusRef = useRef<Record<string, { status: string; lastLogin: string }>>({});
+  const adminPollInitializedRef = useRef<boolean>(false);
 
   // Child app state
   const [bookmarkedFacts, setBookmarkedFacts] = useState<string[]>([]);
@@ -547,6 +555,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem("childguard_authenticated");
 
       const devInfo = detectClientDeviceInfo();
+      try {
+        const alertCh = new BroadcastChannel("studycenter_admin_alerts");
+        const nowTs = Date.now();
+        const timeStr = new Date(nowTs).toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        alertCh.postMessage({
+          type: "USER_LOGIN_ALERT",
+          notification: {
+            id: `notif-bc-${nowTs}`,
+            title: `User Logged In: ${matched.name}`,
+            message: `${matched.name} (${matched.email}) logged in as a user at ${timeStr}.`,
+            type: "session",
+            timestamp: timeStr,
+            read: false,
+            link: "/admin/accounts",
+          },
+        });
+        alertCh.close();
+      } catch {}
       fetch("/api/telemetry", {
         method: "POST",
         keepalive: true,
@@ -1141,11 +1171,87 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [stopMediaAccess, logAuditEvent]);
 
   // Notifications
+  const triggerLoginToast = useCallback((notif: NotificationItem) => {
+    if (typeof window === "undefined") return;
+    if (!seenToastIdsRef.current) {
+      try {
+        const raw = sessionStorage.getItem("studycenter_seen_toast_notifs");
+        seenToastIdsRef.current = new Set(raw ? JSON.parse(raw) : []);
+      } catch {
+        seenToastIdsRef.current = new Set();
+      }
+    }
+    if (seenToastIdsRef.current.has(notif.id)) return;
+    seenToastIdsRef.current.add(notif.id);
+    try {
+      sessionStorage.setItem(
+        "studycenter_seen_toast_notifs",
+        JSON.stringify(Array.from(seenToastIdsRef.current).slice(-50))
+      );
+    } catch {}
+
+    setLoginToast(notif);
+    if (loginToastTimerRef.current) clearTimeout(loginToastTimerRef.current);
+    loginToastTimerRef.current = setTimeout(() => {
+      setLoginToast((cur) => (cur?.id === notif.id ? null : cur));
+    }, 12000);
+
+    try {
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        new Notification(notif.title, { body: notif.message });
+      }
+    } catch {}
+  }, []);
+
+  const dismissLoginToast = useCallback(() => {
+    if (loginToastTimerRef.current) {
+      clearTimeout(loginToastTimerRef.current);
+      loginToastTimerRef.current = null;
+    }
+    setLoginToast(null);
+  }, []);
+
   const markNotificationRead = useCallback((id: string) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
+    setLoginToast((cur) => (cur?.id === id ? null : cur));
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("studycenter_read_notif_ids");
+        const ids = new Set<string>(raw ? JSON.parse(raw) : []);
+        ids.add(id);
+        localStorage.setItem("studycenter_read_notif_ids", JSON.stringify(Array.from(ids).slice(-100)));
+      } catch {}
+      fetch("/api/telemetry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "notifications_read", id }),
+      }).catch(() => {});
+    }
   }, []);
+
+  const markAllNotificationsRead = useCallback(() => {
+    setNotifications((prev) => {
+      if (typeof window !== "undefined") {
+        try {
+          const raw = localStorage.getItem("studycenter_read_notif_ids");
+          const ids = new Set<string>(raw ? JSON.parse(raw) : []);
+          prev.forEach((n) => ids.add(n.id));
+          localStorage.setItem("studycenter_read_notif_ids", JSON.stringify(Array.from(ids).slice(-100)));
+        } catch {}
+      }
+      return prev.map((n) => ({ ...n, read: true }));
+    });
+    dismissLoginToast();
+    if (typeof window !== "undefined") {
+      fetch("/api/telemetry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "notifications_read", id: "all" }),
+      }).catch(() => {});
+    }
+  }, [dismissLoginToast]);
 
   // Bookmarks
   const toggleBookmarkFact = useCallback((factId: string) => {
@@ -2044,6 +2150,71 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setServerDeviceSessions(data.deviceSessions || []);
         setServerInvitations(data.invitations || []);
 
+        // Sync Admin user login notifications from server + detect online/login transitions cleanly
+        const srvNotifs: NotificationItem[] = Array.isArray(data.notifications) ? data.notifications : [];
+        let readIds = new Set<string>();
+        try {
+          const rawRead = localStorage.getItem("studycenter_read_notif_ids");
+          if (rawRead) readIds = new Set(JSON.parse(rawRead));
+        } catch {}
+
+        const synthesizedLogins: NotificationItem[] = [];
+        for (const acc of accounts) {
+          const prevMeta = prevAccStatusRef.current[acc.id];
+          const isOnline = acc.connectionStatus === "online";
+          const transitionedOnline =
+            adminPollInitializedRef.current &&
+            isOnline &&
+            (!prevMeta || prevMeta.status !== "online" || (acc.lastLogin && acc.lastLogin !== prevMeta.lastLogin));
+
+          if (transitionedOnline) {
+            const alreadyInServer = srvNotifs.some(
+              (sn) =>
+                !sn.read &&
+                !readIds.has(sn.id) &&
+                sn.message.toLowerCase().includes((acc.email || acc.name).toLowerCase())
+            );
+            if (!alreadyInServer) {
+              const nowTs = Date.now();
+              const tLabel = new Date(nowTs).toLocaleTimeString("en-IN", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+              });
+              synthesizedLogins.push({
+                id: `notif-transition-${acc.id}-${acc.lastLogin || nowTs}`,
+                title: `User Logged In: ${acc.name}`,
+                message: `${acc.name} (${acc.email}) logged in as a user at ${tLabel}.`,
+                type: "session",
+                timestamp: tLabel,
+                read: false,
+                link: `/admin/accounts/${acc.id}`,
+              });
+            }
+          }
+          prevAccStatusRef.current[acc.id] = {
+            status: acc.connectionStatus,
+            lastLogin: acc.lastLogin || "",
+          };
+        }
+        adminPollInitializedRef.current = true;
+
+        setNotifications((prevLocal) => {
+          const map = new Map<string, NotificationItem>();
+          for (const n of [...srvNotifs, ...synthesizedLogins, ...prevLocal]) {
+            if (!n?.id) continue;
+            const prevItem = map.get(n.id);
+            const resolvedRead = Boolean(n.read || readIds.has(n.id) || prevItem?.read);
+            map.set(n.id, { ...n, read: resolvedRead });
+          }
+          const mergedList = Array.from(map.values()).slice(0, 40);
+          const newestUnread = mergedList.find((n) => !n.read);
+          if (newestUnread) {
+            triggerLoginToast(newestUnread);
+          }
+          return mergedList;
+        });
+
         const snapshotKey = JSON.stringify({
           acc: accounts.map((a) => [a.id, a.connectionStatus, a.cameraStatus, a.micStatus, a.locationStatus]),
           sess: srvSessions.map((s) => [s.id, s.status, s.isRecording]),
@@ -2147,6 +2318,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
+    let alertCh: BroadcastChannel | null = null;
+    try {
+      alertCh = new BroadcastChannel("studycenter_admin_alerts");
+      alertCh.onmessage = (ev) => {
+        if (ev.data?.type === "USER_LOGIN_ALERT" && ev.data.notification && !cancelled) {
+          const bcNotif: NotificationItem = ev.data.notification;
+          setNotifications((prev) => {
+            const recentSame = prev.some(
+              (n) => !n.read && n.title === bcNotif.title && n.timestamp === bcNotif.timestamp
+            );
+            return recentSame ? prev : [bcNotif, ...prev].slice(0, 40);
+          });
+          triggerLoginToast(bcNotif);
+          void pollTelemetry();
+        }
+      };
+    } catch {}
+
     void pollTelemetry();
     const timer = setInterval(() => {
       void pollTelemetry();
@@ -2155,8 +2344,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
       clearInterval(timer);
+      if (alertCh) alertCh.close();
     };
-  }, [authHydrated, isAdminAuthorized, updateChildrenAndSync, updateSessionsAndSync]);
+  }, [authHydrated, isAdminAuthorized, updateChildrenAndSync, updateSessionsAndSync, triggerLoginToast]);
 
   // Explicit recording ONLY during a clearly disclosed recording session with recording consent
   useEffect(() => {
@@ -2329,6 +2519,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         logAuditEvent,
         notifications,
         markNotificationRead,
+        markAllNotificationsRead,
+        loginToast,
+        dismissLoginToast,
         bookmarkedFacts,
         toggleBookmarkFact,
         quizResults,

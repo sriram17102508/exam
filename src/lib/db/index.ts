@@ -26,6 +26,7 @@ import {
   SralyaStudyReport,
   SralyaLoginRecord,
   SralyaUserSettings,
+  NotificationItem,
 } from "@/types";
 
 import { SEED_SUBJECTS } from "./initial-seed";
@@ -57,6 +58,7 @@ export interface DatabaseSchema {
   studyReports: SralyaStudyReport[];
   loginHistory: SralyaLoginRecord[];
   sralyaSettings: Record<string, SralyaUserSettings>;
+  notifications?: NotificationItem[];
 }
 
 const BUNDLED_DATA_DIR = path.join(process.cwd(), ".data");
@@ -461,6 +463,7 @@ export const getDb = async (): Promise<DatabaseSchema> => {
     if (!Array.isArray(cache!.studyReports)) cache!.studyReports = [];
     if (!Array.isArray(cache!.loginHistory)) cache!.loginHistory = [];
     if (!cache!.sralyaSettings || typeof cache!.sralyaSettings !== "object") cache!.sralyaSettings = {};
+    if (!Array.isArray(cache!.notifications)) cache!.notifications = [];
     return cache!;
   } catch (err) {
     console.error("Error reading database file, re-initializing:", err);
@@ -1765,7 +1768,142 @@ export const clearNonAdminSralyaData = async (): Promise<void> => {
   db.studyReports = [];
   db.loginHistory = [];
   db.sralyaSettings = {};
+  db.notifications = [];
   db.testAttempts = (db.testAttempts || []).filter((a) => a.userId === "usr-admin");
   await saveDb(db);
+};
+
+// -------------------------------------------------------------
+// ADMIN USER LOGIN & SYSTEM NOTIFICATIONS
+// -------------------------------------------------------------
+const gNotifs = globalThis as unknown as {
+  __studycenterAdminNotifications?: Array<NotificationItem & { createdAtMs?: number; userEmail?: string }>;
+};
+
+export const recordAdminLoginNotification = async (input: {
+  accountId?: string;
+  userId?: string;
+  name?: string;
+  email?: string;
+  roleLabel?: string;
+}): Promise<NotificationItem> => {
+  const displayName = (input.name || "Akalya").trim();
+  const cleanEmail = (input.email || "akalya@16.in").trim().toLowerCase();
+  const roleLabel = input.roleLabel || "user";
+  const now = Date.now();
+
+  if (!gNotifs.__studycenterAdminNotifications) {
+    gNotifs.__studycenterAdminNotifications = [];
+  }
+
+  // Deduplicate rapid duplicate notifications fired by /api/auth + /api/telemetry signin within 8s
+  const recentMem = gNotifs.__studycenterAdminNotifications.find(
+    (n) =>
+      (n.userEmail === cleanEmail || n.title.toLowerCase().includes(displayName.toLowerCase())) &&
+      n.createdAtMs &&
+      now - n.createdAtMs < 8000
+  );
+  if (recentMem) {
+    return recentMem;
+  }
+
+  const db = await getDb();
+  if (!Array.isArray(db.notifications)) db.notifications = [];
+
+  const matchedAccount = db.accounts.find(
+    (a) =>
+      (cleanEmail && a.email.toLowerCase() === cleanEmail) ||
+      (input.accountId && a.id === input.accountId) ||
+      (input.userId && a.userId === input.userId)
+  );
+  const resolvedAccountId = matchedAccount?.id || input.accountId;
+
+  const recentDb = db.notifications.find(
+    (n) =>
+      n.title === `User Logged In: ${displayName}` &&
+      n.message.toLowerCase().includes(cleanEmail) &&
+      now - Number(n.id.split("-")[2] || 0) < 8000
+  );
+  if (recentDb) {
+    return recentDb;
+  }
+
+  const timeLabel = new Date(now).toLocaleTimeString("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    timeZone: "Asia/Kolkata",
+  });
+
+  const item: NotificationItem & { createdAtMs?: number; userEmail?: string } = {
+    id: `notif-login-${now}-${Math.random().toString(36).slice(2, 6)}`,
+    title: `User Logged In: ${displayName}`,
+    message: `${displayName} (${cleanEmail}) logged in as a ${roleLabel} at ${timeLabel}.`,
+    type: "session",
+    timestamp: timeLabel,
+    read: false,
+    link: resolvedAccountId ? `/admin/accounts/${resolvedAccountId}` : "/admin/accounts",
+    createdAtMs: now,
+    userEmail: cleanEmail,
+  };
+
+  gNotifs.__studycenterAdminNotifications.unshift(item);
+  gNotifs.__studycenterAdminNotifications = gNotifs.__studycenterAdminNotifications.slice(0, 30);
+
+  db.notifications.unshift({
+    id: item.id,
+    title: item.title,
+    message: item.message,
+    type: item.type,
+    timestamp: item.timestamp,
+    read: item.read,
+    link: item.link,
+  });
+  db.notifications = db.notifications.slice(0, 50);
+  await saveDb(db);
+
+  return item;
+};
+
+export const getAdminNotifications = async (): Promise<NotificationItem[]> => {
+  const db = await getDb();
+  const dbList = Array.isArray(db.notifications) ? db.notifications : [];
+  const memList = Array.isArray(gNotifs.__studycenterAdminNotifications)
+    ? gNotifs.__studycenterAdminNotifications
+    : [];
+
+  const merged = new Map<string, NotificationItem>();
+  for (const item of [...memList, ...dbList]) {
+    if (!item?.id) continue;
+    const cleanItem: NotificationItem = {
+      id: item.id,
+      title: item.title,
+      message: item.message,
+      type: item.type,
+      timestamp: item.timestamp,
+      read: item.read,
+      link: item.link,
+    };
+    const existing = merged.get(item.id);
+    merged.set(item.id, existing ? { ...cleanItem, read: existing.read || cleanItem.read } : cleanItem);
+  }
+
+  return Array.from(merged.values()).slice(0, 30);
+};
+
+export const markAdminNotificationsRead = async (id?: string): Promise<void> => {
+  const markAll = !id || id === "all";
+  if (Array.isArray(gNotifs.__studycenterAdminNotifications)) {
+    gNotifs.__studycenterAdminNotifications = gNotifs.__studycenterAdminNotifications.map((n) =>
+      markAll || n.id === id ? { ...n, read: true } : n
+    );
+  }
+  const db = await getDb();
+  if (Array.isArray(db.notifications)) {
+    db.notifications = db.notifications.map((n) =>
+      markAll || n.id === id ? { ...n, read: true } : n
+    );
+    await saveDb(db);
+  }
 };
 

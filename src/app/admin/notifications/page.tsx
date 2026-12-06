@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useStore } from "@/lib/store";
 import {
   Bell,
@@ -10,10 +11,11 @@ import {
   Info,
   Clock,
   Trash2,
+  UserCheck,
 } from "lucide-react";
 
 export default function NotificationsCenterPage() {
-  const { notifications, markNotificationRead } = useStore();
+  const { notifications, markNotificationRead, markAllNotificationsRead } = useStore();
   const [filter, setFilter] = useState<string>("all");
 
   const filteredNotifs = notifications.filter((n) => {
@@ -49,7 +51,7 @@ export default function NotificationsCenterPage() {
         </div>
 
         <button
-          onClick={() => notifications.forEach((n) => markNotificationRead(n.id))}
+          onClick={() => markAllNotificationsRead()}
           className="text-xs font-bold text-blue-600 hover:text-blue-800"
         >
           Mark all as read
@@ -96,6 +98,19 @@ export default function NotificationsCenterPage() {
                   <span className="text-[11px] text-slate-400 font-mono">{n.timestamp}</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">{n.message}</p>
+                {n.link && (
+                  <Link
+                    href={n.link}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      markNotificationRead(n.id);
+                    }}
+                    className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-blue-600 hover:text-blue-800"
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>Open User Account</span>
+                  </Link>
+                )}
               </div>
 
               {!n.read && (

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Shield } from "lucide-react";
+import { Shield, UserCheck, X, Bell } from "lucide-react";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { useStore } from "@/lib/store";
@@ -14,7 +15,7 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { authHydrated, isAdminAuthorized } = useStore();
+  const { authHydrated, isAdminAuthorized, loginToast, dismissLoginToast, markNotificationRead } = useStore();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -87,6 +88,62 @@ export default function AdminLayout({
           </div>
         </main>
       </div>
+
+      {/* Real-Time User Login Alert Toast */}
+      {loginToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-20 right-4 sm:right-6 z-50 max-w-sm w-full bg-[#0F1F38] text-white rounded-2xl border border-emerald-400/40 shadow-2xl p-4 animate-in fade-in slide-in-from-top-3 duration-200"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
+              <UserCheck className="w-5 h-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  Live User Login Notification
+                </span>
+                <button
+                  type="button"
+                  onClick={dismissLoginToast}
+                  className="text-slate-400 hover:text-white p-0.5 rounded"
+                  aria-label="Dismiss login notification"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <h4 className="text-sm font-extrabold text-white mt-0.5 truncate">{loginToast.title}</h4>
+              <p className="text-xs text-slate-300 mt-0.5 leading-snug">{loginToast.message}</p>
+              <div className="flex items-center gap-2 mt-3">
+                <Link
+                  href={loginToast.link || "/admin/accounts"}
+                  onClick={() => {
+                    markNotificationRead(loginToast.id);
+                    dismissLoginToast();
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition-colors"
+                >
+                  <span>View Account</span>
+                </Link>
+                <Link
+                  href="/admin/notifications"
+                  onClick={() => {
+                    markNotificationRead(loginToast.id);
+                    dismissLoginToast();
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition-colors"
+                >
+                  <Bell className="w-3 h-3" />
+                  <span>All Alerts</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

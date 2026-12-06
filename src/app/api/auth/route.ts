@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getDb, saveDb, logConsentAuditEvent, upsertCandidateAccount } from "@/lib/db";
+import { getDb, saveDb, logConsentAuditEvent, upsertCandidateAccount, recordAdminLoginNotification } from "@/lib/db";
 import { User } from "@/types";
 
 export async function POST(req: NextRequest) {
@@ -78,7 +78,15 @@ export async function POST(req: NextRequest) {
         true
       );
 
-      return NextResponse.json({ success: true, user: activeUser, account });
+      const loginNotification = await recordAdminLoginNotification({
+        accountId: account?.id,
+        userId: activeUser.id,
+        name: activeUser.name,
+        email: activeUser.email,
+        roleLabel: "user",
+      });
+
+      return NextResponse.json({ success: true, user: activeUser, account, loginNotification });
     }
 
     return NextResponse.json({ error: "Unsupported action." }, { status: 400 });
