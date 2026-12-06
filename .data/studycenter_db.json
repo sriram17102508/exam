@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastUpdated": "2026-12-05T07:03:32.142Z",
+  "lastUpdated": "2026-12-06T09:03:08.602Z",
   "users": [
     {
       "id": "usr-admin",
@@ -25,7 +25,7 @@
       "role": "user",
       "is2FAEnabled": false,
       "createdAt": "2026-12-05T07:02:26.676Z",
-      "lastLogin": "2026-12-05T07:02:26.676Z",
+      "lastLogin": "2026-12-06T09:03:08.436Z",
       "disclaimerAccepted": true,
       "disclaimerAcceptedAt": "2026-12-05T07:02:26.676Z",
       "disclaimerVersion": "2.4.0"
@@ -41,9 +41,9 @@
       "gradeOrTargetExam": "TNPSC Combined Civil Services",
       "schoolOrCenter": "StudyCenter Online Candidate",
       "role": "user",
-      "connectionStatus": "offline",
+      "connectionStatus": "online",
       "lastActive": "Just now",
-      "lastLogin": "2026-12-05T07:03:32.084Z",
+      "lastLogin": "2026-12-06T09:03:08.441Z",
       "createdAt": "2026-12-05T07:02:26.695Z",
       "invitationStatus": "none",
       "registeredDevices": 1,
@@ -4500,6 +4500,23 @@
   "liveSessions": [],
   "consentAuditEvents": [
     {
+      "id": "aud-1796485833052-273",
+      "timestamp": "2026-12-05T15:50:33.052Z",
+      "accountId": "verify-acc-1",
+      "accountName": "Verify User",
+      "permissionType": "recording",
+      "action": "RECORDING_STOPPED",
+      "previousStatus": "recording_in_progress",
+      "newStatus": "saved_clip",
+      "consentVersion": "v2.4.0",
+      "sessionId": "verify-sess-1",
+      "requestSource": "Live Stream Recorder",
+      "ipAddress": "127.0.0.1",
+      "details": "Saved audio recording clip of 1s (rec-1796485833040)",
+      "actorRole": "admin",
+      "actorName": "Chief Exam Controller (Admin)"
+    },
+    {
       "id": "aud-1796454155570-264",
       "timestamp": "2026-12-05T07:02:35.570Z",
       "accountId": "acc-mxa2eyyw",
@@ -4857,5 +4874,16 @@
       "consentUpdatedAt": "2026-12-03T05:40:08.430Z",
       "consentPolicyVersion": "v2026.1"
     }
-  }
+  },
+  "notifications": [
+    {
+      "id": "notif-login-1796547788445-ofpd",
+      "title": "User Logged In: Akalya",
+      "message": "Akalya (akalya@16.in) logged in as a user at 02:33:08 pm.",
+      "type": "session",
+      "timestamp": "02:33:08 pm",
+      "read": true,
+      "link": "/admin/accounts/acc-mxa2eyyw"
+    }
+  ]
 }
