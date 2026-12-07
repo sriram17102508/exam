@@ -35,30 +35,57 @@ type DevicePermState = "granted" | "denied" | "prompt" | "revoked";
 
 function detectClientDeviceInfo() {
   if (typeof navigator === "undefined") {
-    return { browser: "Web Browser", os: "Unknown OS", deviceName: "Web Device", userAgent: "" };
+    return {
+      browser: "Web Browser",
+      os: "Unknown OS",
+      deviceModel: "Web Terminal",
+      deviceName: "Web Device",
+      userAgent: "",
+    };
   }
   const ua = navigator.userAgent || "";
   const browser = ua.includes("Edg/")
     ? "Microsoft Edge"
-    : ua.includes("Chrome/")
-      ? "Google Chrome"
-      : ua.includes("Firefox/")
-        ? "Mozilla Firefox"
-        : ua.includes("Safari/")
-          ? "Apple Safari"
-          : "Web Browser";
-  const os = ua.includes("Windows")
-    ? "Windows"
-    : ua.includes("Android")
-      ? "Android"
-      : ua.includes("iPhone") || ua.includes("iPad")
-        ? "iOS / iPadOS"
+    : ua.includes("OPR/") || ua.includes("Opera/")
+      ? "Opera Browser"
+      : ua.includes("Chrome/")
+        ? "Google Chrome"
+        : ua.includes("Firefox/")
+          ? "Mozilla Firefox"
+          : ua.includes("Safari/")
+            ? "Apple Safari"
+            : "Web Browser";
+  const os = ua.includes("Windows NT 10")
+    ? "Windows 10/11"
+    : ua.includes("Windows")
+      ? "Windows"
+      : ua.includes("Android")
+        ? "Android"
+        : ua.includes("iPhone")
+          ? "iOS (iPhone)"
+          : ua.includes("iPad")
+            ? "iPadOS"
+            : ua.includes("Mac OS")
+              ? "macOS"
+              : ua.includes("Linux")
+                ? "Linux"
+                : "Unknown OS";
+  const deviceModel = ua.includes("iPhone")
+    ? "iPhone Mobile"
+    : ua.includes("iPad")
+      ? "iPad Tablet"
+      : ua.includes("Android")
+        ? ua.includes("Mobile")
+          ? "Android Smartphone"
+          : "Android Tablet"
         : ua.includes("Mac OS")
-          ? "macOS"
-          : ua.includes("Linux")
-            ? "Linux"
-            : "Desktop / Mobile";
-  return { browser, os, deviceName: `${browser} on ${os}`, userAgent: ua };
+          ? "MacBook / Mac Desktop"
+          : ua.includes("Windows")
+            ? "Windows PC / Laptop"
+            : ua.includes("Linux")
+              ? "Linux Workstation"
+              : "Desktop / Mobile Client";
+  return { browser, os, deviceModel, deviceName: `${browser} on ${os}`, userAgent: ua };
 }
 
 interface StoreContextType {
@@ -110,6 +137,7 @@ interface StoreContextType {
   // Devices
   devices: Device[];
   updateDevicePermission: (deviceId: string, sensor: 'camera' | 'mic' | 'location', status: 'granted' | 'denied' | 'prompt') => void;
+  refreshAdminTelemetry: () => Promise<void>;
 
   // Live Sessions
   sessions: LiveSession[];
@@ -607,6 +635,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                 userName: matched.name,
                 userEmail: matched.email,
                 deviceName: devInfo.deviceName,
+                deviceModel: devInfo.deviceModel,
                 browser: devInfo.browser,
                 os: devInfo.os,
                 userAgent: devInfo.userAgent,
@@ -2129,6 +2158,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Admin live server telemetry synchronization across tabs, browsers, and devices (lightweight metadata poll)
   const adminSyncSnapshotRef = useRef<string>("");
+  const pollAdminTelemetryNowRef = useRef<(() => Promise<void>) | null>(null);
+
+  const refreshAdminTelemetry = useCallback(async () => {
+    adminSyncSnapshotRef.current = "";
+    if (pollAdminTelemetryNowRef.current) {
+      await pollAdminTelemetryNowRef.current();
+    }
+  }, []);
+
   useEffect(() => {
     if (!authHydrated || !isAdminAuthorized || typeof window === "undefined") return;
 
@@ -2144,10 +2182,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const accounts: AccountProfile[] = data.accounts || [];
         const telemetry: Record<string, any> = data.liveTelemetry || {};
         const srvSessions: LiveSession[] = data.sessions || [];
+        const srvDeviceSessions: DeviceSession[] = data.deviceSessions || [];
 
         setServerAccounts(accounts);
         setServerTelemetry(telemetry);
-        setServerDeviceSessions(data.deviceSessions || []);
+        setServerDeviceSessions(srvDeviceSessions);
         setServerInvitations(data.invitations || []);
 
         // Sync Admin user login notifications from server + detect online/login transitions cleanly
@@ -2216,7 +2255,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         });
 
         const snapshotKey = JSON.stringify({
-          acc: accounts.map((a) => [a.id, a.connectionStatus, a.cameraStatus, a.micStatus, a.locationStatus]),
+          acc: accounts.map((a) => [
+            a.id,
+            a.connectionStatus,
+            a.cameraStatus,
+            a.micStatus,
+            a.locationStatus,
+            a.recordingConsent,
+            a.lastActive,
+          ]),
+          ds: srvDeviceSessions.slice(0, 12).map((d) => [
+            d.id,
+            d.status,
+            d.cameraPermission,
+            d.micPermission,
+            d.locationPermission,
+            d.recordingConsent,
+            d.ipAddress,
+            d.lastActive,
+          ]),
           sess: srvSessions.map((s) => [s.id, s.status, s.isRecording]),
         });
         const metadataChanged = snapshotKey !== adminSyncSnapshotRef.current;
@@ -2263,25 +2320,60 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           });
           updateChildrenAndSync(mappedChildren);
 
-          // Sync live connected device entries for /admin/devices
-          const toDevicePerm = (st?: string): "granted" | "denied" | "prompt" =>
-            st === "granted" ? "granted" : st === "denied" || st === "revoked" ? "denied" : "prompt";
+          // Sync live connected device entries for /admin/devices using real DeviceSession telemetry
+          const toDevicePerm = (st?: string): "granted" | "denied" | "prompt" | "revoked" =>
+            st === "granted"
+              ? "granted"
+              : st === "revoked"
+                ? "revoked"
+                : st === "denied"
+                  ? "denied"
+                  : "prompt";
+          const inferModelFromOs = (osLabel?: string): string => {
+            const lower = (osLabel || "").toLowerCase();
+            if (lower.includes("iphone")) return "iPhone Mobile";
+            if (lower.includes("ipad")) return "iPad Tablet";
+            if (lower.includes("android")) return "Android Device";
+            if (lower.includes("mac")) return "MacBook / Mac Desktop";
+            if (lower.includes("win")) return "Windows PC / Laptop";
+            if (lower.includes("linux")) return "Linux Workstation";
+            return "Web Browser Device";
+          };
           const mappedDevices: Device[] = accounts.map((acc) => {
             const live = telemetry[acc.id];
+            const accountDeviceSessions = srvDeviceSessions
+              .filter((ds) => ds.accountId === acc.id || ds.userId === acc.userId || (ds.userEmail && ds.userEmail.toLowerCase() === acc.email.toLowerCase()))
+              .sort((a, b) => (b.lastActive || "").localeCompare(a.lastActive || ""));
+            const latestDs =
+              accountDeviceSessions.find((ds) => ds.status === "active") ||
+              accountDeviceSessions[0];
+            const isOnline = acc.connectionStatus === "online" && latestDs?.status !== "revoked";
             return {
-              id: `dev-${acc.id}`,
+              id: latestDs?.id || `dev-${acc.id}`,
               childId: acc.id,
+              accountId: acc.id,
               childName: acc.name,
-              deviceName: `${acc.name.split(" ")[0]}'s Exam Terminal`,
-              model: "Web Browser Client",
-              os: "Desktop / Mobile OS",
-              browser: "HTTPS WebRTC",
-              ipAddress: "Verified Session",
-              status: acc.connectionStatus === "online" ? "connected" : "disconnected",
-              cameraPermission: toDevicePerm(live?.cameraActive ? "granted" : live?.cameraStatus || acc.cameraStatus),
-              micPermission: toDevicePerm(live?.micActive ? "granted" : live?.micStatus || acc.micStatus),
-              locationPermission: toDevicePerm(live?.location?.source === "gps" ? "granted" : live?.locationStatus || acc.locationStatus),
-              lastSync: acc.lastActive || "Just now",
+              userEmail: acc.email,
+              deviceSessionId: latestDs?.id,
+              deviceName: latestDs?.deviceName || `${acc.name.split(" ")[0]}'s Device`,
+              model: latestDs?.deviceModel || inferModelFromOs(latestDs?.os),
+              os: latestDs?.os || "Waiting for client login",
+              browser: latestDs?.browser || "Web Browser",
+              ipAddress: latestDs?.ipAddress || (isOnline ? "Active Session" : "Offline"),
+              status: isOnline ? "connected" : "disconnected",
+              cameraPermission: toDevicePerm(
+                live?.cameraActive ? "granted" : live?.cameraStatus || latestDs?.cameraPermission || acc.cameraStatus
+              ),
+              micPermission: toDevicePerm(
+                live?.micActive ? "granted" : live?.micStatus || latestDs?.micPermission || acc.micStatus
+              ),
+              locationPermission: toDevicePerm(
+                live?.location?.source === "gps" ? "granted" : live?.locationStatus || latestDs?.locationPermission || acc.locationStatus
+              ),
+              recordingPermission: toDevicePerm(latestDs?.recordingConsent || acc.recordingConsent),
+              lastSync:
+                acc.lastActive ||
+                (latestDs?.lastActive ? new Date(latestDs.lastActive).toLocaleTimeString() : "Just now"),
             };
           });
           setDevices(mappedDevices);
@@ -2336,6 +2428,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       };
     } catch {}
 
+    pollAdminTelemetryNowRef.current = pollTelemetry;
     void pollTelemetry();
     const timer = setInterval(() => {
       void pollTelemetry();
@@ -2343,6 +2436,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       cancelled = true;
+      pollAdminTelemetryNowRef.current = null;
       clearInterval(timer);
       if (alertCh) alertCh.close();
     };
@@ -2489,6 +2583,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         resetSampleChildren,
         devices,
         updateDevicePermission,
+        refreshAdminTelemetry,
         sessions,
         activeSession,
         createSessionRequest,

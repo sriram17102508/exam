@@ -13,6 +13,7 @@ import {
   recordAdminLoginNotification,
   getAdminNotifications,
   markAdminNotificationsRead,
+  updateDeviceSessionPermissions,
 } from "@/lib/db";
 import { setLiveCameraFrame, pushLiveAudioChunk } from "@/lib/live-camera-store";
 import { LiveSession } from "@/types";
@@ -304,6 +305,13 @@ export async function POST(req: NextRequest) {
 
     if (action === "signout") {
       await recordSralyaLogout(body.userId || "", body.deviceSessionId);
+      if (body.deviceSessionId) {
+        const db = await getDb();
+        const ds = (db.deviceSessions || []).find((d) => d.id === body.deviceSessionId);
+        if (ds && ds.status === "active") {
+          await updateDeviceSessionPermissions(body.deviceSessionId, { status: "signed_out" });
+        }
+      }
       const account = await upsertCandidateAccount(
         {
           userId: body.userId,

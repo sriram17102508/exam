@@ -1179,9 +1179,11 @@ export const upsertDeviceSession = async (input: {
   userName: string;
   userEmail: string;
   deviceName?: string;
+  deviceModel?: string;
   browser?: string;
   os?: string;
   userAgent?: string;
+  ipAddress?: string;
 }): Promise<DeviceSession> => {
   const db = await getDb();
   if (!Array.isArray(db.deviceSessions)) db.deviceSessions = [];
@@ -1196,6 +1198,12 @@ export const upsertDeviceSession = async (input: {
       accountId: input.accountId,
       userName: input.userName,
       userEmail: input.userEmail,
+      deviceName: input.deviceName || existing.deviceName,
+      deviceModel: input.deviceModel || existing.deviceModel,
+      browser: input.browser || existing.browser,
+      os: input.os || existing.os,
+      userAgent: input.userAgent || existing.userAgent,
+      ipAddress: input.ipAddress || existing.ipAddress,
       lastActive: nowIso,
       status: existing.status === "revoked" ? "revoked" : "active",
     };
@@ -1212,9 +1220,11 @@ export const upsertDeviceSession = async (input: {
     userName: input.userName,
     userEmail: input.userEmail,
     deviceName: input.deviceName || "Web Browser Device",
+    deviceModel: input.deviceModel,
     browser: input.browser || "Modern Browser",
     os: input.os || "Desktop / Mobile OS",
     userAgent: input.userAgent || "",
+    ipAddress: input.ipAddress || "Verified Session",
     status: "active",
     cameraPermission: "prompt",
     micPermission: "prompt",

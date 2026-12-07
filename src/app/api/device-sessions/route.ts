@@ -8,6 +8,16 @@ import {
   upsertCandidateAccount,
 } from "@/lib/db";
 
+function extractClientIp(req: NextRequest): string {
+  const nfIp = req.headers.get("x-nf-client-connection-ip");
+  if (nfIp) return nfIp.trim();
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  const realIp = req.headers.get("x-real-ip");
+  if (realIp) return realIp.trim();
+  return "127.0.0.1";
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -28,6 +38,7 @@ export async function POST(req: NextRequest) {
       if (!body.deviceSessionId || !body.userId) {
         return NextResponse.json({ error: "Missing deviceSessionId or userId." }, { status: 400 });
       }
+      const clientIp = extractClientIp(req);
       const session = await upsertDeviceSession({
         id: body.deviceSessionId,
         userId: body.userId,
@@ -35,9 +46,11 @@ export async function POST(req: NextRequest) {
         userName: body.userName || "Registered Candidate",
         userEmail: body.userEmail || "",
         deviceName: body.deviceName,
+        deviceModel: body.deviceModel,
         browser: body.browser,
         os: body.os,
         userAgent: body.userAgent,
+        ipAddress: clientIp,
       });
       return NextResponse.json({ success: true, deviceSession: session });
     }
@@ -94,6 +107,7 @@ export async function POST(req: NextRequest) {
         },
       };
 
+      const clientIp = extractClientIp(req);
       await logConsentAuditEvent({
         accountId: accountId || updated?.accountId || "acc-unknown",
         accountName: accountName || updated?.userName || "Candidate",
@@ -104,7 +118,7 @@ export async function POST(req: NextRequest) {
         consentVersion: "v2026.1",
         deviceId: deviceSessionId,
         requestSource: "Device Consent Control",
-        ipAddress: "127.0.0.1",
+        ipAddress: clientIp,
         details: `${permissionType} permission set to ${status} on device ${deviceSessionId}`,
         revocationTimestamp: status === "revoked" ? new Date().toISOString() : undefined,
         actorRole: actorRole || "user",
@@ -123,6 +137,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Device session not found." }, { status: 404 });
       }
 
+      const clientIp = extractClientIp(req);
       await logConsentAuditEvent({
         accountId: revoked.accountId,
         accountName: revoked.userName,
@@ -133,7 +148,7 @@ export async function POST(req: NextRequest) {
         consentVersion: "v2026.1",
         deviceId: revoked.id,
         requestSource: "Multi-Device Session Revocation",
-        ipAddress: "127.0.0.1",
+        ipAddress: clientIp,
         details: `Device session ${revoked.id} (${revoked.browser} / ${revoked.os}) revoked by ${body.actorName || "Admin / User"}.`,
         revocationTimestamp: revoked.revokedAt,
         actorRole: body.actorRole || "admin",

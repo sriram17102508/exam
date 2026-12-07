@@ -82,6 +82,8 @@ export interface DeviceSession {
   browser: string;
   os: string;
   userAgent: string;
+  ipAddress?: string;
+  deviceModel?: string;
   status: 'active' | 'revoked' | 'signed_out';
   cameraPermission: 'granted' | 'denied' | 'prompt' | 'revoked';
   micPermission: 'granted' | 'denied' | 'prompt' | 'revoked';
@@ -135,16 +137,20 @@ export interface LiveLocationData {
 export interface Device {
   id: string;
   childId: string;
+  accountId?: string;
   childName: string;
+  userEmail?: string;
+  deviceSessionId?: string;
   deviceName: string;
   model: string;
   os: string;
   browser: string;
   ipAddress: string;
   status: 'connected' | 'disconnected' | 'needs_update';
-  cameraPermission: 'granted' | 'denied' | 'prompt';
-  micPermission: 'granted' | 'denied' | 'prompt';
-  locationPermission: 'granted' | 'denied' | 'prompt';
+  cameraPermission: 'granted' | 'denied' | 'prompt' | 'revoked';
+  micPermission: 'granted' | 'denied' | 'prompt' | 'revoked';
+  locationPermission: 'granted' | 'denied' | 'prompt' | 'revoked';
+  recordingPermission?: 'granted' | 'denied' | 'prompt' | 'revoked';
   lastSync: string;
 }
 
