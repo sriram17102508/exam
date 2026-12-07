@@ -21,6 +21,11 @@ import { LiveSession } from "@/types";
 export interface LiveTelemetryState {
   accountId: string;
   sessionId?: string;
+  deviceSessionId?: string;
+  deviceName?: string;
+  deviceModel?: string;
+  browser?: string;
+  os?: string;
   name: string;
   email: string;
   frame?: string;
@@ -136,6 +141,11 @@ export async function POST(req: NextRequest) {
         liveMap[account.id] = {
           accountId: account.id,
           sessionId: body.sessionId || prev?.sessionId,
+          deviceSessionId: body.deviceSessionId || prev?.deviceSessionId,
+          deviceName: body.deviceName || prev?.deviceName,
+          deviceModel: body.deviceModel || prev?.deviceModel,
+          browser: body.browser || prev?.browser,
+          os: body.os || prev?.os,
           name: account.name,
           email: account.email,
           frame: prev?.frame,
@@ -214,6 +224,11 @@ export async function POST(req: NextRequest) {
       liveMap[key] = {
         accountId: key,
         sessionId: body.sessionId || prev?.sessionId,
+        deviceSessionId: body.deviceSessionId || prev?.deviceSessionId,
+        deviceName: body.deviceName || prev?.deviceName,
+        deviceModel: body.deviceModel || prev?.deviceModel,
+        browser: body.browser || prev?.browser,
+        os: body.os || prev?.os,
         name: account?.name || body.name || prev?.name || "Candidate",
         email: account?.email || body.email || prev?.email || "",
         frame: nextFrame,

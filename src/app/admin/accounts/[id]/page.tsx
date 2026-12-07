@@ -558,7 +558,8 @@ export default function AdminAccountDetailPage() {
                         {renderBadge(ds.status)}
                       </div>
                       <p className="text-[11px] text-slate-500 mt-0.5 font-mono">
-                        ID: {ds.id} &bull; {ds.browser} / {ds.os}
+                        ID: {ds.id} &bull; {ds.deviceModel ? `${ds.deviceModel} • ` : ""}{ds.browser} / {ds.os}
+                        {ds.ipAddress ? ` • IP: ${ds.ipAddress}` : ""}
                       </p>
                     </div>
 
@@ -706,31 +707,36 @@ export default function AdminAccountDetailPage() {
             {renderBadge(locStatus)}
           </div>
 
-          {locAuthorized && live?.location ? (
-            <div className="space-y-3">
-              <div className="rounded-2xl overflow-hidden border border-emerald-200 aspect-video bg-slate-100">
-                <iframe
-                  title={`Live location map for ${account.name}`}
-                  src={`https://maps.google.com/maps?q=${live.location.lat},${live.location.lng}&z=15&output=embed`}
-                  className="w-full h-full border-0"
-                  loading="lazy"
-                />
-              </div>
-              <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold uppercase mr-2">
-                    Live Location
-                  </span>
-                  <span className="font-semibold text-emerald-950">
-                    {live.location.address || `${live.location.lat.toFixed(5)}, ${live.location.lng.toFixed(5)}`}
+          {locAuthorized && live?.location ? (() => {
+            const locLat = live.location.latitude ?? live.location.lat;
+            const locLng = live.location.longitude ?? live.location.lng;
+            if (typeof locLat !== "number" || typeof locLng !== "number") return null;
+            return (
+              <div className="space-y-3">
+                <div className="rounded-2xl overflow-hidden border border-emerald-200 aspect-video bg-slate-100">
+                  <iframe
+                    title={`Live location map for ${account.name}`}
+                    src={`https://maps.google.com/maps?q=${locLat},${locLng}&z=15&output=embed`}
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold uppercase mr-2">
+                      Live Location
+                    </span>
+                    <span className="font-semibold text-emerald-950">
+                      {live.location.address || `${locLat.toFixed(5)}, ${locLng.toFixed(5)}`}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[11px] text-emerald-800">
+                    Updated: {live.location.lastUpdated || new Date(live.updatedAt).toLocaleString()}
                   </span>
                 </div>
-                <span className="font-mono text-[11px] text-emerald-800">
-                  Updated: {new Date(live.location.lastUpdated || live.updatedAt).toLocaleString()}
-                </span>
               </div>
-            </div>
-          ) : (
+            );
+          })() : (
             <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2">
               <MapPin className="w-8 h-8 text-slate-400 mx-auto" />
               <p className="text-sm font-bold text-slate-800">
@@ -755,9 +761,7 @@ export default function AdminAccountDetailPage() {
               </span>
             </div>
             <span className="font-mono text-[11px] text-slate-500">
-              {account.currentLocation?.lastUpdated
-                ? new Date(account.currentLocation.lastUpdated).toLocaleString()
-                : "N/A"}
+              {account.currentLocation?.lastUpdated || "N/A"}
             </span>
           </div>
         </section>

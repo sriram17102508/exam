@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 
 export default function AdminAccountsPage() {
-  const { serverAccounts, serverTelemetry } = useStore();
+  const { serverAccounts, serverTelemetry, serverDeviceSessions } = useStore();
   const [accounts, setAccounts] = useState<AccountProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -397,12 +397,19 @@ export default function AdminAccountsPage() {
                         {selectedAccount.gradeOrTargetExam}
                       </span>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-slate-100">
-                      <span className="text-slate-500">Registered Devices:</span>
-                      <span className="font-semibold text-slate-800">
-                        {selectedAccount.registeredDevices || 1} Device(s)
-                      </span>
-                    </div>
+                    {(() => {
+                      const ds = serverDeviceSessions
+                        .filter((d) => d.accountId === selectedAccount.id || d.userId === selectedAccount.userId)
+                        .sort((a, b) => (b.lastActive || "").localeCompare(a.lastActive || ""))[0];
+                      const tele = serverTelemetry[selectedAccount.id];
+                      const activeDevLabel = tele?.deviceName || ds?.deviceName || ds?.deviceModel || `${selectedAccount.registeredDevices || 1} Device(s)`;
+                      return (
+                        <div className="flex justify-between gap-2 py-1.5 border-b border-slate-100">
+                          <span className="text-slate-500 shrink-0">Active Device:</span>
+                          <span className="font-semibold text-slate-800 text-right truncate">{activeDevLabel}</span>
+                        </div>
+                      );
+                    })()}
                     <div className="flex justify-between py-1.5 border-b border-slate-100">
                       <span className="text-slate-500">Completed Topics:</span>
                       <span className="font-semibold text-emerald-600">

@@ -33,7 +33,28 @@ import { generateId } from "./utils";
 
 type DevicePermState = "granted" | "denied" | "prompt" | "revoked";
 
-function detectClientDeviceInfo() {
+interface ClientDeviceInfo {
+  browser: string;
+  os: string;
+  deviceModel: string;
+  deviceName: string;
+  userAgent: string;
+}
+
+function formatMobileModelLabel(rawModel: string, ua: string): string {
+  const m = rawModel.trim();
+  if (!m) return "";
+  const up = m.toUpperCase();
+  if (up.startsWith("SM-")) return `Samsung Galaxy (${m})`;
+  if (up.startsWith("PIXEL")) return `Google ${m}`;
+  if (up.startsWith("CPH") || up.startsWith("RMX")) return `${up.startsWith("RMX") ? "Realme" : "OnePlus/OPPO"} (${m})`;
+  if (up.startsWith("M2") || up.startsWith("22") || up.startsWith("23") || up.startsWith("24")) {
+    return ua.toLowerCase().includes("redmi") || ua.toLowerCase().includes("xiaomi") ? `Xiaomi / Redmi (${m})` : `Android Device (${m})`;
+  }
+  return m;
+}
+
+function detectClientDeviceInfo(): ClientDeviceInfo {
   if (typeof navigator === "undefined") {
     return {
       browser: "Web Browser",
@@ -44,23 +65,26 @@ function detectClientDeviceInfo() {
     };
   }
   const ua = navigator.userAgent || "";
-  const browser = ua.includes("Edg/")
+  const browser = ua.includes("EdgA/") || ua.includes("Edg/") || ua.includes("EdgiOS/")
     ? "Microsoft Edge"
     : ua.includes("OPR/") || ua.includes("Opera/")
       ? "Opera Browser"
-      : ua.includes("Chrome/")
-        ? "Google Chrome"
-        : ua.includes("Firefox/")
-          ? "Mozilla Firefox"
-          : ua.includes("Safari/")
-            ? "Apple Safari"
-            : "Web Browser";
+      : ua.includes("SamsungBrowser/")
+        ? "Samsung Internet"
+        : ua.includes("CriOS/") || ua.includes("Chrome/")
+          ? "Google Chrome"
+          : ua.includes("FxiOS/") || ua.includes("Firefox/")
+            ? "Mozilla Firefox"
+            : ua.includes("Safari/")
+              ? "Apple Safari"
+              : "Web Browser";
+  const androidVerMatch = ua.match(/Android\s+([0-9.]+)/i);
   const os = ua.includes("Windows NT 10")
     ? "Windows 10/11"
     : ua.includes("Windows")
       ? "Windows"
       : ua.includes("Android")
-        ? "Android"
+        ? androidVerMatch ? `Android ${androidVerMatch[1]}` : "Android"
         : ua.includes("iPhone")
           ? "iOS (iPhone)"
           : ua.includes("iPad")
@@ -70,14 +94,25 @@ function detectClientDeviceInfo() {
               : ua.includes("Linux")
                 ? "Linux"
                 : "Unknown OS";
+
+  // Extract unreduced Android model from UA if present (ignore Chromium frozen "K")
+  let uaAndroidModel = "";
+  if (ua.includes("Android")) {
+    const androidMatch = ua.match(/Android[^;]*;\s*([^;)]+?)(?:\s+Build\/|;|\))/i);
+    if (androidMatch && androidMatch[1]) {
+      const candidate = androidMatch[1].trim();
+      if (candidate && candidate !== "K" && !/^wv$/i.test(candidate) && !/^linux$/i.test(candidate)) {
+        uaAndroidModel = formatMobileModelLabel(candidate, ua);
+      }
+    }
+  }
+
   const deviceModel = ua.includes("iPhone")
-    ? "iPhone Mobile"
+    ? "Apple iPhone"
     : ua.includes("iPad")
-      ? "iPad Tablet"
+      ? "Apple iPad"
       : ua.includes("Android")
-        ? ua.includes("Mobile")
-          ? "Android Smartphone"
-          : "Android Tablet"
+        ? uaAndroidModel || (ua.includes("Mobile") ? "Android Mobile Phone" : "Android Tablet")
         : ua.includes("Mac OS")
           ? "MacBook / Mac Desktop"
           : ua.includes("Windows")
@@ -85,7 +120,46 @@ function detectClientDeviceInfo() {
             : ua.includes("Linux")
               ? "Linux Workstation"
               : "Desktop / Mobile Client";
-  return { browser, os, deviceModel, deviceName: `${browser} on ${os}`, userAgent: ua };
+
+  const deviceName = uaAndroidModel || ua.includes("iPhone") || ua.includes("iPad")
+    ? `${deviceModel} (${browser})`
+    : `${browser} on ${os}`;
+  return { browser, os, deviceModel, deviceName, userAgent: ua };
+}
+
+async function detectClientDeviceInfoAsync(): Promise<ClientDeviceInfo> {
+  const base = detectClientDeviceInfo();
+  if (typeof navigator === "undefined") return base;
+  const uaData = (navigator as unknown as {
+    userAgentData?: {
+      mobile?: boolean;
+      platform?: string;
+      getHighEntropyValues?: (hints: string[]) => Promise<{ model?: string; platform?: string; platformVersion?: string }>;
+    };
+  }).userAgentData;
+
+  if (!uaData?.getHighEntropyValues) return base;
+  try {
+    const hints = await Promise.race([
+      uaData.getHighEntropyValues(["model", "platform", "platformVersion"]),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1200)),
+    ]);
+    if (hints && hints.model && hints.model.trim()) {
+      const readableModel = formatMobileModelLabel(hints.model, base.userAgent);
+      const osLabel = hints.platform
+        ? hints.platform === "Android" && hints.platformVersion
+          ? `Android ${hints.platformVersion.split(".")[0]}`
+          : hints.platform
+        : base.os;
+      return {
+        ...base,
+        os: osLabel,
+        deviceModel: readableModel,
+        deviceName: `${readableModel} (${base.browser})`,
+      };
+    }
+  } catch {}
+  return base;
 }
 
 interface StoreContextType {
@@ -256,6 +330,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const latestAudioLevelRef = useRef<number>(0);
   const latestLocRef = useRef<LiveLocationData | null>(null);
   const serverAccountIdRef = useRef<string | null>(null);
+  const clientDeviceInfoRef = useRef<ClientDeviceInfo | null>(null);
 
   // Helper to update childrenList with strict deduplication (No Duplicate Datas)
   const updateChildrenAndSync = useCallback((updater: Child[] | ((prev: Child[]) => Child[])) => {
@@ -381,8 +456,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
 
       const savedLocation = localStorage.getItem("studycenter_live_location");
-      if (savedLocation) {
-        setLiveLocation(JSON.parse(savedLocation));
+      const savedIsAdmin = localStorage.getItem("studycenter_admin_verified") === "true";
+      if (savedLocation && !savedIsAdmin) {
+        try {
+          const parsedLoc = JSON.parse(savedLocation);
+          setLiveLocation(parsedLoc);
+          latestLocRef.current = parsedLoc;
+        } catch {}
+      } else if (savedIsAdmin) {
+        setLiveLocation(null);
       }
 
       let devId = localStorage.getItem("studycenter_device_session_id");
@@ -408,7 +490,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     try {
       locChannel = new BroadcastChannel("studycenter_location_relay");
       locChannel.onmessage = (event) => {
-        if (event.data?.type === "LOCATION_UPDATE" && event.data.location) {
+        if (event.data?.type === "LOCATION_UPDATE" && event.data.location && event.data.fromRole === "user") {
           setLiveLocation(event.data.location);
         }
       };
@@ -489,10 +571,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setCurrentUser(adminUser);
       setIsAuthenticated(true);
       setIsAdminAuthorized(true);
+      setLiveLocation(null);
+      latestLocRef.current = null;
       if (typeof window !== "undefined") {
         localStorage.setItem("studycenter_user", JSON.stringify(adminUser));
         localStorage.setItem("studycenter_authenticated", "true");
         localStorage.setItem("studycenter_admin_verified", "true");
+        localStorage.removeItem("studycenter_live_location");
         localStorage.removeItem("childguard_user");
         localStorage.removeItem("childguard_authenticated");
       }
@@ -582,7 +667,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem("childguard_user");
       localStorage.removeItem("childguard_authenticated");
 
-      const devInfo = detectClientDeviceInfo();
+      const syncDevInfo = detectClientDeviceInfo();
+      clientDeviceInfoRef.current = syncDevInfo;
+      void detectClientDeviceInfoAsync().then((richInfo) => {
+        clientDeviceInfoRef.current = richInfo;
+        fetch("/api/device-sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "touch",
+            deviceSessionId: newDevId,
+            userId: matched.id,
+            accountId: serverAccountIdRef.current || matched.id,
+            userName: matched.name,
+            userEmail: matched.email,
+            deviceName: richInfo.deviceName,
+            deviceModel: richInfo.deviceModel,
+            browser: richInfo.browser,
+            os: richInfo.os,
+            userAgent: richInfo.userAgent,
+          }),
+        }).catch(() => {});
+      });
       try {
         const alertCh = new BroadcastChannel("studycenter_admin_alerts");
         const nowTs = Date.now();
@@ -611,6 +717,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "signin",
+          deviceSessionId: newDevId,
+          deviceName: syncDevInfo.deviceName,
+          deviceModel: syncDevInfo.deviceModel,
+          browser: syncDevInfo.browser,
+          os: syncDevInfo.os,
           userId: matched.id,
           name: matched.name,
           email: matched.email,
@@ -622,6 +733,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         .then((d) => {
           if (d?.account?.id) serverAccountIdRef.current = d.account.id;
           const accId = d?.account?.id || matched.id;
+          const latestDevInfo = clientDeviceInfoRef.current || syncDevInfo;
           return Promise.all([
             fetch("/api/device-sessions", {
               method: "POST",
@@ -634,11 +746,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                 accountId: accId,
                 userName: matched.name,
                 userEmail: matched.email,
-                deviceName: devInfo.deviceName,
-                deviceModel: devInfo.deviceModel,
-                browser: devInfo.browser,
-                os: devInfo.os,
-                userAgent: devInfo.userAgent,
+                deviceName: latestDevInfo.deviceName,
+                deviceModel: latestDevInfo.deviceModel,
+                browser: latestDevInfo.browser,
+                os: latestDevInfo.os,
+                userAgent: latestDevInfo.userAgent,
               }),
             }),
             fetch("/api/sralya", {
@@ -652,9 +764,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                 userName: matched.name,
                 userEmail: matched.email,
                 deviceSessionId: newDevId,
-                deviceName: devInfo.deviceName,
-                browser: devInfo.browser,
-                os: devInfo.os,
+                deviceName: latestDevInfo.deviceName,
+                browser: latestDevInfo.browser,
+                os: latestDevInfo.os,
               }),
             }),
           ]);
@@ -1346,13 +1458,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setSensorPermissions((prev) => ({ ...prev, geolocation: "granted" }));
     }
 
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && !isAdminAuthorized) {
+      const devMeta = clientDeviceInfoRef.current || detectClientDeviceInfo();
       try {
         localStorage.setItem("studycenter_live_location", JSON.stringify(data));
       } catch {}
       try {
         const ch = new BroadcastChannel("studycenter_location_relay");
-        ch.postMessage({ type: "LOCATION_UPDATE", location: data });
+        ch.postMessage({ type: "LOCATION_UPDATE", location: data, fromRole: "user", userId: currentUser.id });
         ch.close();
       } catch {}
       // Persist live location to server telemetry for cross-browser Admin view
@@ -1361,36 +1474,43 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "heartbeat",
+          deviceSessionId: deviceSessionId || undefined,
+          deviceName: devMeta.deviceName,
+          deviceModel: devMeta.deviceModel,
+          browser: devMeta.browser,
+          os: devMeta.os,
           userId: currentUser.role === "user" ? currentUser.id : undefined,
           accountId: serverAccountIdRef.current || undefined,
           name: participantName || (currentUser.role === "user" ? currentUser.name : undefined),
           email: currentUser.role === "user" ? currentUser.email : undefined,
-          locationStatus: source === "gps" ? "granted" : "pending",
+          locationStatus: source === "gps" || devicePermissions.location === "granted" ? "granted" : "pending",
           location: data,
         }),
       }).catch(() => {});
     }
 
-    updateChildrenAndSync((prev) =>
-      prev.map((c) => ({
-        ...c,
-        locationStatus: "active",
-        currentLocation: {
-          latitude,
-          longitude,
-          address,
-          lastUpdated: nowLabel,
-          accuracy: Math.round(accuracy),
-          source,
-        },
-      }))
-    );
+    if (!isAdminAuthorized) {
+      updateChildrenAndSync((prev) =>
+        prev.map((c) => ({
+          ...c,
+          locationStatus: "active",
+          currentLocation: {
+            latitude,
+            longitude,
+            address,
+            lastUpdated: nowLabel,
+            accuracy: Math.round(accuracy),
+            source,
+          },
+        }))
+      );
+    }
 
     return data;
-  }, [updateChildrenAndSync]);
+  }, [updateChildrenAndSync, isAdminAuthorized, currentUser, deviceSessionId, devicePermissions.location]);
 
   const requestLocationAccess = useCallback(async (participantName?: string): Promise<LiveLocationData | null> => {
-    if (typeof window === "undefined") return null;
+    if (typeof window === "undefined" || isAdminAuthorized) return null;
 
     if (navigator.geolocation) {
       try {
@@ -1437,11 +1557,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } catch {}
 
     return null;
-  }, [publishLiveLocation]);
+  }, [publishLiveLocation, isAdminAuthorized]);
 
-  // Continuous live GPS watch while an authorized session is active
+  // Continuous live GPS watch ONLY on the candidate's device while authorized
   useEffect(() => {
-    if (!activeSession || typeof window === "undefined" || !navigator.geolocation) return;
+    if (
+      !activeSession ||
+      isAdminAuthorized ||
+      currentUser.role !== "user" ||
+      devicePermissions.location !== "granted" ||
+      typeof window === "undefined" ||
+      !navigator.geolocation
+    ) {
+      return;
+    }
 
     const watchId = navigator.geolocation.watchPosition(
       (pos) => {
@@ -1460,7 +1589,46 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => {
       navigator.geolocation.clearWatch(watchId);
     };
-  }, [activeSession, publishLiveLocation]);
+  }, [activeSession, isAdminAuthorized, currentUser.role, devicePermissions.location, publishLiveLocation]);
+
+  // Auto-resume user's hardware mobile model sync & live GPS location if location consent was previously granted
+  const locationResumeAttemptedRef = useRef(false);
+  useEffect(() => {
+    if (!authHydrated || !isAuthenticated || isAdminAuthorized || typeof window === "undefined") return;
+    if (currentUser.role !== "user") return;
+
+    void detectClientDeviceInfoAsync().then((richInfo) => {
+      clientDeviceInfoRef.current = richInfo;
+      if (deviceSessionId) {
+        fetch("/api/device-sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "touch",
+            deviceSessionId,
+            userId: currentUser.id,
+            accountId: serverAccountIdRef.current || currentUser.id,
+            userName: currentUser.name,
+            userEmail: currentUser.email,
+            deviceName: richInfo.deviceName,
+            deviceModel: richInfo.deviceModel,
+            browser: richInfo.browser,
+            os: richInfo.os,
+            userAgent: richInfo.userAgent,
+          }),
+        }).catch(() => {});
+      }
+    });
+
+    if (devicePermissions.location === "granted") {
+      if (!locationResumeAttemptedRef.current) {
+        locationResumeAttemptedRef.current = true;
+        void requestLocationAccess(currentUser.name);
+      }
+    } else {
+      locationResumeAttemptedRef.current = false;
+    }
+  }, [authHydrated, isAuthenticated, isAdminAuthorized, currentUser.id, currentUser.name, currentUser.role, currentUser.email, deviceSessionId, devicePermissions.location, requestLocationAccess]);
 
   useEffect(() => {
     relayMetaRef.current = {
@@ -2110,12 +2278,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         geolocation: devicePermissions.location === "revoked" ? "denied" : devicePermissions.location,
       });
 
+      const devMeta = clientDeviceInfoRef.current || detectClientDeviceInfo();
       const res = await fetch("/api/telemetry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "heartbeat",
           deviceSessionId: deviceSessionId || undefined,
+          deviceName: devMeta.deviceName,
+          deviceModel: devMeta.deviceModel,
+          browser: devMeta.browser,
+          os: devMeta.os,
           userId: currentUser.id,
           accountId: serverAccountIdRef.current || undefined,
           name: currentUser.name,
@@ -2263,10 +2436,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             a.locationStatus,
             a.recordingConsent,
             a.lastActive,
+            a.currentLocation?.lastUpdated,
+            telemetry[a.id]?.location?.timestamp,
+            telemetry[a.id]?.deviceName,
+            telemetry[a.id]?.deviceModel,
           ]),
           ds: srvDeviceSessions.slice(0, 12).map((d) => [
             d.id,
             d.status,
+            d.deviceName,
+            d.deviceModel,
             d.cameraPermission,
             d.micPermission,
             d.locationPermission,
@@ -2280,10 +2459,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (metadataChanged) {
           adminSyncSnapshotRef.current = snapshotKey;
 
-          // Sync enrolled accounts into childrenList so Sidebar & all Admin modules see signed-in users
+          // Sync enrolled accounts into childrenList so Sidebar & all Admin modules see signed-in users & real device names
           const mappedChildren: Child[] = accounts.map((acc) => {
             const live = telemetry[acc.id];
             const loc = live?.location || acc.currentLocation;
+            const accDs = srvDeviceSessions
+              .filter((ds) => ds.accountId === acc.id || ds.userId === acc.userId || (ds.userEmail && ds.userEmail.toLowerCase() === acc.email.toLowerCase()))
+              .sort((a, b) => (b.lastActive || "").localeCompare(a.lastActive || ""));
+            const latestDs = accDs.find((ds) => ds.status === "active") || accDs[0];
+            const realDeviceName =
+              latestDs?.deviceName ||
+              live?.deviceName ||
+              latestDs?.deviceModel ||
+              live?.deviceModel ||
+              `${acc.name.split(" ")[0]}'s Device`;
             return {
               id: acc.id,
               name: acc.name,
@@ -2293,12 +2482,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               parentId: "usr-01",
               parentName: "Examination Control Board",
               schoolName: acc.schoolOrCenter || "StudyCenter Online Candidate",
-              deviceId: `dev-${acc.id}`,
-              deviceName: `${acc.name.split(" ")[0]}'s Exam Terminal`,
+              deviceId: latestDs?.id || `dev-${acc.id}`,
+              deviceName: realDeviceName,
               connectionStatus: acc.connectionStatus,
               lastActive: acc.lastActive,
               batteryLevel: 98,
-              locationStatus: acc.locationStatus === "denied" || acc.locationStatus === "revoked" ? "denied" : "active",
+              locationStatus:
+                acc.locationStatus === "granted" || live?.locationStatus === "granted"
+                  ? "active"
+                  : acc.locationStatus === "denied" || acc.locationStatus === "revoked"
+                    ? "denied"
+                    : "paused",
               currentLocation: loc
                 ? {
                     latitude: loc.latitude,
@@ -2311,8 +2505,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                 : {
                     latitude: 13.0827,
                     longitude: 80.2707,
-                    address: "Waiting for GPS...",
-                    lastUpdated: acc.lastActive || "Just now",
+                    address: "Waiting for user GPS consent...",
+                    lastUpdated: acc.lastActive || "Waiting",
                     source: "default",
                   },
               consentStatus: acc.liveSessionConsent === "granted" ? "granted" : "pending",
@@ -2355,10 +2549,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               childName: acc.name,
               userEmail: acc.email,
               deviceSessionId: latestDs?.id,
-              deviceName: latestDs?.deviceName || `${acc.name.split(" ")[0]}'s Device`,
-              model: latestDs?.deviceModel || inferModelFromOs(latestDs?.os),
-              os: latestDs?.os || "Waiting for client login",
-              browser: latestDs?.browser || "Web Browser",
+              deviceName:
+                live?.deviceName ||
+                latestDs?.deviceName ||
+                live?.deviceModel ||
+                latestDs?.deviceModel ||
+                `${acc.name.split(" ")[0]}'s Device`,
+              model: live?.deviceModel || latestDs?.deviceModel || inferModelFromOs(live?.os || latestDs?.os),
+              os: live?.os || latestDs?.os || "Waiting for client login",
+              browser: live?.browser || latestDs?.browser || "Web Browser",
               ipAddress: latestDs?.ipAddress || (isOnline ? "Active Session" : "Offline"),
               status: isOnline ? "connected" : "disconnected",
               cameraPermission: toDevicePerm(

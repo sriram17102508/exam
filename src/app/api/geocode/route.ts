@@ -1,5 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 
+function extractPublicClientIp(req: NextRequest): string | null {
+  const candidates = [
+    req.headers.get("x-nf-client-connection-ip"),
+    req.headers.get("x-forwarded-for")?.split(",")[0],
+    req.headers.get("x-real-ip"),
+  ];
+  for (const raw of candidates) {
+    const ip = (raw || "").trim();
+    if (!ip) continue;
+    if (
+      ip === "127.0.0.1" ||
+      ip === "::1" ||
+      ip.startsWith("10.") ||
+      ip.startsWith("192.168.") ||
+      ip.startsWith("172.16.") ||
+      ip.startsWith("::ffff:127.")
+    ) {
+      continue;
+    }
+    return ip;
+  }
+  return null;
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const latStr = searchParams.get("lat");
@@ -7,19 +31,21 @@ export async function GET(req: NextRequest) {
   const ipFallback = searchParams.get("ip") === "true";
 
   if (ipFallback) {
+    const clientIp = extractPublicClientIp(req);
+    const ipPath = clientIp ? encodeURIComponent(clientIp) : "";
     const ipProviders: Array<{
       url: string;
       extract: (d: Record<string, any>) => { lat: number; lng: number; parts: string[]; city?: string } | null;
     }> = [
       {
-        url: "https://ipwho.is/",
+        url: clientIp ? `https://ipwho.is/${ipPath}` : "https://ipwho.is/",
         extract: (d) =>
           d.success !== false && typeof d.latitude === "number" && typeof d.longitude === "number"
             ? { lat: d.latitude, lng: d.longitude, parts: [d.city, d.region, d.country].filter(Boolean), city: d.city }
             : null,
       },
       {
-        url: "https://get.geojs.io/v1/ip/geo.json",
+        url: clientIp ? `https://get.geojs.io/v1/ip/geo/${ipPath}.json` : "https://get.geojs.io/v1/ip/geo.json",
         extract: (d) => {
           const lat = Number(d.latitude);
           const lng = Number(d.longitude);
@@ -29,7 +55,7 @@ export async function GET(req: NextRequest) {
         },
       },
       {
-        url: "https://ipapi.co/json/",
+        url: clientIp ? `https://ipapi.co/${ipPath}/json/` : "https://ipapi.co/json/",
         extract: (d) =>
           typeof d.latitude === "number" && typeof d.longitude === "number"
             ? { lat: d.latitude, lng: d.longitude, parts: [d.city, d.region, d.country_name].filter(Boolean), city: d.city }
